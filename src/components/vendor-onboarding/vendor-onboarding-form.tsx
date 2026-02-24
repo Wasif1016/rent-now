@@ -99,6 +99,7 @@ interface City {
 interface VehicleFormData {
   title: string;
   brand: string;
+  brandCustom: string;
   type: string;
   images: string[];
   priceWithinCity: string;
@@ -212,6 +213,7 @@ export function VendorOnboardingForm({
   const [currentVehicle, setCurrentVehicle] = useState<VehicleFormData>({
     title: "",
     brand: "",
+    brandCustom: "",
     type: "",
     images: [],
     priceWithinCity: "",
@@ -348,11 +350,13 @@ export function VendorOnboardingForm({
     if (
       !currentVehicle.title ||
       !currentVehicle.brand ||
+      (currentVehicle.brand === "__custom__" &&
+        !currentVehicle.brandCustom.trim()) ||
       !currentVehicle.type ||
       currentVehicle.images.length === 0
     ) {
       setErrorMessage(
-        "Please fill in all mandatory fields (Title, Brand, Type, and at least one image)."
+        "Please fill in all mandatory fields (Title, Brand (or custom brand), Type, and at least one image)."
       );
       return;
     }
@@ -361,6 +365,7 @@ export function VendorOnboardingForm({
     setCurrentVehicle({
       title: "",
       brand: "",
+      brandCustom: "",
       type: "",
       images: [],
       priceWithinCity: "",
@@ -829,35 +834,70 @@ export function VendorOnboardingForm({
                                   No brands found.
                                 </div>
                               ) : (
-                                filteredBrands.map((brand) => (
+                                <>
+                                  {filteredBrands.map((brand) => (
+                                    <div
+                                      key={brand.id}
+                                      className={cn(
+                                        "relative flex cursor-default select-none items-center rounded-sm px-2 py-2.5 text-sm outline-none hover:bg-slate-100 hover:text-slate-900 cursor-pointer",
+                                        currentVehicle.brand === brand.id &&
+                                          "bg-[#C0F11C]/20 text-slate-900 font-medium"
+                                      )}
+                                      onClick={() => {
+                                        setCurrentVehicle((prev) => ({
+                                          ...prev,
+                                          brand: brand.id,
+                                          brandCustom: "",
+                                        }));
+                                        setOpenBrandSelect(false);
+                                        setBrandSearch("");
+                                      }}
+                                    >
+                                      <Check
+                                        className={cn(
+                                          "mr-2 h-4 w-4 text-[#1a2332]",
+                                          currentVehicle.brand === brand.id
+                                            ? "opacity-100"
+                                            : "opacity-0"
+                                        )}
+                                      />
+                                      {brand.name}
+                                    </div>
+                                  ))}
                                   <div
-                                    key={brand.id}
                                     className={cn(
-                                      "relative flex cursor-default select-none items-center rounded-sm px-2 py-2.5 text-sm outline-none hover:bg-slate-100 hover:text-slate-900 cursor-pointer",
-                                      currentVehicle.brand === brand.id &&
-                                        "bg-[#C0F11C]/20 text-slate-900 font-medium"
+                                      "mt-1 cursor-pointer px-2 py-2 text-sm rounded-sm border-t border-slate-200 text-slate-600 hover:bg-slate-100"
                                     )}
                                     onClick={() => {
-                                      handleSelectChange("brand", brand.id);
+                                      setCurrentVehicle((prev) => ({
+                                        ...prev,
+                                        brand: "__custom__",
+                                        brandCustom: brandSearch || "",
+                                      }));
                                       setOpenBrandSelect(false);
-                                      setBrandSearch("");
                                     }}
                                   >
-                                    <Check
-                                      className={cn(
-                                        "mr-2 h-4 w-4 text-[#1a2332]",
-                                        currentVehicle.brand === brand.id
-                                          ? "opacity-100"
-                                          : "opacity-0"
-                                      )}
-                                    />
-                                    {brand.name}
+                                    + Other brand (not listed)
                                   </div>
-                                ))
+                                </>
                               )}
                             </div>
                           </PopoverContent>
                         </Popover>
+                        {currentVehicle.brand === "__custom__" && (
+                          <div className="mt-3 space-y-1.5">
+                            <Label className="text-xs text-slate-600">
+                              Enter your brand name
+                            </Label>
+                            <Input
+                              name="brandCustom"
+                              value={currentVehicle.brandCustom}
+                              onChange={handleVehicleChange}
+                              placeholder="e.g. Unique Bike Brand"
+                              className="h-10 bg-slate-50 border-slate-300 focus:border-[#C0F11C] focus:ring-[#C0F11C]"
+                            />
+                          </div>
+                        )}
                       </div>
                       <div>
                         <Label className="mb-2 block">Model Name</Label>
@@ -1198,7 +1238,10 @@ export function VendorOnboardingForm({
                               {v.title}
                             </h4>
                             <span className="text-xs font-medium text-slate-500 mt-0.5 truncate">
-                              {brands.find((b) => b.id === v.brand)?.name} •{" "}
+                              {brands.find((b) => b.id === v.brand)?.name ||
+                                v.brandCustom ||
+                                "Custom"}{" "}
+                              •{" "}
                               {v.type}
                             </span>
                             <span className="text-xs font-bold text-[#1a2332] mt-1 bg-gray-100 w-fit px-1.5 rounded">

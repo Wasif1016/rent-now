@@ -158,9 +158,71 @@ export async function POST(req: Request) {
         }
       }
 
+      // Resolve VehicleBrand (support both existing IDs and custom brand names)
+      let vehicleBrandId: string | null = null;
+      if (v.brand) {
+        const isUuid =
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+            v.brand
+          );
+        if (isUuid) {
+          const existingBrand = await prisma.vehicleBrand.findUnique({
+            where: { id: v.brand },
+          });
+          if (existingBrand) {
+            vehicleBrandId = existingBrand.id;
+          }
+        }
+      }
+
+      // If no valid brand ID, try to create/find by name (brandCustom or brand as name)
+      if (!vehicleBrandId) {
+        const rawBrandName =
+          (v.brandCustom as string | undefined)?.trim() ||
+          (typeof v.brand === "string" ? v.brand.trim() : "");
+
+        if (rawBrandName) {
+          let baseBrandSlug = rawBrandName
+            .toLowerCase()
+            .replace(/[^a-z0-9]+/g, "-")
+            .replace(/(^-|-$)/g, "");
+          if (!baseBrandSlug) baseBrandSlug = "brand";
+
+          let brand = await prisma.vehicleBrand.findFirst({
+            where: {
+              OR: [
+                { name: { equals: rawBrandName, mode: "insensitive" } },
+                { slug: baseBrandSlug },
+              ],
+            },
+          });
+
+          if (!brand) {
+            let brandSlug = baseBrandSlug;
+            let brandCounter = 1;
+            while (
+              await prisma.vehicleBrand.findUnique({ where: { slug: brandSlug } })
+            ) {
+              brandSlug = `${baseBrandSlug}-${brandCounter}`;
+              brandCounter++;
+            }
+
+            brand = await prisma.vehicleBrand.create({
+              data: {
+                name: rawBrandName,
+                slug: brandSlug,
+                isActive: true,
+              },
+            });
+          }
+
+          vehicleBrandId = brand.id;
+        }
+      }
+
       // Handle Vehicle Model
       let vehicleModelId: string | null = null;
-      if (v.brand) {
+      if (vehicleBrandId) {
         // Generate a slug for the model based on title
         let modelSlug = v.title
           .toLowerCase()
@@ -199,7 +261,7 @@ export async function POST(req: Request) {
 
         const existingModel = await prisma.vehicleModel.findFirst({
           where: {
-            vehicleBrandId: v.brand,
+            vehicleBrandId,
             name: {
               equals: v.title,
               mode: "insensitive", // precise match but case insensitive
@@ -224,7 +286,7 @@ export async function POST(req: Request) {
             data: {
               name: v.title,
               slug: finalModelSlug,
-              vehicleBrandId: v.brand,
+              vehicleBrandId,
               vehicleTypeId: vehicleTypeId, // Use resolved safe ID
               isActive: true,
             },
@@ -248,7 +310,7 @@ export async function POST(req: Request) {
           features: v.features,
           isAvailable: true,
           status: "PUBLISHED", // Show on listing immediately per request context implies
-          metadata: { brandId: v.brand }, // Store brand ID for reference
+          metadata: vehicleBrandId ? { brandId: vehicleBrandId } : undefined, // Store normalized brand ID for reference
         },
       });
       createdVehicles.push(vehicle);

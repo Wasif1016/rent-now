@@ -88,31 +88,88 @@ export async function POST(
         }
       }
 
+      // Resolve VehicleBrand (support both existing IDs and custom brand names)
+      let vehicleBrandId: string | null = null;
+      if (vehicleData.brand) {
+        const isUuid =
+          /^[0-9a-f]{8}-[0-9a-f]{4}-[1-5][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(
+            vehicleData.brand
+          );
+        if (isUuid) {
+          const existingBrand = await prisma.vehicleBrand.findUnique({
+            where: { id: vehicleData.brand },
+          });
+          if (existingBrand) {
+            vehicleBrandId = existingBrand.id;
+          }
+        }
+      }
+
+      if (!vehicleBrandId) {
+        const rawBrandName =
+          (vehicleData.brandCustom as string | undefined)?.trim() ||
+          (typeof vehicleData.brand === "string"
+            ? vehicleData.brand.trim()
+            : "");
+
+        if (rawBrandName) {
+          const baseBrandSlug = slugify(rawBrandName) || "brand";
+
+          let brand = await prisma.vehicleBrand.findFirst({
+            where: {
+              OR: [
+                { name: { equals: rawBrandName, mode: "insensitive" } },
+                { slug: baseBrandSlug },
+              ],
+            },
+          });
+
+          if (!brand) {
+            let brandSlug = baseBrandSlug;
+            let brandCounter = 1;
+            while (
+              await prisma.vehicleBrand.findUnique({ where: { slug: brandSlug } })
+            ) {
+              brandSlug = `${baseBrandSlug}-${brandCounter}`;
+              brandCounter++;
+            }
+
+            brand = await prisma.vehicleBrand.create({
+              data: {
+                name: rawBrandName,
+                slug: brandSlug,
+                isActive: true,
+              },
+            });
+          }
+
+          vehicleBrandId = brand.id;
+        }
+      }
+
       // Logic to handle Vehicle Model linkage
       let vehicleModelId: string | null = null;
 
       // Try to find or create a model for the brand
-      if (vehicleData.brand) {
+      if (vehicleBrandId) {
         // We need a slug for the model.
-        const modelSlug = slugify(`${vehicleData.title}-${vehicleData.brand}`);
+        const modelSlug = slugify(`${vehicleData.title}-${vehicleBrandId}`);
 
         // Check if model exists
         let model = await prisma.vehicleModel.findFirst({
           where: {
             slug: modelSlug,
-            vehicleBrandId: vehicleData.brand,
+            vehicleBrandId,
           },
         });
 
         if (!model) {
           // Create new model if it doesn't exist to ensure brand linkage
-          // Note: This might create many models. Ideally we'd have a dropdown for models too.
-          // However, to satisfy the requirement "Car title/name" input + "Brand" selector:
           model = await prisma.vehicleModel.create({
             data: {
               name: vehicleData.title, // Use title as model name
               slug: modelSlug,
-              vehicleBrandId: vehicleData.brand,
+              vehicleBrandId,
               vehicleTypeId: resolvedVehicleTypeId,
             },
           });
