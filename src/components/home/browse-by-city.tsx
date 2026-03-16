@@ -1,124 +1,90 @@
 import Link from "next/link";
-import { getPopularCities } from "@/lib/data";
-import {
-  ArrowRight,
-  Landmark,
-  Building2,
-  Mountain,
-  Factory,
-  Building,
-} from "lucide-react";
 import Image from "next/image";
+import { ArrowRight } from "lucide-react";
+import { getPopularCities } from "@/lib/data";
 
-// City icon mapping - using landmarks/symbols for each city
-const cityIcons: Record<string, string> = {
-  Lahore: "/cities/lahore.jpg", // Minar-e-Pakistan (using Landmark as tower/monument icon)
-  Karachi: "/cities/karachi.jpg", // Gateway/Port city
-  Islamabad: "/cities/islamabad.jpg", // Faisal Mosque (using Building for mosque/architecture)
+// City image map — only cities with real photos; others fall back to default
+const CITY_IMAGES: Record<string, string> = {
+  Lahore: "/cities/lahore.jpg",
+  Karachi: "/cities/karachi.jpg",
+  Islamabad: "/cities/islamabad.jpg",
   Peshawar: "/cities/peshawar.jpg",
-  Faisalabad: "/cities/islamabad.jpg", // Industrial city
-  Multan: "/cities/islamabad.jpg",
-  Quetta: "/cities/islamabad.jpg", // Mountainous region
-  Sialkot: "/cities/islamabad.jpg",
-  Rawalpindi: "/cities/islamabad.jpg",
-  Gujranwala: "/cities/islamabad.jpg",
-  Hyderabad: "/cities/islamabad.jpg",
-  Bahawalpur: "/cities/islamabad.jpg",
 };
+const DEFAULT_IMG = "/cities/islamabad.jpg";
 
-// Default icon for cities not in the mapping
-const DefaultCityIcon = "/cities/islamabad.jpg";
+const PRIORITY_CITIES = [
+  "Lahore", "Karachi", "Islamabad", "Peshawar",
+  "Faisalabad", "Multan", "Quetta", "Sialkot",
+];
 
 export async function BrowseByCity() {
   const cities = await getPopularCities(8);
 
-  // Priority cities matching the reference image
-  const priorityCities = [
-    "Lahore",
-    "Karachi",
-    "Islamabad",
-    "Peshawar",
-    "Faisalabad",
-    "Multan",
-    "Quetta",
-    "Sialkot",
-  ];
-
-  // Sort cities: priority first, then by vehicle count
-  const sortedCities = [...cities].sort((a, b) => {
-    const aIndex = priorityCities.indexOf(a.name);
-    const bIndex = priorityCities.indexOf(b.name);
-
-    if (aIndex !== -1 && bIndex !== -1) return aIndex - bIndex;
-    if (aIndex !== -1) return -1;
-    if (bIndex !== -1) return 1;
-    return (b._count?.vehicles || 0) - (a._count?.vehicles || 0);
+  const sorted = [...cities].sort((a, b) => {
+    const ai = PRIORITY_CITIES.indexOf(a.name);
+    const bi = PRIORITY_CITIES.indexOf(b.name);
+    if (ai !== -1 && bi !== -1) return ai - bi;
+    if (ai !== -1) return -1;
+    if (bi !== -1) return 1;
+    return (b._count?.vehicles ?? 0) - (a._count?.vehicles ?? 0);
   });
 
-  // Take top 8 cities
-  const displayCities = sortedCities.slice(0, 8);
+  const display = sorted.slice(0, 8);
 
   return (
-    <section className="py-16 lg:py-24 bg-foreground/5">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-        {/* Header */}
-        <div className="flex items-start justify-between mb-7">
-          <div>
-            <h2 className="text-3xl lg:text-4xl xl:text-5xl font-bold text-foreground tracking-tight mb-2">
-              Book Car Rentals in Your City
+    <section className="section-coverage bg-ink py-24 lg:py-32">
+      <div className="container max-w-[1200px] mx-auto px-6 md:px-12">
+        <div className="flex flex-col md:flex-row md:items-end justify-between mb-14 gap-8">
+          <div className="max-w-[480px]">
+            <p className="eyebrow text-lime text-[11px] font-bold tracking-[0.14em] uppercase mb-3">Nationwide Coverage</p>
+            <h2 className="text-white text-[clamp(28px,3.5vw,44px)] font-black tracking-[-0.04em] leading-[1.1]">
+              Find a vehicle in <span className="text-lime">your city.</span>
             </h2>
-            <p className="text-base lg:text-lg text-foreground/80">
-              Available across all major transportation hubs
-            </p>
           </div>
+          <Link
+            href="/cities"
+            className="text-[14px] font-semibold text-w45 hover:text-white transition-colors pb-1 border-b border-w10 hover:border-white mb-1"
+          >
+            View all 300+ cities →
+          </Link>
         </div>
 
-        {/* City Cards Grid */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4">
-          {displayCities.map((city) => {
-            const CityIcon = cityIcons[city.name] || DefaultCityIcon;
-            const vehicleCount = city._count?.vehicles || 0;
+        <div className="city-grid grid grid-cols-2 md:grid-cols-4 gap-3 lg:gap-4">
+          {display.map((city) => {
+            const img = CITY_IMAGES[city.name] ?? DEFAULT_IMG;
+            const count = city._count?.vehicles ?? 0;
 
             return (
               <Link
                 key={city.id}
                 href={`/rent-a-car/${city.slug}`}
-                className="group relative bg-background p-5 transition-all duration-300 border border-foreground/10 aspect-video flex flex-col justify-between overflow-hidden"
+                className="city-card group relative aspect-[14/17] overflow-hidden rounded-[24px] border border-w06 hover:border-white/20 transition-all duration-300"
               >
-                {/* City Image Background */}
-                <div className="absolute inset-0 z-0">
-                  <Image
-                    src={CityIcon}
-                    alt={city.name}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-                {/* overlay */}
-                <div className="absolute inset-0 bg-foreground/50 z-9" />
-                {/* City Name */}
-                <div className="flex flex-col justify-between text-background h-full gap-1 z-10">
-                  <h3 className="text-lg font-bold transition-colors">
+                <Image
+                  src={img}
+                  alt={`Rent a car in ${city.name}`}
+                  fill
+                  className="object-cover transition-transform duration-700 group-hover:scale-105"
+                  sizes="(max-width: 640px) 50vw, 25vw"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-ink/90 via-ink/20 to-transparent" />
+
+                <div className="absolute inset-0 p-6 flex flex-col justify-end">
+                  <h3 className="city-name text-white text-[19px] font-black tracking-[-0.03em] mb-1 group-hover:text-lime transition-colors">
                     {city.name}
                   </h3>
-                  <p className="font-semibold uppercase tracking-wide">
-                    {vehicleCount}+{" "}
-                    <span className="text-xs">Verified Vehicles Available</span>
-                  </p>
+                  <div className="city-count text-w45 text-[11px] font-bold tracking-[0.05em] uppercase">
+                    {count}+ Vehicles
+                  </div>
+                </div>
+
+                <div className="absolute top-5 right-5 w-8 h-8 rounded-full bg-white opacity-0 group-hover:opacity-100 -translate-y-2 group-hover:translate-y-0 transition-all flex items-center justify-center">
+                  <ArrowRight className="h-4 w-4 text-ink" />
                 </div>
               </Link>
             );
           })}
         </div>
-        <Link
-          href="/cities"
-          className="mt-8 inline-flex group relative bg-foreground/10 px-8 hover:px-10 py-3 transition-all duration-300 border border-foreground/10 items-center justify-center gap-2 text-sm font-bold"
-        >
-          <span className="flex items-center gap-3">
-            View all cities
-            <ArrowRight className="h-4 w-4" />
-          </span>
-        </Link>
       </div>
     </section>
   );

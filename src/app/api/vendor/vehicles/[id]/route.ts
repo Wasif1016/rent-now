@@ -50,6 +50,23 @@ export async function PATCH(
 ) {
   try {
     const { id } = await params
+    const { user } = await getServerSession(request)
+
+    if (!user) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+    }
+
+    const vendor = await getOrCreateVendor(user)
+
+    // Verify vehicle belongs to this vendor
+    const existingVehicle = await prisma.vehicle.findUnique({
+      where: { id },
+    })
+
+    if (!existingVehicle || existingVehicle.vendorId !== vendor.id) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
+    }
+
     const body = await request.json()
 
     const updateData: any = {}
@@ -77,6 +94,7 @@ export async function PATCH(
     if (body.priceWithinCity !== undefined) updateData.priceWithinCity = body.priceWithinCity
     if (body.priceOutOfCity !== undefined) updateData.priceOutOfCity = body.priceOutOfCity
     if (body.isAvailable !== undefined) updateData.isAvailable = body.isAvailable
+    if (body.isActive !== undefined) updateData.isActive = body.isActive
     if (body.status !== undefined) updateData.status = body.status
 
     const vehicle = await prisma.vehicle.update({
@@ -103,83 +121,50 @@ export async function DELETE(
     const { user } = await getServerSession(request)
 
     if (!user) {
-      return NextResponse.json(
-        { error: 'Unauthorized' },
-        { status: 401 }
-      )
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
     }
 
     const vendor = await getOrCreateVendor(user)
-    const vendorId = vendor.id
 
-    // Verify that the vehicle belongs to this vendor
-    const vehicle = await prisma.vehicle.findFirst({
-      where: {
-        id,
-        vendorId,
-      },
+    // Verify vehicle belongs to this vendor
+    const existingVehicle = await prisma.vehicle.findUnique({
+      where: { id },
     })
 
-    if (!vehicle) {
-      return NextResponse.json(
-        { error: 'Vehicle not found or does not belong to you' },
-        { status: 404 }
-      )
+    if (!existingVehicle || existingVehicle.vendorId !== vendor.id) {
+      return NextResponse.json({ error: 'Forbidden' }, { status: 403 })
     }
 
     // Check for related records
-    const [routeCount, bookingCount, inquiryCount] = await Promise.all([
+    const [routeCount, bookingCount] = await Promise.all([
       prisma.vendorRouteOffer.count({ where: { vehicleId: id } }),
       prisma.booking.count({ where: { vehicleId: id } }),
-      prisma.inquiry.count({ where: { vehicleId: id } }),
     ])
 
-    // Delete related routes first (they depend on vehicle)
+    if (bookingCount > 0) {
+      return NextResponse.json(
+        { error: `Cannot delete vehicle with ${bookingCount} active bookings.` },
+        { status: 400 }
+      )
+    }
+
+    // Delete related routes first
     if (routeCount > 0) {
       await prisma.vendorRouteOffer.deleteMany({
         where: { vehicleId: id },
       })
     }
 
-    // If there are bookings or inquiries, we should prevent deletion or handle them
-    // For now, we'll prevent deletion if there are bookings (as they represent actual business)
-    if (bookingCount > 0) {
-      return NextResponse.json(
-        { 
-          error: `Cannot delete vehicle. It has ${bookingCount} booking(s) associated with it. Please cancel or complete the bookings first.` 
-        },
-        { status: 400 }
-      )
-    }
-
-    // Delete inquiries (they're just inquiries, not actual bookings)
-    if (inquiryCount > 0) {
-      await prisma.inquiry.deleteMany({
-        where: { vehicleId: id },
-      })
-    }
-
-    // Now delete the vehicle
     await prisma.vehicle.delete({
       where: { id },
     })
 
     return NextResponse.json({ success: true }, { status: 200 })
-  } catch (error: any) {
+  } catch (error) {
     console.error('Error deleting vehicle:', error)
-    
-    // Check for foreign key constraint errors
-    if (error.code === 'P2003' || error.message?.includes('Foreign key constraint')) {
-      return NextResponse.json(
-        { error: 'Cannot delete vehicle. It is being used in routes or has active bookings. Please remove all routes first.' },
-        { status: 400 }
-      )
-    }
-
     return NextResponse.json(
-      { error: error.message || 'Failed to delete vehicle' },
+      { error: 'Failed to delete vehicle' },
       { status: 500 }
     )
   }
 }
-

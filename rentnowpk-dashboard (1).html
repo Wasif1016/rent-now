@@ -1,0 +1,1526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RentNowPK — Agency Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════════════════════════════
+   TOKENS
+═══════════════════════════════════════════════════ */
+:root{
+  --lime:#C8FF00;
+  --lime-dim:rgba(200,255,0,.10);
+  --lime-mid:rgba(200,255,0,.18);
+  --lime-glow:rgba(200,255,0,.28);
+  --ink:#0B0C08;
+  --ink2:#111209;
+  --ink3:#17190E;
+  --ink4:#1E2012;
+  --ink5:#252818;
+  --ink6:#2E3120;
+  --white:#FFF;
+  --w90:rgba(255,255,255,.90);
+  --w70:rgba(255,255,255,.70);
+  --w45:rgba(255,255,255,.45);
+  --w20:rgba(255,255,255,.20);
+  --w10:rgba(255,255,255,.10);
+  --w06:rgba(255,255,255,.06);
+  --w03:rgba(255,255,255,.03);
+  --green:#22c55e;
+  --green-dim:rgba(34,197,94,.12);
+  --amber:#f59e0b;
+  --amber-dim:rgba(245,158,11,.12);
+  --red:#ef4444;
+  --red-dim:rgba(239,68,68,.10);
+  --blue:#3b82f6;
+  --blue-dim:rgba(59,130,246,.10);
+  --r:10px;
+  --r-lg:18px;
+  --r-xl:26px;
+  --sidebar:240px;
+  --topbar:60px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Geist',sans-serif;background:var(--ink);color:var(--white);overflow-x:hidden;-webkit-font-smoothing:antialiased}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:var(--ink2)}::-webkit-scrollbar-thumb{background:var(--lime);border-radius:2px}
+a{text-decoration:none;color:inherit}button{font-family:inherit;cursor:pointer;border:none;outline:none}
+input,select,textarea{font-family:inherit;outline:none}
+
+/* ═══════════════════════════════════════════════════
+   VIEWS
+═══════════════════════════════════════════════════ */
+.view{display:none;animation:fadeIn .25s ease}
+.view.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:translateY(0)}}
+
+/* ═══════════════════════════════════════════════════
+   AUTH SCREENS
+═══════════════════════════════════════════════════ */
+.auth-wrap{
+  min-height:100vh;display:flex;align-items:center;justify-content:center;
+  background:var(--ink);position:relative;overflow:hidden;
+}
+.auth-glow{
+  position:absolute;width:600px;height:600px;border-radius:50%;
+  background:radial-gradient(circle,rgba(200,255,0,.07) 0%,transparent 70%);
+  top:-100px;left:50%;transform:translateX(-50%);pointer-events:none;
+}
+.auth-noise{
+  position:absolute;inset:0;opacity:.02;pointer-events:none;
+  background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size:180px;
+}
+.auth-card{
+  background:var(--ink3);border:1px solid var(--w10);border-radius:var(--r-xl);
+  padding:44px 48px;width:100%;max-width:440px;position:relative;z-index:2;
+  box-shadow:0 40px 100px rgba(0,0,0,.5);
+}
+.auth-logo{font-family:'Geist',sans-serif;font-size:22px;font-weight:900;letter-spacing:-.03em;margin-bottom:32px;display:flex;align-items:center;gap:10px;}
+.auth-logo em{font-style:normal;color:var(--lime)}
+.auth-logo-badge{font-size:11px;font-weight:600;background:var(--lime-dim);border:1px solid rgba(200,255,0,.25);color:var(--lime);padding:3px 10px;border-radius:50px;letter-spacing:.08em;text-transform:uppercase;}
+.auth-title{font-family:'Geist',sans-serif;font-size:26px;font-weight:900;letter-spacing:-.04em;margin-bottom:6px;}
+.auth-sub{font-size:14px;color:var(--w45);margin-bottom:28px;}
+.fg{display:flex;flex-direction:column;gap:6px;margin-bottom:16px;}
+.fl{font-size:12px;font-weight:600;color:var(--w45);letter-spacing:.02em;}
+.fl .req{color:var(--lime);}
+.fi,.fs,.ft{background:var(--ink4);border:1.5px solid var(--w06);color:var(--white);padding:11px 14px;border-radius:var(--r);font-family:'Geist',sans-serif;font-size:14px;width:100%;transition:border-color .18s;}
+.fi::placeholder{color:var(--w20);}
+.fi:focus,.fs:focus,.ft:focus{border-color:var(--lime);background:var(--ink4);}
+.fs{-webkit-appearance:none}
+.fs option{background:var(--ink4);}
+.ft{resize:vertical;min-height:80px;line-height:1.6;}
+.auth-btn{width:100%;padding:13px;background:var(--lime);color:var(--ink);border-radius:var(--r);font-size:15px;font-weight:800;transition:all .2s;margin-top:8px;}
+.auth-btn:hover{background:#d4ff1a;box-shadow:0 8px 24px var(--lime-glow);}
+.auth-divider{text-align:center;font-size:13px;color:var(--w20);margin:18px 0;}
+.auth-switch{text-align:center;font-size:13px;color:var(--w45);margin-top:20px;}
+.auth-switch a{color:var(--lime);cursor:pointer;}
+.auth-check-row{display:flex;gap:10px;align-items:flex-start;margin-bottom:16px;}
+.auth-check{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--w20);background:transparent;flex-shrink:0;margin-top:1px;accent-color:var(--lime);}
+.auth-check-label{font-size:13px;color:var(--w45);line-height:1.5;}
+
+/* ═══════════════════════════════════════════════════
+   DASHBOARD SHELL
+═══════════════════════════════════════════════════ */
+.shell{display:flex;min-height:100vh;}
+
+/* SIDEBAR */
+.sidebar{
+  width:var(--sidebar);flex-shrink:0;
+  background:var(--ink2);border-right:1px solid var(--w06);
+  position:fixed;top:0;left:0;bottom:0;z-index:100;
+  display:flex;flex-direction:column;
+  overflow-y:auto;
+}
+.sb-logo{
+  padding:20px 20px 0;
+  font-family:'Geist',sans-serif;font-size:18px;font-weight:900;letter-spacing:-.03em;
+  color:var(--white);
+}
+.sb-logo em{font-style:normal;color:var(--lime);}
+.sb-logo-sub{font-size:10px;font-weight:600;color:var(--w20);letter-spacing:.1em;text-transform:uppercase;margin-top:2px;padding-bottom:20px;border-bottom:1px solid var(--w06);}
+.sb-section{padding:16px 12px 4px;}
+.sb-section-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--w20);padding:0 8px;margin-bottom:6px;}
+.sb-item{
+  display:flex;align-items:center;gap:11px;padding:10px 10px;border-radius:var(--r);
+  font-size:13px;font-weight:500;color:var(--w45);cursor:pointer;transition:all .18s;
+  position:relative;
+}
+.sb-item:hover{background:var(--w06);color:var(--white);}
+.sb-item.active{background:var(--lime-dim);color:var(--lime);}
+.sb-item.active::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:20px;background:var(--lime);border-radius:0 3px 3px 0;}
+.sb-icon{font-size:16px;width:20px;text-align:center;}
+.sb-badge{margin-left:auto;background:var(--red);color:#fff;font-size:10px;font-weight:700;padding:2px 7px;border-radius:50px;}
+.sb-badge.lime{background:var(--lime);color:var(--ink);}
+.sb-divider{height:1px;background:var(--w06);margin:8px 12px;}
+.sb-bottom{margin-top:auto;padding:16px 12px;}
+.sb-agency-card{
+  background:var(--ink3);border:1px solid var(--w06);border-radius:var(--r-lg);
+  padding:14px;
+}
+.sb-agency-avatar{width:36px;height:36px;border-radius:50%;background:var(--lime-dim);border:1.5px solid rgba(200,255,0,.3);display:flex;align-items:center;justify-content:center;font-size:16px;margin-bottom:10px;}
+.sb-agency-name{font-size:13px;font-weight:700;margin-bottom:2px;}
+.sb-agency-city{font-size:11px;color:var(--w45);}
+.sb-agency-status{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:600;color:var(--green);margin-top:6px;}
+.sb-agency-status::before{content:'';width:6px;height:6px;border-radius:50%;background:var(--green);}
+.sb-signout{display:flex;align-items:center;gap:8px;padding:9px 10px;font-size:13px;color:var(--w20);cursor:pointer;border-radius:var(--r);transition:all .18s;margin-top:10px;}
+.sb-signout:hover{color:var(--red);background:var(--red-dim);}
+
+/* TOPBAR */
+.topbar{
+  position:fixed;top:0;left:var(--sidebar);right:0;height:var(--topbar);z-index:99;
+  background:rgba(11,12,8,.92);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--w06);
+  display:flex;align-items:center;justify-content:space-between;padding:0 32px;
+}
+.tb-title{font-family:'Geist',sans-serif;font-size:17px;font-weight:800;letter-spacing:-.03em;}
+.tb-right{display:flex;align-items:center;gap:12px;}
+.tb-notif{
+  width:36px;height:36px;border-radius:50%;background:var(--ink3);border:1px solid var(--w10);
+  display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:all .18s;position:relative;
+}
+.tb-notif:hover{border-color:var(--w20);}
+.tb-notif-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid var(--ink2);}
+.tb-avatar{width:36px;height:36px;border-radius:50%;background:var(--lime-dim);border:1.5px solid rgba(200,255,0,.3);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;}
+
+/* MAIN */
+.main{margin-left:var(--sidebar);margin-top:var(--topbar);padding:28px 32px;min-height:calc(100vh - var(--topbar));}
+
+/* ═══════════════════════════════════════════════════
+   COMPONENTS
+═══════════════════════════════════════════════════ */
+
+/* Stat cards */
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:24px;}
+.stat-card{
+  background:var(--ink3);border:1px solid var(--w06);border-radius:var(--r-lg);
+  padding:20px 22px;transition:border-color .2s;
+}
+.stat-card:hover{border-color:var(--w10);}
+.sc-label{font-size:11px;font-weight:600;color:var(--w45);text-transform:uppercase;letter-spacing:.1em;margin-bottom:10px;display:flex;align-items:center;gap:7px;}
+.sc-icon{font-size:14px;}
+.sc-value{font-family:'Geist',sans-serif;font-size:32px;font-weight:900;letter-spacing:-.04em;line-height:1;}
+.sc-value.lime{color:var(--lime);}
+.sc-value.white{color:var(--white);}
+.sc-sub{font-size:12px;color:var(--w45);margin-top:6px;display:flex;align-items:center;gap:5px;}
+.sc-delta{font-size:11px;font-weight:700;padding:2px 7px;border-radius:50px;}
+.sc-delta.up{background:var(--green-dim);color:var(--green);}
+.sc-delta.down{background:var(--red-dim);color:var(--red);}
+
+/* Section header */
+.sec-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.sec-title{font-family:'Geist',sans-serif;font-size:16px;font-weight:800;letter-spacing:-.03em;}
+.sec-link{font-size:13px;color:var(--lime);cursor:pointer;transition:opacity .18s;}
+.sec-link:hover{opacity:.75;}
+
+/* Grid 2-col */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;}
+
+/* Card base */
+.card{background:var(--ink3);border:1px solid var(--w06);border-radius:var(--r-lg);overflow:hidden;}
+.card-pad{padding:20px;}
+
+/* Buttons */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:50px;font-size:13px;font-weight:700;transition:all .2s;cursor:pointer;}
+.btn-lime{background:var(--lime);color:var(--ink);}
+.btn-lime:hover{background:#d4ff1a;box-shadow:0 6px 20px var(--lime-glow);}
+.btn-outline{background:transparent;border:1.5px solid var(--w10);color:var(--w70);}
+.btn-outline:hover{border-color:var(--w20);color:var(--white);}
+.btn-ghost{background:transparent;color:var(--w45);padding:8px 14px;}
+.btn-ghost:hover{color:var(--white);}
+.btn-danger{background:var(--red-dim);color:var(--red);border:1px solid rgba(239,68,68,.2);}
+.btn-danger:hover{background:rgba(239,68,68,.2);}
+.btn-sm{padding:7px 14px;font-size:12px;}
+.btn-icon{width:34px;height:34px;border-radius:var(--r);padding:0;display:flex;align-items:center;justify-content:center;font-size:15px;}
+
+/* Status badges */
+.status{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:50px;text-transform:uppercase;letter-spacing:.06em;}
+.status::before{content:'';width:5px;height:5px;border-radius:50%;}
+.status.active{background:var(--green-dim);color:var(--green);}
+.status.active::before{background:var(--green);}
+.status.pending{background:var(--amber-dim);color:var(--amber);}
+.status.pending::before{background:var(--amber);}
+.status.paused{background:var(--w06);color:var(--w45);}
+.status.paused::before{background:var(--w45);}
+.status.confirmed{background:var(--green-dim);color:var(--green);}
+.status.confirmed::before{background:var(--green);}
+.status.declined{background:var(--red-dim);color:var(--red);}
+.status.declined::before{background:var(--red);}
+
+/* Table */
+.table-wrap{overflow-x:auto;}
+table{width:100%;border-collapse:collapse;}
+thead th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--w20);padding:10px 14px;text-align:left;border-bottom:1px solid var(--w06);white-space:nowrap;}
+tbody tr{border-bottom:1px solid var(--w06);transition:background .15s;}
+tbody tr:last-child{border-bottom:none;}
+tbody tr:hover{background:var(--w03);}
+tbody td{padding:14px;font-size:13px;color:var(--w90);vertical-align:middle;}
+.td-muted{color:var(--w45);}
+.td-bold{font-weight:700;}
+.td-lime{color:var(--lime);font-weight:700;}
+.td-actions{display:flex;gap:6px;align-items:center;}
+
+/* Empty state */
+.empty-state{text-align:center;padding:60px 20px;}
+.empty-icon{font-size:48px;margin-bottom:16px;opacity:.4;}
+.empty-title{font-size:16px;font-weight:700;margin-bottom:6px;}
+.empty-sub{font-size:14px;color:var(--w45);margin-bottom:24px;}
+
+/* Tabs */
+.tabs{display:flex;gap:2px;background:var(--ink4);border-radius:var(--r);padding:4px;margin-bottom:22px;width:fit-content;}
+.tab{padding:8px 18px;border-radius:8px;font-size:13px;font-weight:600;color:var(--w45);cursor:pointer;transition:all .2s;}
+.tab.active{background:var(--ink2);color:var(--white);}
+
+/* Chart bar */
+.chart-bars{display:flex;align-items:flex-end;gap:6px;height:80px;padding-top:8px;}
+.bar-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;}
+.bar-fill{width:100%;border-radius:4px 4px 0 0;background:var(--lime-dim);border-top:2px solid var(--lime);transition:height .4s ease;min-height:4px;}
+.bar-label{font-size:10px;color:var(--w20);}
+
+/* Vehicle card in management */
+.vm-card{
+  background:var(--ink3);border:1px solid var(--w06);border-radius:var(--r-lg);
+  overflow:hidden;transition:border-color .2s;
+}
+.vm-card:hover{border-color:var(--w10);}
+.vm-img{
+  height:150px;background:var(--ink4);display:flex;align-items:center;justify-content:center;
+  font-size:56px;position:relative;
+}
+.vm-img::after{content:'';position:absolute;bottom:0;left:0;right:0;height:50px;background:linear-gradient(transparent,var(--ink3));pointer-events:none;}
+.vm-body{padding:16px;}
+.vm-brand{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--lime);margin-bottom:4px;}
+.vm-title{font-size:15px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px;}
+.vm-loc{font-size:12px;color:var(--w45);margin-bottom:12px;}
+.vm-meta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;}
+.vm-tag{background:var(--w06);font-size:11px;color:var(--w45);padding:3px 9px;border-radius:5px;}
+.vm-foot{display:flex;align-items:center;justify-content:space-between;padding-top:12px;border-top:1px solid var(--w06);}
+.vm-price{font-family:'Geist',sans-serif;font-size:18px;font-weight:900;letter-spacing:-.03em;}
+.vm-price sup{font-size:10px;color:var(--lime);vertical-align:super;}
+.vm-price-per{font-size:11px;color:var(--w20);}
+.vm-actions{display:flex;gap:6px;}
+
+/* Calendar */
+.cal-wrap{background:var(--ink3);border:1px solid var(--w06);border-radius:var(--r-xl);overflow:hidden;}
+.cal-header{
+  display:flex;align-items:center;justify-content:space-between;
+  padding:20px 24px;border-bottom:1px solid var(--w06);
+}
+.cal-month{font-family:'Geist',sans-serif;font-size:18px;font-weight:800;letter-spacing:-.03em;}
+.cal-nav{width:34px;height:34px;border-radius:var(--r);background:var(--ink4);border:1px solid var(--w10);color:var(--w70);font-size:16px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s;}
+.cal-nav:hover{border-color:var(--w20);color:var(--white);}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);}
+.cal-day-name{padding:12px;text-align:center;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;color:var(--w20);border-bottom:1px solid var(--w06);}
+.cal-day{
+  padding:8px 6px;min-height:68px;border-right:1px solid var(--w06);border-bottom:1px solid var(--w06);
+  cursor:pointer;transition:background .15s;position:relative;
+}
+.cal-day:nth-child(7n){border-right:none;}
+.cal-day:nth-last-child(-n+7){border-bottom:none;}
+.cal-day:hover:not(.cal-day-blocked){background:var(--w03);}
+.cal-day.today{background:var(--lime-dim);}
+.cal-day.cal-day-blocked{background:rgba(239,68,68,.08);cursor:default;}
+.cal-day.cal-day-booked{background:rgba(34,197,94,.07);cursor:default;}
+.cal-day.other-month .cal-day-num{opacity:.25;}
+.cal-day-num{font-size:13px;font-weight:700;color:var(--w70);display:block;margin-bottom:4px;}
+.cal-day.today .cal-day-num{color:var(--lime);}
+.cal-day-event{font-size:10px;font-weight:600;padding:2px 6px;border-radius:4px;margin-top:2px;line-height:1.4;}
+.cal-day-event.booked{background:rgba(34,197,94,.15);color:var(--green);}
+.cal-day-event.blocked{background:rgba(239,68,68,.15);color:var(--red);}
+.cal-legend{padding:16px 24px;border-top:1px solid var(--w06);display:flex;gap:20px;align-items:center;}
+.cal-legend-item{display:flex;align-items:center;gap:7px;font-size:12px;color:var(--w45);}
+.cal-legend-dot{width:10px;height:10px;border-radius:3px;}
+
+/* Booking request card */
+.bk-card{background:var(--ink3);border:1px solid var(--w06);border-radius:var(--r-lg);padding:20px;transition:border-color .2s;margin-bottom:12px;}
+.bk-card:hover{border-color:var(--w10);}
+.bk-card.new-request{border-color:rgba(200,255,0,.25);background:rgba(200,255,0,.03);}
+.bk-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:14px;}
+.bk-vehicle{font-size:15px;font-weight:800;letter-spacing:-.02em;}
+.bk-id{font-size:11px;color:var(--w20);margin-top:2px;}
+.bk-details-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:16px;padding:14px;background:var(--ink4);border-radius:var(--r);}
+.bk-detail-label{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--w20);margin-bottom:3px;}
+.bk-detail-val{font-size:13px;font-weight:600;color:var(--w90);}
+.bk-detail-val.lime{color:var(--lime);}
+.bk-actions{display:flex;gap:8px;align-items:center;}
+.bk-customer{display:flex;align-items:center;gap:10px;margin-bottom:12px;}
+.bk-customer-avatar{width:36px;height:36px;border-radius:50%;background:var(--ink5);border:1px solid var(--w10);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;}
+.bk-customer-name{font-size:14px;font-weight:700;}
+.bk-customer-phone{font-size:12px;color:var(--w45);}
+
+/* Form styles (add/edit vehicle) */
+.form-page{max-width:760px;}
+.fsec{margin-bottom:36px;}
+.fsec-title{font-family:'Geist',sans-serif;font-size:18px;font-weight:800;letter-spacing:-.03em;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--w06);}
+.fgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;}
+.fgrid-3{grid-template-columns:1fr 1fr 1fr;}
+.fg-full{grid-column:1/-1;}
+.fl{font-size:12px;font-weight:600;color:var(--w45);margin-bottom:6px;display:block;}
+.fl .req{color:var(--lime);}
+.toggle-grp{display:flex;gap:6px;}
+.tgl{flex:1;padding:10px 8px;border-radius:var(--r);background:var(--ink4);border:1.5px solid var(--w06);color:var(--w45);font-size:13px;font-weight:600;text-align:center;cursor:pointer;transition:all .18s;}
+.tgl:hover{border-color:var(--w20);color:var(--white);}
+.tgl.on{background:var(--lime-dim);border-color:rgba(200,255,0,.4);color:var(--lime);}
+.cb-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;}
+.cb-item{display:flex;align-items:center;gap:8px;background:var(--ink4);border:1.5px solid var(--w06);padding:9px 12px;border-radius:var(--r);cursor:pointer;transition:all .18s;font-size:13px;font-weight:500;}
+.cb-item:hover{border-color:var(--w10);}
+.cb-item.on{background:var(--lime-dim);border-color:rgba(200,255,0,.35);color:var(--lime);}
+.cb-box{width:15px;height:15px;border-radius:3px;border:1.5px solid var(--w20);display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0;transition:all .18s;}
+.cb-item.on .cb-box{background:var(--lime);border-color:var(--lime);color:var(--ink);}
+.upload-zone{border:2px dashed var(--w10);border-radius:var(--r-lg);padding:40px 28px;text-align:center;cursor:pointer;transition:all .22s;background:var(--ink4);}
+.upload-zone:hover{border-color:rgba(200,255,0,.4);background:var(--lime-dim);}
+.upload-icon{font-size:40px;margin-bottom:10px;}
+.upload-title{font-size:15px;font-weight:700;margin-bottom:3px;}
+.upload-sub{font-size:13px;color:var(--w45);}
+.driver-note{background:var(--lime-dim);border:1px solid rgba(200,255,0,.18);border-radius:var(--r);padding:12px 14px;margin-top:10px;font-size:13px;color:var(--w70);line-height:1.6;}
+.driver-note strong{color:var(--lime);}
+.driver-note.neutral{background:var(--w03);border-color:var(--w06);color:var(--w45);}
+.fuel-policy-banner{background:var(--lime-dim);border:1px solid rgba(200,255,0,.18);border-radius:var(--r-lg);padding:16px 18px;margin-bottom:28px;}
+.fpb-title{font-size:12px;font-weight:700;color:var(--lime);text-transform:uppercase;letter-spacing:.08em;margin-bottom:5px;}
+.fpb-text{font-size:13px;color:var(--w70);line-height:1.65;}
+.form-actions{display:flex;gap:10px;justify-content:flex-end;padding-top:12px;border-top:1px solid var(--w06);}
+
+/* Earnings chart */
+.earnings-chart{
+  background:var(--ink3);border:1px solid var(--w06);border-radius:var(--r-lg);
+  padding:20px 22px;
+}
+.ec-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px;}
+.ec-amount{font-family:'Geist',sans-serif;font-size:36px;font-weight:900;letter-spacing:-.04em;color:var(--lime);}
+.ec-period{font-size:12px;color:var(--w20);margin-top:3px;}
+.ec-bars{display:flex;align-items:flex-end;gap:8px;height:120px;}
+.ec-bar-wrap{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;}
+.ec-bar{width:100%;border-radius:5px 5px 0 0;transition:height .4s ease;cursor:pointer;position:relative;}
+.ec-bar:hover::after{content:attr(data-val);position:absolute;top:-22px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:700;color:var(--lime);white-space:nowrap;}
+.ec-bar-label{font-size:10px;color:var(--w20);}
+
+/* Activity feed */
+.activity-feed{display:flex;flex-direction:column;gap:0;}
+.activity-item{display:flex;gap:14px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--w06);}
+.activity-item:last-child{border-bottom:none;}
+.activity-dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;margin-top:1px;}
+.activity-dot.booking{background:var(--green-dim);}
+.activity-dot.view{background:var(--blue-dim);}
+.activity-dot.vehicle{background:var(--lime-dim);}
+.activity-text{flex:1;}
+.activity-title{font-size:13px;font-weight:600;margin-bottom:2px;}
+.activity-sub{font-size:12px;color:var(--w45);}
+.activity-time{font-size:11px;color:var(--w20);margin-top:2px;}
+
+/* Page header */
+.page-hd{margin-bottom:24px;}
+.page-hd-row{display:flex;align-items:center;justify-content:space-between;}
+.page-hd-title{font-family:'Geist',sans-serif;font-size:24px;font-weight:900;letter-spacing:-.04em;}
+.page-hd-sub{font-size:14px;color:var(--w45);margin-top:4px;}
+.page-hd-back{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--w45);cursor:pointer;transition:color .18s;margin-bottom:16px;}
+.page-hd-back:hover{color:var(--white);}
+
+/* Notification card */
+.notif-card{background:var(--ink3);border:1px solid var(--w06);border-radius:var(--r-lg);padding:16px 18px;display:flex;gap:14px;align-items:flex-start;margin-bottom:10px;transition:border-color .2s;}
+.notif-card:hover{border-color:var(--w10);}
+.notif-card.unread{border-color:rgba(200,255,0,.2);background:rgba(200,255,0,.02);}
+.notif-icon{width:38px;height:38px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:17px;flex-shrink:0;}
+.notif-title{font-size:14px;font-weight:700;margin-bottom:3px;}
+.notif-sub{font-size:13px;color:var(--w45);line-height:1.5;}
+.notif-time{font-size:11px;color:var(--w20);margin-top:5px;}
+
+/* Settings */
+.settings-section{background:var(--ink3);border:1px solid var(--w06);border-radius:var(--r-lg);margin-bottom:16px;overflow:hidden;}
+.settings-section-hd{padding:18px 22px;border-bottom:1px solid var(--w06);font-size:14px;font-weight:700;}
+.settings-section-body{padding:22px;}
+.settings-row{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--w06);}
+.settings-row:last-child{border-bottom:none;}
+.settings-row-info{flex:1;}
+.settings-row-label{font-size:14px;font-weight:600;margin-bottom:2px;}
+.settings-row-sub{font-size:12px;color:var(--w45);}
+.toggle-switch{width:44px;height:24px;border-radius:12px;background:var(--ink5);border:1px solid var(--w10);position:relative;cursor:pointer;transition:background .2s;flex-shrink:0;}
+.toggle-switch.on{background:var(--lime);}
+.toggle-switch::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:var(--white);top:2px;left:2px;transition:transform .2s;}
+.toggle-switch.on::after{transform:translateX(20px);background:var(--ink);}
+
+/* Overview quick actions */
+.quick-actions{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:24px;}
+.qa-card{background:var(--ink3);border:1px solid var(--w06);border-radius:var(--r-lg);padding:18px;text-align:center;cursor:pointer;transition:all .2s;}
+.qa-card:hover{border-color:rgba(200,255,0,.25);background:rgba(200,255,0,.03);transform:translateY(-2px);}
+.qa-icon{font-size:28px;margin-bottom:8px;}
+.qa-label{font-size:12px;font-weight:600;color:var(--w70);}
+
+/* ═══════════════════════════════════════════════════
+   RESPONSIVE
+═══════════════════════════════════════════════════ */
+@media(max-width:1024px){
+  :root{--sidebar:60px;}
+  .sb-item span,.sb-section-label,.sb-bottom,.sb-logo-sub,.sb-agency-card,.sb-signout span{display:none;}
+  .sb-logo{font-size:14px;padding:14px 10px 0;}
+  .sidebar{overflow:visible;}
+  .sb-item{justify-content:center;padding:12px;}
+  .sb-section{padding:8px 6px 2px;}
+  .main{padding:20px;}
+  .stat-grid{grid-template-columns:1fr 1fr;}
+  .grid-2,.grid-3{grid-template-columns:1fr;}
+  .quick-actions{grid-template-columns:1fr 1fr;}
+  .fgrid{grid-template-columns:1fr;}
+  .bk-details-grid{grid-template-columns:1fr 1fr;}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════ VIEW: LOGIN ═══ -->
+<div id="view-login" class="view active">
+  <div class="auth-wrap">
+    <div class="auth-glow"></div>
+    <div class="auth-noise"></div>
+    <div class="auth-card">
+      <div class="auth-logo">
+        Rent<em>Now</em>PK
+        <span class="auth-logo-badge">Agency Portal</span>
+      </div>
+      <h1 class="auth-title">Welcome back</h1>
+      <p class="auth-sub">Sign in to manage your fleet and bookings.</p>
+
+      <div class="fg">
+        <label class="fl">Phone / Email <span class="req">*</span></label>
+        <input class="fi" type="text" placeholder="+92 300 0000000 or agency@email.com">
+      </div>
+      <div class="fg">
+        <label class="fl">Password <span class="req">*</span></label>
+        <input class="fi" type="password" placeholder="••••••••••">
+      </div>
+      <div style="display:flex;justify-content:flex-end;margin-bottom:20px;">
+        <span style="font-size:13px;color:var(--lime);cursor:pointer;">Forgot password?</span>
+      </div>
+      <button class="auth-btn" onclick="showView('dashboard')">Sign In →</button>
+      <div class="auth-switch">
+        New agency? <a onclick="showView('register')">Register your business →</a>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ VIEW: REGISTER ═══ -->
+<div id="view-register" class="view">
+  <div class="auth-wrap">
+    <div class="auth-glow"></div>
+    <div class="auth-noise"></div>
+    <div class="auth-card" style="max-width:520px;padding:40px 44px;">
+      <div class="auth-logo">Rent<em>Now</em>PK <span class="auth-logo-badge">Agency Portal</span></div>
+      <h1 class="auth-title">Register your agency</h1>
+      <p class="auth-sub">Get listed on Pakistan's fastest-growing car rental platform.</p>
+
+      <div class="fgrid" style="margin-bottom:14px;">
+        <div class="fg">
+          <label class="fl">Agency Name <span class="req">*</span></label>
+          <input class="fi" type="text" placeholder="DHA Premium Cars">
+        </div>
+        <div class="fg">
+          <label class="fl">City <span class="req">*</span></label>
+          <select class="fi fs">
+            <option value="">Select City</option>
+            <optgroup label="Sindh"><option>Karachi</option><option>Hyderabad</option><option>Sukkur</option></optgroup>
+            <optgroup label="Punjab"><option>Lahore</option><option>Faisalabad</option><option>Rawalpindi</option><option>Multan</option></optgroup>
+            <optgroup label="KPK"><option>Peshawar</option><option>Mardan</option><option>Abbottabad</option></optgroup>
+            <optgroup label="Balochistan"><option>Quetta</option><option>Gwadar</option></optgroup>
+            <optgroup label="ICT"><option>Islamabad</option></optgroup>
+          </select>
+        </div>
+        <div class="fg">
+          <label class="fl">Phone / WhatsApp <span class="req">*</span></label>
+          <input class="fi" type="tel" placeholder="+92 300 0000000">
+        </div>
+        <div class="fg">
+          <label class="fl">CNIC / NTN <span class="req">*</span></label>
+          <input class="fi" type="text" placeholder="For verification only">
+        </div>
+        <div class="fg">
+          <label class="fl">Password <span class="req">*</span></label>
+          <input class="fi" type="password" placeholder="Min 8 characters">
+        </div>
+        <div class="fg">
+          <label class="fl">Confirm Password <span class="req">*</span></label>
+          <input class="fi" type="password" placeholder="Repeat password">
+        </div>
+      </div>
+      <div class="auth-check-row">
+        <input type="checkbox" class="auth-check" id="tos">
+        <label class="auth-check-label" for="tos">I agree to RentNowPK's <span style="color:var(--lime);cursor:pointer">Terms of Service</span> and <span style="color:var(--lime);cursor:pointer">8% commission</span> structure per confirmed booking.</label>
+      </div>
+      <button class="auth-btn" onclick="showView('dashboard')">Create Agency Account →</button>
+      <div class="auth-switch">Already have an account? <a onclick="showView('login')">Sign in →</a></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ VIEW: DASHBOARD SHELL ═══ -->
+<div id="view-dashboard" class="view">
+  <div class="shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+      <div>
+        <div class="sb-logo">Rent<em>Now</em>PK</div>
+        <div class="sb-logo-sub">Agency Portal</div>
+
+        <div class="sb-section">
+          <div class="sb-section-label">Main</div>
+          <div class="sb-item active" onclick="showPage('overview')">
+            <span class="sb-icon">📊</span><span>Overview</span>
+          </div>
+          <div class="sb-item" onclick="showPage('bookings')">
+            <span class="sb-icon">📋</span><span>Bookings</span>
+            <span class="sb-badge">3</span>
+          </div>
+          <div class="sb-item" onclick="showPage('vehicles')">
+            <span class="sb-icon">🚗</span><span>My Vehicles</span>
+          </div>
+          <div class="sb-item" onclick="showPage('calendar')">
+            <span class="sb-icon">📅</span><span>Availability</span>
+          </div>
+          <div class="sb-item" onclick="showPage('earnings')">
+            <span class="sb-icon">💰</span><span>Earnings</span>
+          </div>
+        </div>
+
+        <div class="sb-divider"></div>
+
+        <div class="sb-section">
+          <div class="sb-section-label">Account</div>
+          <div class="sb-item" onclick="showPage('notifications')">
+            <span class="sb-icon">🔔</span><span>Notifications</span>
+            <span class="sb-badge lime">5</span>
+          </div>
+          <div class="sb-item" onclick="showPage('settings')">
+            <span class="sb-icon">⚙️</span><span>Settings</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="sb-bottom">
+        <div class="sb-agency-card">
+          <div class="sb-agency-avatar">🏢</div>
+          <div class="sb-agency-name">DHA Premium Cars</div>
+          <div class="sb-agency-city">📍 DHA Phase 5, Karachi</div>
+          <div class="sb-agency-status">Verified Agency</div>
+        </div>
+        <div class="sb-signout" onclick="showView('login')">
+          <span>🚪</span><span>Sign Out</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="tb-title" id="topbar-title">Overview</div>
+      <div class="tb-right">
+        <div class="tb-notif" onclick="showPage('notifications')">
+          🔔<div class="tb-notif-dot"></div>
+        </div>
+        <button class="btn btn-lime btn-sm" onclick="showPage('add-vehicle')">+ Add Vehicle</button>
+        <div class="tb-avatar">🏢</div>
+      </div>
+    </div>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+
+      <!-- ─── PAGE: OVERVIEW ─── -->
+      <div id="page-overview" class="view active">
+        <div class="page-hd">
+          <div class="page-hd-row">
+            <div>
+              <div class="page-hd-title">Good afternoon, DHA Premium Cars 👋</div>
+              <div class="page-hd-sub">Here's what's happening with your fleet today.</div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <button class="btn btn-outline btn-sm">Download Report</button>
+              <button class="btn btn-lime btn-sm" onclick="showPage('add-vehicle')">+ Add Vehicle</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STATS -->
+        <div class="stat-grid">
+          <div class="stat-card">
+            <div class="sc-label"><span class="sc-icon">💰</span>Monthly Revenue</div>
+            <div class="sc-value lime">PKR 84,200</div>
+            <div class="sc-sub"><span class="sc-delta up">+18%</span> vs last month</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-label"><span class="sc-icon">📋</span>Total Bookings</div>
+            <div class="sc-value white">12</div>
+            <div class="sc-sub"><span class="sc-delta up">+3</span> this week</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-label"><span class="sc-icon">🚗</span>Active Vehicles</div>
+            <div class="sc-value white">8</div>
+            <div class="sc-sub" style="color:var(--amber)">2 pending review</div>
+          </div>
+          <div class="stat-card">
+            <div class="sc-label"><span class="sc-icon">👁️</span>Profile Views</div>
+            <div class="sc-value white">1,240</div>
+            <div class="sc-sub"><span class="sc-delta up">+22%</span> this week</div>
+          </div>
+        </div>
+
+        <!-- QUICK ACTIONS -->
+        <div class="quick-actions">
+          <div class="qa-card" onclick="showPage('add-vehicle')">
+            <div class="qa-icon">🚗</div>
+            <div class="qa-label">Add Vehicle</div>
+          </div>
+          <div class="qa-card" onclick="showPage('bookings')">
+            <div class="qa-icon">📋</div>
+            <div class="qa-label">View Bookings</div>
+          </div>
+          <div class="qa-card" onclick="showPage('calendar')">
+            <div class="qa-icon">📅</div>
+            <div class="qa-label">Manage Calendar</div>
+          </div>
+          <div class="qa-card" onclick="showPage('earnings')">
+            <div class="qa-icon">💰</div>
+            <div class="qa-label">View Earnings</div>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <!-- Earnings mini chart -->
+          <div class="earnings-chart">
+            <div class="ec-header">
+              <div>
+                <div class="ec-amount">PKR 84,200</div>
+                <div class="ec-period">Revenue — March 2026</div>
+              </div>
+              <div class="tabs" style="margin-bottom:0;">
+                <div class="tab active" style="padding:6px 14px;font-size:12px;">Week</div>
+                <div class="tab" style="padding:6px 14px;font-size:12px;">Month</div>
+              </div>
+            </div>
+            <div class="ec-bars">
+              <div class="ec-bar-wrap"><div class="ec-bar" style="height:45%;background:linear-gradient(180deg,var(--lime) 0%,var(--lime-dim) 100%);" data-val="PKR 8.2K"></div><div class="ec-bar-label">Mon</div></div>
+              <div class="ec-bar-wrap"><div class="ec-bar" style="height:70%;background:linear-gradient(180deg,var(--lime) 0%,var(--lime-dim) 100%);" data-val="PKR 14.5K"></div><div class="ec-bar-label">Tue</div></div>
+              <div class="ec-bar-wrap"><div class="ec-bar" style="height:30%;background:linear-gradient(180deg,var(--lime) 0%,var(--lime-dim) 100%);" data-val="PKR 6.1K"></div><div class="ec-bar-label">Wed</div></div>
+              <div class="ec-bar-wrap"><div class="ec-bar" style="height:88%;background:linear-gradient(180deg,var(--lime) 0%,var(--lime-dim) 100%);" data-val="PKR 18.4K"></div><div class="ec-bar-label">Thu</div></div>
+              <div class="ec-bar-wrap"><div class="ec-bar" style="height:60%;background:linear-gradient(180deg,var(--lime) 0%,var(--lime-dim) 100%);" data-val="PKR 12.2K"></div><div class="ec-bar-label">Fri</div></div>
+              <div class="ec-bar-wrap"><div class="ec-bar" style="height:95%;background:linear-gradient(180deg,var(--lime) 0%,var(--lime-dim) 100%);" data-val="PKR 19.8K"></div><div class="ec-bar-label">Sat</div></div>
+              <div class="ec-bar-wrap"><div class="ec-bar" style="height:50%;background:linear-gradient(180deg,var(--lime) 0%,var(--lime-dim) 100%);" data-val="PKR 10.5K"></div><div class="ec-bar-label">Sun</div></div>
+            </div>
+          </div>
+
+          <!-- Recent activity -->
+          <div class="card">
+            <div class="card-pad" style="border-bottom:1px solid var(--w06);">
+              <div class="sec-hd" style="margin-bottom:0;"><span class="sec-title">Recent Activity</span><span class="sec-link" onclick="showPage('bookings')">See all</span></div>
+            </div>
+            <div class="card-pad" style="padding-top:0;">
+              <div class="activity-feed">
+                <div class="activity-item">
+                  <div class="activity-dot booking">📋</div>
+                  <div class="activity-text">
+                    <div class="activity-title">New booking — Corolla GLi</div>
+                    <div class="activity-sub">Ali Hassan · Mar 8–10 · With Driver</div>
+                    <div class="activity-time">2 hours ago</div>
+                  </div>
+                  <span class="status pending">Pending</span>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-dot view">👁️</div>
+                  <div class="activity-text">
+                    <div class="activity-title">24 new profile views</div>
+                    <div class="activity-sub">Mostly from Karachi searches</div>
+                    <div class="activity-time">4 hours ago</div>
+                  </div>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-dot booking">📋</div>
+                  <div class="activity-text">
+                    <div class="activity-title">Booking confirmed — Fortuner</div>
+                    <div class="activity-sub">Sara Ahmed · Mar 12 · Self Drive</div>
+                    <div class="activity-time">Yesterday</div>
+                  </div>
+                  <span class="status confirmed">Done</span>
+                </div>
+                <div class="activity-item">
+                  <div class="activity-dot vehicle">🚗</div>
+                  <div class="activity-text">
+                    <div class="activity-title">Vehicle listing approved</div>
+                    <div class="activity-sub">Hiace Grand Cabin is now live</div>
+                    <div class="activity-time">2 days ago</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pending requests -->
+        <div style="margin-top:24px;">
+          <div class="sec-hd">
+            <span class="sec-title">Pending Booking Requests <span style="font-size:12px;background:var(--red-dim);color:var(--red);padding:2px 8px;border-radius:50px;margin-left:8px;font-weight:700;">3 new</span></span>
+            <span class="sec-link" onclick="showPage('bookings')">View all</span>
+          </div>
+          <!-- Request card -->
+          <div class="bk-card new-request">
+            <div class="bk-header">
+              <div>
+                <div class="bk-vehicle">Toyota Corolla GLi 2022</div>
+                <div class="bk-id">#RNP-2026-0341</div>
+              </div>
+              <span class="status pending">New Request</span>
+            </div>
+            <div class="bk-customer">
+              <div class="bk-customer-avatar">👤</div>
+              <div>
+                <div class="bk-customer-name">Ali Hassan</div>
+                <div class="bk-customer-phone">+92 300 1234567</div>
+              </div>
+            </div>
+            <div class="bk-details-grid">
+              <div><div class="bk-detail-label">Dates</div><div class="bk-detail-val">Mar 8 – Mar 10</div></div>
+              <div><div class="bk-detail-label">Duration</div><div class="bk-detail-val">3 days</div></div>
+              <div><div class="bk-detail-label">Driver</div><div class="bk-detail-val">With Driver</div></div>
+              <div><div class="bk-detail-label">Total Value</div><div class="bk-detail-val lime">PKR 16,200</div></div>
+            </div>
+            <div class="bk-actions">
+              <button class="btn btn-lime btn-sm">✓ Accept Booking</button>
+              <button class="btn btn-danger btn-sm">✗ Decline</button>
+              <button class="btn btn-outline btn-sm">💬 WhatsApp Customer</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: BOOKINGS ─── -->
+      <div id="page-bookings" class="view">
+        <div class="page-hd">
+          <div class="page-hd-row">
+            <div>
+              <div class="page-hd-title">Bookings</div>
+              <div class="page-hd-sub">Manage all incoming and past booking requests.</div>
+            </div>
+            <button class="btn btn-outline btn-sm">Export CSV</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <div class="tab active" onclick="tabSwitch(this)">All (12)</div>
+          <div class="tab" onclick="tabSwitch(this)">Pending (3)</div>
+          <div class="tab" onclick="tabSwitch(this)">Confirmed (7)</div>
+          <div class="tab" onclick="tabSwitch(this)">Completed (2)</div>
+        </div>
+
+        <!-- Booking cards -->
+        <div class="bk-card new-request">
+          <div class="bk-header">
+            <div><div class="bk-vehicle">Toyota Corolla GLi 2022</div><div class="bk-id">#RNP-2026-0341 · Received 2h ago</div></div>
+            <span class="status pending">Pending</span>
+          </div>
+          <div class="bk-customer"><div class="bk-customer-avatar">👤</div><div><div class="bk-customer-name">Ali Hassan</div><div class="bk-customer-phone">+92 300 1234567</div></div></div>
+          <div class="bk-details-grid">
+            <div><div class="bk-detail-label">Dates</div><div class="bk-detail-val">Mar 8 – Mar 10</div></div>
+            <div><div class="bk-detail-label">Type</div><div class="bk-detail-val">Daily · 3 days</div></div>
+            <div><div class="bk-detail-label">Driver</div><div class="bk-detail-val">With Driver</div></div>
+            <div><div class="bk-detail-label">Total</div><div class="bk-detail-val lime">PKR 16,200</div></div>
+          </div>
+          <div class="bk-actions">
+            <button class="btn btn-lime btn-sm">✓ Accept</button>
+            <button class="btn btn-danger btn-sm">✗ Decline</button>
+            <button class="btn btn-outline btn-sm">💬 WhatsApp</button>
+            <button class="btn btn-ghost btn-sm">📞 Call</button>
+          </div>
+        </div>
+
+        <div class="bk-card new-request">
+          <div class="bk-header">
+            <div><div class="bk-vehicle">Honda HR-V 2021</div><div class="bk-id">#RNP-2026-0340 · Received 5h ago</div></div>
+            <span class="status pending">Pending</span>
+          </div>
+          <div class="bk-customer"><div class="bk-customer-avatar">👤</div><div><div class="bk-customer-name">Fatima Sheikh</div><div class="bk-customer-phone">+92 321 9876543</div></div></div>
+          <div class="bk-details-grid">
+            <div><div class="bk-detail-label">Dates</div><div class="bk-detail-val">Mar 14 – Mar 14</div></div>
+            <div><div class="bk-detail-label">Type</div><div class="bk-detail-val">Daily · 1 day</div></div>
+            <div><div class="bk-detail-label">Driver</div><div class="bk-detail-val">Self Drive</div></div>
+            <div><div class="bk-detail-label">Total</div><div class="bk-detail-val lime">PKR 8,100</div></div>
+          </div>
+          <div class="bk-actions">
+            <button class="btn btn-lime btn-sm">✓ Accept</button>
+            <button class="btn btn-danger btn-sm">✗ Decline</button>
+            <button class="btn btn-outline btn-sm">💬 WhatsApp</button>
+          </div>
+        </div>
+
+        <div class="bk-card">
+          <div class="bk-header">
+            <div><div class="bk-vehicle">Toyota Fortuner 2021</div><div class="bk-id">#RNP-2026-0338 · Mar 4</div></div>
+            <span class="status confirmed">Confirmed</span>
+          </div>
+          <div class="bk-customer"><div class="bk-customer-avatar">👤</div><div><div class="bk-customer-name">Sara Ahmed</div><div class="bk-customer-phone">+92 333 5556789</div></div></div>
+          <div class="bk-details-grid">
+            <div><div class="bk-detail-label">Dates</div><div class="bk-detail-val">Mar 12</div></div>
+            <div><div class="bk-detail-label">Type</div><div class="bk-detail-val">Daily · 1 day</div></div>
+            <div><div class="bk-detail-label">Driver</div><div class="bk-detail-val">Self Drive</div></div>
+            <div><div class="bk-detail-label">Total</div><div class="bk-detail-val lime">PKR 9,720</div></div>
+          </div>
+          <div class="bk-actions">
+            <button class="btn btn-outline btn-sm">💬 WhatsApp</button>
+            <button class="btn btn-ghost btn-sm">📞 Call</button>
+            <button class="btn btn-ghost btn-sm" style="margin-left:auto;color:var(--red)">✗ Cancel</button>
+          </div>
+        </div>
+
+        <div class="bk-card">
+          <div class="bk-header">
+            <div><div class="bk-vehicle">Toyota Hiace Grand Cabin</div><div class="bk-id">#RNP-2026-0335 · Feb 28</div></div>
+            <span class="status" style="background:var(--blue-dim);color:var(--blue)">Completed</span>
+          </div>
+          <div class="bk-customer"><div class="bk-customer-avatar">👤</div><div><div class="bk-customer-name">Imran Malik</div><div class="bk-customer-phone">+92 311 2223344</div></div></div>
+          <div class="bk-details-grid">
+            <div><div class="bk-detail-label">Dates</div><div class="bk-detail-val">Feb 28 – Mar 1</div></div>
+            <div><div class="bk-detail-label">Type</div><div class="bk-detail-val">Daily · 2 days</div></div>
+            <div><div class="bk-detail-label">Driver</div><div class="bk-detail-val">With Driver</div></div>
+            <div><div class="bk-detail-label">Earned</div><div class="bk-detail-val lime">PKR 20,240</div></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: MY VEHICLES ─── -->
+      <div id="page-vehicles" class="view">
+        <div class="page-hd">
+          <div class="page-hd-row">
+            <div>
+              <div class="page-hd-title">My Vehicles</div>
+              <div class="page-hd-sub">8 active · 2 pending review · 0 paused</div>
+            </div>
+            <button class="btn btn-lime btn-sm" onclick="showPage('add-vehicle')">+ Add Vehicle</button>
+          </div>
+        </div>
+
+        <div class="tabs">
+          <div class="tab active" onclick="tabSwitch(this)">All (10)</div>
+          <div class="tab" onclick="tabSwitch(this)">Active (8)</div>
+          <div class="tab" onclick="tabSwitch(this)">Pending (2)</div>
+          <div class="tab" onclick="tabSwitch(this)">Paused (0)</div>
+        </div>
+
+        <div class="grid-3">
+          <div class="vm-card">
+            <div class="vm-img">🚗</div>
+            <div class="vm-body">
+              <div class="vm-brand">Toyota</div>
+              <div class="vm-title">Corolla GLi 2022</div>
+              <div class="vm-loc">📍 DHA Phase 5, Karachi</div>
+              <div class="vm-meta"><span class="vm-tag">With Driver</span><span class="vm-tag">5 Seats</span><span class="vm-tag">Auto</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <span class="status active">Active</span>
+                <span style="font-size:12px;color:var(--w45);">12 views today</span>
+              </div>
+              <div class="vm-foot">
+                <div><div class="vm-price"><sup>PKR </sup>5,000</div><div class="vm-price-per">per day</div></div>
+                <div class="vm-actions">
+                  <button class="btn btn-outline btn-sm btn-icon" onclick="showPage('edit-vehicle')" title="Edit">✏️</button>
+                  <button class="btn btn-outline btn-sm btn-icon" onclick="showPage('calendar')" title="Calendar">📅</button>
+                  <button class="btn btn-outline btn-sm btn-icon" title="Pause">⏸️</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vm-card">
+            <div class="vm-img" style="background:linear-gradient(135deg,var(--ink4),#1a1f0a)">🚙</div>
+            <div class="vm-body">
+              <div class="vm-brand">Honda</div>
+              <div class="vm-title">HR-V 2021</div>
+              <div class="vm-loc">📍 Clifton, Karachi</div>
+              <div class="vm-meta"><span class="vm-tag">Self Drive</span><span class="vm-tag">5 Seats</span><span class="vm-tag">Auto</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <span class="status active">Active</span>
+                <span style="font-size:12px;color:var(--w45);">8 views today</span>
+              </div>
+              <div class="vm-foot">
+                <div><div class="vm-price"><sup>PKR </sup>7,500</div><div class="vm-price-per">per day</div></div>
+                <div class="vm-actions">
+                  <button class="btn btn-outline btn-sm btn-icon" onclick="showPage('edit-vehicle')">✏️</button>
+                  <button class="btn btn-outline btn-sm btn-icon" onclick="showPage('calendar')">📅</button>
+                  <button class="btn btn-outline btn-sm btn-icon">⏸️</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vm-card">
+            <div class="vm-img" style="background:linear-gradient(135deg,#111408,#1d200c)">🚐</div>
+            <div class="vm-body">
+              <div class="vm-brand">Toyota</div>
+              <div class="vm-title">Hiace Grand Cabin</div>
+              <div class="vm-loc">📍 Gulshan, Karachi</div>
+              <div class="vm-meta"><span class="vm-tag">With Driver</span><span class="vm-tag">14 Seats</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <span class="status active">Active</span>
+                <span style="font-size:12px;color:var(--w45);">5 views today</span>
+              </div>
+              <div class="vm-foot">
+                <div><div class="vm-price"><sup>PKR </sup>12,000</div><div class="vm-price-per">per day</div></div>
+                <div class="vm-actions">
+                  <button class="btn btn-outline btn-sm btn-icon" onclick="showPage('edit-vehicle')">✏️</button>
+                  <button class="btn btn-outline btn-sm btn-icon" onclick="showPage('calendar')">📅</button>
+                  <button class="btn btn-outline btn-sm btn-icon">⏸️</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="vm-card">
+            <div class="vm-img" style="background:linear-gradient(135deg,#0e1008,#1a1d0a)">💎</div>
+            <div class="vm-body">
+              <div class="vm-brand">Toyota</div>
+              <div class="vm-title">Land Cruiser V8 2023</div>
+              <div class="vm-loc">📍 Bahria Town, Karachi</div>
+              <div class="vm-meta"><span class="vm-tag">With Driver</span><span class="vm-tag">7 Seats</span><span class="vm-tag">4×4</span></div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+                <span class="status pending">Pending Review</span>
+              </div>
+              <div class="vm-foot">
+                <div><div class="vm-price"><sup>PKR </sup>35,000</div><div class="vm-price-per">per day</div></div>
+                <div class="vm-actions">
+                  <button class="btn btn-outline btn-sm btn-icon">✏️</button>
+                  <button class="btn btn-danger btn-sm btn-icon">🗑️</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Add new vehicle CTA card -->
+          <div class="vm-card" style="border:2px dashed var(--w10);cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:280px;transition:all .22s;" onclick="showPage('add-vehicle')" onmouseover="this.style.borderColor='rgba(200,255,0,.4)'" onmouseout="this.style.borderColor='var(--w10)'">
+            <div style="font-size:40px;margin-bottom:12px;opacity:.4;">+</div>
+            <div style="font-size:14px;font-weight:700;color:var(--w45);">Add Another Vehicle</div>
+            <div style="font-size:12px;color:var(--w20);margin-top:4px;">No limit on listings</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: CALENDAR ─── -->
+      <div id="page-calendar" class="view">
+        <div class="page-hd">
+          <div class="page-hd-row">
+            <div>
+              <div class="page-hd-title">Availability Calendar</div>
+              <div class="page-hd-sub">Block dates when your vehicle is unavailable. Confirmed bookings appear automatically.</div>
+            </div>
+            <div style="display:flex;gap:10px;align-items:center;">
+              <select class="fi fs" style="width:200px;padding:8px 12px;font-size:13px;">
+                <option>All Vehicles</option>
+                <option>Toyota Corolla GLi 2022</option>
+                <option>Honda HR-V 2021</option>
+                <option>Toyota Hiace Grand Cabin</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="cal-wrap">
+          <div class="cal-header">
+            <button class="cal-nav">‹</button>
+            <div class="cal-month">March 2026</div>
+            <button class="cal-nav">›</button>
+          </div>
+          <div class="cal-grid">
+            <div class="cal-day-name">Sun</div><div class="cal-day-name">Mon</div><div class="cal-day-name">Tue</div><div class="cal-day-name">Wed</div><div class="cal-day-name">Thu</div><div class="cal-day-name">Fri</div><div class="cal-day-name">Sat</div>
+            <!-- Week 1 -->
+            <div class="cal-day other-month"><span class="cal-day-num">23</span></div>
+            <div class="cal-day other-month"><span class="cal-day-num">24</span></div>
+            <div class="cal-day other-month"><span class="cal-day-num">25</span></div>
+            <div class="cal-day other-month"><span class="cal-day-num">26</span></div>
+            <div class="cal-day other-month"><span class="cal-day-num">27</span></div>
+            <div class="cal-day other-month"><span class="cal-day-num">28</span></div>
+            <div class="cal-day"><span class="cal-day-num">1</span></div>
+            <!-- Week 2 -->
+            <div class="cal-day"><span class="cal-day-num">2</span></div>
+            <div class="cal-day"><span class="cal-day-num">3</span></div>
+            <div class="cal-day"><span class="cal-day-num">4</span></div>
+            <div class="cal-day"><span class="cal-day-num">5</span></div>
+            <div class="cal-day today"><span class="cal-day-num">6</span><div class="cal-day-event booked">Corolla</div></div>
+            <div class="cal-day"><span class="cal-day-num">7</span></div>
+            <div class="cal-day"><span class="cal-day-num">8</span></div>
+            <!-- Week 3 -->
+            <div class="cal-day cal-day-booked"><span class="cal-day-num">9</span><div class="cal-day-event booked">Corolla</div></div>
+            <div class="cal-day cal-day-booked"><span class="cal-day-num">10</span><div class="cal-day-event booked">Corolla</div></div>
+            <div class="cal-day"><span class="cal-day-num">11</span></div>
+            <div class="cal-day cal-day-booked"><span class="cal-day-num">12</span><div class="cal-day-event booked">HR-V</div></div>
+            <div class="cal-day"><span class="cal-day-num">13</span></div>
+            <div class="cal-day cal-day-blocked"><span class="cal-day-num">14</span><div class="cal-day-event blocked">Blocked</div></div>
+            <div class="cal-day cal-day-blocked"><span class="cal-day-num">15</span><div class="cal-day-event blocked">Blocked</div></div>
+            <!-- Week 4 -->
+            <div class="cal-day"><span class="cal-day-num">16</span></div>
+            <div class="cal-day"><span class="cal-day-num">17</span></div>
+            <div class="cal-day"><span class="cal-day-num">18</span></div>
+            <div class="cal-day"><span class="cal-day-num">19</span></div>
+            <div class="cal-day"><span class="cal-day-num">20</span></div>
+            <div class="cal-day cal-day-booked"><span class="cal-day-num">21</span><div class="cal-day-event booked">Hiace</div></div>
+            <div class="cal-day cal-day-booked"><span class="cal-day-num">22</span><div class="cal-day-event booked">Hiace</div></div>
+            <!-- Week 5 -->
+            <div class="cal-day"><span class="cal-day-num">23</span></div>
+            <div class="cal-day"><span class="cal-day-num">24</span></div>
+            <div class="cal-day"><span class="cal-day-num">25</span></div>
+            <div class="cal-day"><span class="cal-day-num">26</span></div>
+            <div class="cal-day"><span class="cal-day-num">27</span></div>
+            <div class="cal-day"><span class="cal-day-num">28</span></div>
+            <div class="cal-day"><span class="cal-day-num">29</span></div>
+            <!-- Week 6 -->
+            <div class="cal-day"><span class="cal-day-num">30</span></div>
+            <div class="cal-day"><span class="cal-day-num">31</span></div>
+            <div class="cal-day other-month"><span class="cal-day-num">1</span></div>
+            <div class="cal-day other-month"><span class="cal-day-num">2</span></div>
+            <div class="cal-day other-month"><span class="cal-day-num">3</span></div>
+            <div class="cal-day other-month"><span class="cal-day-num">4</span></div>
+            <div class="cal-day other-month"><span class="cal-day-num">5</span></div>
+          </div>
+          <div class="cal-legend">
+            <div class="cal-legend-item"><div class="cal-legend-dot" style="background:rgba(34,197,94,.3);border:1px solid var(--green)"></div>Confirmed Booking</div>
+            <div class="cal-legend-item"><div class="cal-legend-dot" style="background:rgba(239,68,68,.25);border:1px solid var(--red)"></div>Blocked (by you)</div>
+            <div class="cal-legend-item"><div class="cal-legend-dot" style="background:var(--lime-dim);border:1px solid var(--lime)"></div>Today</div>
+            <div style="margin-left:auto;"><button class="btn btn-lime btn-sm">+ Block Dates</button></div>
+          </div>
+        </div>
+
+        <!-- Block dates modal trigger info -->
+        <div style="margin-top:16px;background:var(--ink3);border:1px solid var(--w06);border-radius:var(--r-lg);padding:16px 20px;display:flex;align-items:center;gap:14px;">
+          <span style="font-size:24px;">💡</span>
+          <div>
+            <div style="font-size:14px;font-weight:700;margin-bottom:3px;">How to block dates</div>
+            <div style="font-size:13px;color:var(--w45);">Click any available date on the calendar to toggle it blocked. Click a blocked date to unblock it. Confirmed booking dates cannot be modified from here.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: EARNINGS ─── -->
+      <div id="page-earnings" class="view">
+        <div class="page-hd">
+          <div class="page-hd-row">
+            <div>
+              <div class="page-hd-title">Earnings</div>
+              <div class="page-hd-sub">Your revenue breakdown after 8% RentNowPK commission.</div>
+            </div>
+            <div style="display:flex;gap:10px;">
+              <select class="fi fs" style="width:140px;padding:8px 12px;font-size:13px;"><option>March 2026</option><option>February 2026</option><option>January 2026</option></select>
+              <button class="btn btn-outline btn-sm">Download Invoice</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stat-grid">
+          <div class="stat-card"><div class="sc-label"><span class="sc-icon">💰</span>Gross Revenue</div><div class="sc-value lime">PKR 91,500</div><div class="sc-sub">Before platform fee</div></div>
+          <div class="stat-card"><div class="sc-label"><span class="sc-icon">📊</span>Platform Fee (8%)</div><div class="sc-value white">PKR 7,320</div><div class="sc-sub">Deducted by RentNowPK</div></div>
+          <div class="stat-card"><div class="sc-label"><span class="sc-icon">✅</span>Net Earnings</div><div class="sc-value lime">PKR 84,180</div><div class="sc-sub">Your take-home</div></div>
+          <div class="stat-card"><div class="sc-label"><span class="sc-icon">📋</span>Paid Bookings</div><div class="sc-value white">12</div><div class="sc-sub">This month</div></div>
+        </div>
+
+        <div class="card" style="margin-top:4px;">
+          <div class="card-pad" style="border-bottom:1px solid var(--w06);">
+            <div class="sec-title">Transaction History</div>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Booking ID</th><th>Vehicle</th><th>Customer</th><th>Dates</th><th>Gross</th><th>Fee (8%)</th><th>Net</th><th>Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td class="td-bold">#RNP-0338</td><td>Fortuner 2021</td><td>Sara Ahmed</td><td>Mar 12</td><td>PKR 10,500</td><td class="td-muted">PKR 840</td><td class="td-lime">PKR 9,660</td><td><span class="status confirmed">Paid</span></td></tr>
+                <tr><td class="td-bold">#RNP-0335</td><td>Hiace Grand Cabin</td><td>Imran Malik</td><td>Mar 1–2</td><td>PKR 24,000</td><td class="td-muted">PKR 1,920</td><td class="td-lime">PKR 22,080</td><td><span class="status confirmed">Paid</span></td></tr>
+                <tr><td class="td-bold">#RNP-0330</td><td>Corolla GLi 2022</td><td>Hamza Khan</td><td>Feb 26–28</td><td>PKR 15,000</td><td class="td-muted">PKR 1,200</td><td class="td-lime">PKR 13,800</td><td><span class="status confirmed">Paid</span></td></tr>
+                <tr><td class="td-bold">#RNP-0328</td><td>Land Cruiser V8</td><td>Ahmed Raza</td><td>Feb 22</td><td>PKR 37,800</td><td class="td-muted">PKR 3,024</td><td class="td-lime">PKR 34,776</td><td><span class="status confirmed">Paid</span></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: ADD VEHICLE ─── -->
+      <div id="page-add-vehicle" class="view">
+        <div class="page-hd-back" onclick="showPage('vehicles')">← Back to My Vehicles</div>
+        <div class="page-hd">
+          <div class="page-hd-title">Add New Vehicle</div>
+          <div class="page-hd-sub">Your listing goes live after a quick review (usually within 2 hours).</div>
+        </div>
+
+        <div class="form-page">
+          <!-- FUEL POLICY BANNER -->
+          <div class="fuel-policy-banner">
+            <div class="fpb-title">⛽ Fuel Policy — No Action Needed</div>
+            <div class="fpb-text">All vehicle prices on RentNowPK are <strong>base car rental only</strong>. Fuel is always paid separately by the customer. Just enter your car rental rate below.</div>
+          </div>
+
+          <div class="fsec">
+            <div class="fsec-title">Vehicle Details</div>
+            <div class="fgrid">
+              <div>
+                <label class="fl">Brand / Make <span class="req">*</span></label>
+                <select class="fi fs">
+                  <option value="">Select Brand</option>
+                  <option>Toyota</option><option>Honda</option><option>Suzuki</option>
+                  <option>Kia</option><option>Hyundai</option><option>Changan</option>
+                  <option>Proton</option><option>MG</option><option>DFSK</option>
+                  <option>Daihatsu</option><option>Mitsubishi</option><option>Nissan</option>
+                  <option>Ford</option><option>Mercedes-Benz</option><option>BMW</option>
+                  <option>Audi</option><option>Lexus</option><option>Land Rover</option>
+                  <option>Jeep</option><option>Isuzu</option><option>FAW</option>
+                  <option>Prince</option><option>United</option><option>Regal</option><option>Other</option>
+                </select>
+              </div>
+              <div>
+                <label class="fl">Model <span class="req">*</span></label>
+                <input class="fi" type="text" placeholder="e.g. Corolla, Civic, Sportage">
+              </div>
+              <div>
+                <label class="fl">Year <span class="req">*</span></label>
+                <select class="fi fs">
+                  <option>2025</option><option>2024</option><option>2023</option><option selected>2022</option>
+                  <option>2021</option><option>2020</option><option>2019</option><option>2018</option><option>2015 or older</option>
+                </select>
+              </div>
+              <div>
+                <label class="fl">Vehicle Type <span class="req">*</span></label>
+                <select class="fi fs">
+                  <option value="">Select Type</option>
+                  <option>Sedan</option><option>SUV</option><option>Crossover</option>
+                  <option>Hatchback</option><option>Van</option><option>Minibus</option>
+                  <option>Coaster / Bus</option><option>Pickup / Truck</option>
+                  <option>Luxury</option><option>MPV</option><option>Other</option>
+                </select>
+              </div>
+              <div>
+                <label class="fl">Number of Seats <span class="req">*</span></label>
+                <select class="fi fs">
+                  <option>4</option><option selected>5</option><option>7</option><option>8</option>
+                  <option>10</option><option>14</option><option>18</option><option>22</option><option>30+</option>
+                </select>
+              </div>
+              <div>
+                <label class="fl">Transmission <span class="req">*</span></label>
+                <div class="toggle-grp">
+                  <div class="tgl on" onclick="tgl(this)">Automatic</div>
+                  <div class="tgl" onclick="tgl(this)">Manual</div>
+                </div>
+              </div>
+              <div class="fg-full">
+                <label class="fl">Description / Notes</label>
+                <textarea class="fi ft" placeholder="Describe this vehicle — condition, special features, areas covered, any other info customers should know…"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="fsec">
+            <div class="fsec-title">Driver Option</div>
+            <div style="max-width:480px;">
+              <div class="toggle-grp" id="driver-tgl-grp">
+                <div class="tgl on" onclick="setDriver(this,'with')">👨‍✈️ With Driver</div>
+                <div class="tgl" onclick="setDriver(this,'self')">🚗 Self Drive</div>
+                <div class="tgl" onclick="setDriver(this,'both')">⚡ Both Options</div>
+              </div>
+              <div id="driver-note-av" class="driver-note" style="margin-top:12px;">
+                <strong>✓ Your listed price includes driver fee.</strong> Enter the all-in daily/monthly rate — no separate driver fee field needed.
+              </div>
+            </div>
+          </div>
+
+          <div class="fsec">
+            <div class="fsec-title">Pricing</div>
+            <div class="fgrid">
+              <div>
+                <label class="fl">Daily Rate (PKR) <span class="req">*</span></label>
+                <input class="fi" type="number" placeholder="e.g. 5000" min="0">
+              </div>
+              <div>
+                <label class="fl">Monthly Rate (PKR) <span style="color:var(--w20);font-weight:400;">optional</span></label>
+                <input class="fi" type="number" placeholder="e.g. 100,000">
+              </div>
+            </div>
+          </div>
+
+          <div class="fsec">
+            <div class="fsec-title">Features</div>
+            <div class="cb-grid">
+              <div class="cb-item on" onclick="cbToggle(this)"><div class="cb-box">✓</div>❄️ AC</div>
+              <div class="cb-item" onclick="cbToggle(this)"><div class="cb-box"></div>📍 GPS</div>
+              <div class="cb-item on" onclick="cbToggle(this)"><div class="cb-box">✓</div>🎵 Music System</div>
+              <div class="cb-item" onclick="cbToggle(this)"><div class="cb-box"></div>📷 Backup Camera</div>
+              <div class="cb-item" onclick="cbToggle(this)"><div class="cb-box"></div>🔌 USB Charging</div>
+              <div class="cb-item" onclick="cbToggle(this)"><div class="cb-box"></div>🌐 4×4 / AWD</div>
+              <div class="cb-item" onclick="cbToggle(this)"><div class="cb-box"></div>📡 Sunroof</div>
+              <div class="cb-item" onclick="cbToggle(this)"><div class="cb-box"></div>🛡️ Insured</div>
+              <div class="cb-item" onclick="cbToggle(this)"><div class="cb-box"></div>🅿️ Parking Sensors</div>
+              <div class="cb-item" onclick="cbToggle(this)"><div class="cb-box"></div>🎒 Large Boot</div>
+            </div>
+          </div>
+
+          <div class="fsec">
+            <div class="fsec-title">Vehicle Photos</div>
+            <div class="upload-zone">
+              <div class="upload-icon">📸</div>
+              <div class="upload-title">Upload photos</div>
+              <div class="upload-sub">Min 5 required · Front, rear, sides, interior, dashboard<br>JPG / PNG · up to 10MB each</div>
+            </div>
+            <p style="text-align:center;font-size:13px;color:var(--w20);margin-top:12px;">Can't upload? <span style="color:var(--lime);cursor:pointer">Send photos via WhatsApp</span> and we'll handle it.</p>
+          </div>
+
+          <div class="form-actions">
+            <button class="btn btn-outline">Save as Draft</button>
+            <button class="btn btn-lime">Submit for Review →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: EDIT VEHICLE ─── -->
+      <div id="page-edit-vehicle" class="view">
+        <div class="page-hd-back" onclick="showPage('vehicles')">← Back to My Vehicles</div>
+        <div class="page-hd">
+          <div class="page-hd-title">Edit Vehicle</div>
+          <div class="page-hd-sub">Toyota Corolla GLi 2022 · DHA Phase 5</div>
+        </div>
+        <div class="form-page">
+          <div class="fuel-policy-banner">
+            <div class="fpb-title">⛽ Fuel Policy — No Action Needed</div>
+            <div class="fpb-text">All prices are base car rental. Fuel is always paid by the customer separately.</div>
+          </div>
+          <div class="fsec">
+            <div class="fsec-title">Vehicle Details</div>
+            <div class="fgrid">
+              <div><label class="fl">Brand / Make</label><select class="fi fs"><option selected>Toyota</option></select></div>
+              <div><label class="fl">Model</label><input class="fi" type="text" value="Corolla GLi"></div>
+              <div><label class="fl">Year</label><select class="fi fs"><option selected>2022</option></select></div>
+              <div><label class="fl">Vehicle Type</label><select class="fi fs"><option selected>Sedan</option></select></div>
+              <div><label class="fl">Seats</label><select class="fi fs"><option selected>5</option></select></div>
+              <div><label class="fl">Transmission</label><div class="toggle-grp"><div class="tgl on" onclick="tgl(this)">Automatic</div><div class="tgl" onclick="tgl(this)">Manual</div></div></div>
+              <div class="fg-full"><label class="fl">Description</label><textarea class="fi ft">Well-maintained 2022 Corolla GLi with professional driver. Available across DHA and Clifton.</textarea></div>
+            </div>
+          </div>
+          <div class="fsec">
+            <div class="fsec-title">Driver Option</div>
+            <div class="toggle-grp" style="max-width:480px;">
+              <div class="tgl on" onclick="tgl(this)">👨‍✈️ With Driver</div>
+              <div class="tgl" onclick="tgl(this)">🚗 Self Drive</div>
+              <div class="tgl" onclick="tgl(this)">⚡ Both Options</div>
+            </div>
+          </div>
+          <div class="fsec">
+            <div class="fsec-title">Pricing</div>
+            <div class="fgrid">
+              <div><label class="fl">Daily Rate (PKR)</label><input class="fi" type="number" value="5000"></div>
+              <div><label class="fl">Monthly Rate (PKR)</label><input class="fi" type="number" value="90000"></div>
+            </div>
+          </div>
+          <div class="fsec">
+            <div class="fsec-title">Features</div>
+            <div class="cb-grid">
+              <div class="cb-item on" onclick="cbToggle(this)"><div class="cb-box">✓</div>❄️ AC</div>
+              <div class="cb-item" onclick="cbToggle(this)"><div class="cb-box"></div>📍 GPS</div>
+              <div class="cb-item on" onclick="cbToggle(this)"><div class="cb-box">✓</div>🎵 Music System</div>
+              <div class="cb-item" onclick="cbToggle(this)"><div class="cb-box"></div>📷 Camera</div>
+              <div class="cb-item on" onclick="cbToggle(this)"><div class="cb-box">✓</div>🔌 USB</div>
+              <div class="cb-item" onclick="cbToggle(this)"><div class="cb-box"></div>🌐 4×4</div>
+              <div class="cb-item" onclick="cbToggle(this)"><div class="cb-box"></div>📡 Sunroof</div>
+              <div class="cb-item" onclick="cbToggle(this)"><div class="cb-box"></div>🛡️ Insured</div>
+            </div>
+          </div>
+          <div class="fsec">
+            <div class="fsec-title">Photos</div>
+            <div style="display:flex;gap:10px;margin-bottom:14px;flex-wrap:wrap;">
+              <div style="width:100px;height:80px;background:var(--ink4);border:1px solid var(--w10);border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;">🚗</div>
+              <div style="width:100px;height:80px;background:var(--ink4);border:1px solid var(--w10);border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;">🛞</div>
+              <div style="width:100px;height:80px;background:var(--ink4);border:1px solid var(--w10);border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:28px;cursor:pointer;">💺</div>
+              <div style="width:100px;height:80px;border:2px dashed var(--w10);border-radius:var(--r);display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--w20);cursor:pointer;">+</div>
+            </div>
+          </div>
+          <div class="form-actions">
+            <button class="btn btn-danger">🗑️ Delete Vehicle</button>
+            <button class="btn btn-outline">Discard Changes</button>
+            <button class="btn btn-lime">Save Changes →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: NOTIFICATIONS ─── -->
+      <div id="page-notifications" class="view">
+        <div class="page-hd">
+          <div class="page-hd-row">
+            <div><div class="page-hd-title">Notifications</div><div class="page-hd-sub">5 unread</div></div>
+            <button class="btn btn-ghost btn-sm" style="color:var(--lime)">Mark all read</button>
+          </div>
+        </div>
+        <div class="notif-card unread">
+          <div class="notif-icon" style="background:var(--green-dim)">📋</div>
+          <div><div class="notif-title">New booking request — Corolla GLi</div><div class="notif-sub">Ali Hassan wants to book your Corolla GLi from Mar 8–10. Review and respond within 2 hours.</div><div class="notif-time">2 hours ago</div></div>
+        </div>
+        <div class="notif-card unread">
+          <div class="notif-icon" style="background:var(--green-dim)">📋</div>
+          <div><div class="notif-title">New booking request — Honda HR-V</div><div class="notif-sub">Fatima Sheikh is requesting your HR-V for Mar 14. Confirm availability.</div><div class="notif-time">5 hours ago</div></div>
+        </div>
+        <div class="notif-card unread">
+          <div class="notif-icon" style="background:var(--lime-dim)">✅</div>
+          <div><div class="notif-title">Vehicle approved — Land Cruiser V8</div><div class="notif-sub">Your Land Cruiser V8 2023 listing has been verified and is now live on RentNowPK.</div><div class="notif-time">Yesterday</div></div>
+        </div>
+        <div class="notif-card">
+          <div class="notif-icon" style="background:var(--blue-dim)">💰</div>
+          <div><div class="notif-title">Payout processed — PKR 22,080</div><div class="notif-sub">Your payout for booking #RNP-0335 (Hiace Grand Cabin) has been transferred.</div><div class="notif-time">3 days ago</div></div>
+        </div>
+        <div class="notif-card">
+          <div class="notif-icon" style="background:var(--amber-dim)">⭐</div>
+          <div><div class="notif-title">New review from Sara Ahmed</div><div class="notif-sub">"Excellent service! The car was clean, on time, and the driver was very professional." — 5 stars</div><div class="notif-time">4 days ago</div></div>
+        </div>
+      </div>
+
+      <!-- ─── PAGE: SETTINGS ─── -->
+      <div id="page-settings" class="view">
+        <div class="page-hd">
+          <div class="page-hd-title">Settings</div>
+          <div class="page-hd-sub">Manage your agency profile and preferences.</div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-hd">Agency Profile</div>
+          <div class="settings-section-body">
+            <div class="fgrid" style="margin-bottom:16px;">
+              <div><label class="fl">Agency Name</label><input class="fi" type="text" value="DHA Premium Cars"></div>
+              <div><label class="fl">City</label><select class="fi fs"><option selected>Karachi</option></select></div>
+              <div><label class="fl">Phone</label><input class="fi" type="tel" value="+92 300 1234567"></div>
+              <div><label class="fl">WhatsApp</label><input class="fi" type="tel" value="+92 300 1234567"></div>
+              <div class="fg-full"><label class="fl">Agency Description</label><textarea class="fi ft" style="min-height:70px;">Premium car rental service in DHA Karachi. Specializing in luxury and standard sedans with professional drivers.</textarea></div>
+            </div>
+            <button class="btn btn-lime btn-sm">Save Profile Changes</button>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-hd">Notifications</div>
+          <div class="settings-section-body">
+            <div class="settings-row">
+              <div class="settings-row-info"><div class="settings-row-label">New Booking Requests</div><div class="settings-row-sub">Get notified when a customer requests your vehicle</div></div>
+              <div class="toggle-switch on" onclick="toggleSw(this)"></div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info"><div class="settings-row-label">Booking Confirmations</div><div class="settings-row-sub">Notifications when a booking is confirmed or cancelled</div></div>
+              <div class="toggle-switch on" onclick="toggleSw(this)"></div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info"><div class="settings-row-label">Payout Alerts</div><div class="settings-row-sub">Get notified when a payout is processed</div></div>
+              <div class="toggle-switch on" onclick="toggleSw(this)"></div>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info"><div class="settings-row-label">Marketing Updates</div><div class="settings-row-sub">Platform updates and promotional opportunities</div></div>
+              <div class="toggle-switch" onclick="toggleSw(this)"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="settings-section">
+          <div class="settings-section-hd">Security</div>
+          <div class="settings-section-body">
+            <div class="fgrid" style="margin-bottom:16px;">
+              <div><label class="fl">Current Password</label><input class="fi" type="password" placeholder="••••••••"></div>
+              <div></div>
+              <div><label class="fl">New Password</label><input class="fi" type="password" placeholder="Min 8 characters"></div>
+              <div><label class="fl">Confirm New Password</label><input class="fi" type="password" placeholder="Repeat new password"></div>
+            </div>
+            <button class="btn btn-outline btn-sm">Update Password</button>
+          </div>
+        </div>
+
+        <div class="settings-section" style="border-color:rgba(239,68,68,.2);">
+          <div class="settings-section-hd" style="color:var(--red)">Danger Zone</div>
+          <div class="settings-section-body">
+            <div class="settings-row">
+              <div class="settings-row-info"><div class="settings-row-label">Pause All Listings</div><div class="settings-row-sub">Temporarily hide all your vehicles from the platform</div></div>
+              <button class="btn btn-outline btn-sm">Pause All</button>
+            </div>
+            <div class="settings-row">
+              <div class="settings-row-info"><div class="settings-row-label">Delete Agency Account</div><div class="settings-row-sub">Permanently remove your agency and all vehicle listings</div></div>
+              <button class="btn btn-danger btn-sm">Delete Account</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div><!-- /main -->
+  </div><!-- /shell -->
+</div><!-- /view-dashboard -->
+
+<script>
+/* ═══════════════ NAVIGATION ═══════════════ */
+function showView(name) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  const el = document.getElementById('view-' + name);
+  if (el) { el.classList.add('active'); window.scrollTo(0,0); }
+}
+
+const pageTitles = {
+  'overview':'Overview','bookings':'Bookings','vehicles':'My Vehicles',
+  'calendar':'Availability Calendar','earnings':'Earnings',
+  'add-vehicle':'Add Vehicle','edit-vehicle':'Edit Vehicle',
+  'notifications':'Notifications','settings':'Settings'
+};
+
+function showPage(name) {
+  // Hide all inner pages
+  document.querySelectorAll('[id^="page-"]').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page-' + name);
+  if (el) { el.classList.add('active'); }
+
+  // Update topbar title
+  const tb = document.getElementById('topbar-title');
+  if (tb) tb.textContent = pageTitles[name] || name;
+
+  // Update sidebar active
+  document.querySelectorAll('.sb-item').forEach(item => {
+    item.classList.remove('active');
+    const fn = item.getAttribute('onclick');
+    if (fn && fn.includes("'" + name + "'")) item.classList.add('active');
+  });
+
+  window.scrollTo(0,0);
+}
+
+/* ═══════════════ FORM HELPERS ═══════════════ */
+function tgl(el) {
+  const grp = el.closest('.toggle-grp');
+  grp.querySelectorAll('.tgl').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+}
+
+function cbToggle(el) {
+  el.classList.toggle('on');
+  const box = el.querySelector('.cb-box');
+  if (box) box.textContent = el.classList.contains('on') ? '✓' : '';
+}
+
+function tabSwitch(el) {
+  const tabs = el.closest('.tabs');
+  tabs.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function toggleSw(el) { el.classList.toggle('on'); }
+
+function setDriver(el, type) {
+  const grp = el.closest('#driver-tgl-grp');
+  if (grp) grp.querySelectorAll('.tgl').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+  const note = document.getElementById('driver-note-av');
+  if (!note) return;
+  if (type === 'self') {
+    note.className = 'driver-note neutral';
+    note.innerHTML = '🚗 <strong>Self drive only.</strong> Your daily/monthly rate is the car rental fee. Customers drive themselves.';
+  } else if (type === 'with') {
+    note.className = 'driver-note';
+    note.innerHTML = '<strong>✓ Driver included in your listed price.</strong> Enter your all-in rate — no separate driver fee field needed.';
+  } else {
+    note.className = 'driver-note';
+    note.innerHTML = '⚡ <strong>Both options available.</strong> Your listed price covers the "with driver" rate. Customers requesting self-drive can discuss a separate rate directly with you.';
+  }
+}
+
+/* Calendar click to block */
+document.addEventListener('click', function(e) {
+  const day = e.target.closest('.cal-day');
+  if (!day || day.classList.contains('other-month') || day.classList.contains('cal-day-booked')) return;
+  if (day.classList.contains('cal-day-blocked')) {
+    day.classList.remove('cal-day-blocked');
+    const ev = day.querySelector('.cal-day-event');
+    if (ev && ev.classList.contains('blocked')) ev.remove();
+  } else {
+    day.classList.add('cal-day-blocked');
+    const num = day.querySelector('.cal-day-num');
+    if (!day.querySelector('.cal-day-event')) {
+      const ev = document.createElement('div');
+      ev.className = 'cal-day-event blocked';
+      ev.textContent = 'Blocked';
+      day.appendChild(ev);
+    }
+  }
+});
+</script>
+</body>
+</html>

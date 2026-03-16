@@ -101,6 +101,118 @@ export async function sendBookingEmail(payload: BookingEmailPayload) {
   }
 }
 
+/**
+ * Sends notification to admin when a new vehicle is added.
+ */
+export async function sendAdminVehicleNotification(payload: {
+  vendorName: string
+  vehicleTitle: string
+  vehicleId: string
+}) {
+  const {
+    BREVO_SMTP_HOST,
+    BREVO_SMTP_PORT,
+    BREVO_SMTP_USER,
+    BREVO_SMTP_PASS,
+    BREVO_FROM_EMAIL,
+  } = process.env
+
+  if (!BREVO_SMTP_HOST || !BREVO_SMTP_USER || !BREVO_SMTP_PASS || !BREVO_FROM_EMAIL) {
+    return
+  }
+
+  const transporter = nodemailer.createTransport({
+    host: BREVO_SMTP_HOST,
+    port: Number(BREVO_SMTP_PORT) || 587,
+    secure: false,
+    auth: {
+      user: BREVO_SMTP_USER,
+      pass: BREVO_SMTP_PASS,
+    },
+  })
+
+  const adminEmail = "rentnowpk@gmail.com"
+  const subject = `New Vehicle Listing for Approval: ${payload.vehicleTitle}`
+
+  const text = [
+    `A new vehicle has been listed by ${payload.vendorName} and requires approval.`,
+    '',
+    `Vehicle: ${payload.vehicleTitle}`,
+    `Vehicle ID: ${payload.vehicleId}`,
+    `Vendor: ${payload.vendorName}`,
+    '',
+    `Please log in to the admin dashboard to approve or reject this listing.`,
+  ].join('\n')
+
+  try {
+    await transporter.sendMail({
+      from: `"RentNowPk Admin" <${BREVO_FROM_EMAIL}>`,
+      to: adminEmail,
+      subject,
+      text,
+    })
+  } catch (error) {
+    console.error('Failed to send admin vehicle notification:', error)
+  }
+}
+
+/**
+ * Sends notification to vendor when a new booking is requested.
+ */
+export async function sendVendorBookingNotification(payload: {
+  vendorEmail: string
+  vendorName: string
+  customerName: string
+  vehicleTitle: string
+  refNumber: string
+}) {
+  const {
+    BREVO_SMTP_HOST,
+    BREVO_SMTP_PORT,
+    BREVO_SMTP_USER,
+    BREVO_SMTP_PASS,
+    BREVO_FROM_EMAIL,
+  } = process.env
+
+  if (!BREVO_SMTP_HOST || !BREVO_SMTP_USER || !BREVO_SMTP_PASS || !BREVO_FROM_EMAIL || !payload.vendorEmail) {
+    return
+  }
+
+  const transporter = nodemailer.createTransport({
+    host: BREVO_SMTP_HOST,
+    port: Number(BREVO_SMTP_PORT) || 587,
+    secure: false,
+    auth: {
+      user: BREVO_SMTP_USER,
+      pass: BREVO_SMTP_PASS,
+    },
+  })
+
+  const subject = `New Booking Request: ${payload.refNumber} - ${payload.vehicleTitle}`
+
+  const text = [
+    `Hello ${payload.vendorName},`,
+    '',
+    `You have received a new booking request for ${payload.vehicleTitle}.`,
+    '',
+    `Customer: ${payload.customerName}`,
+    `Booking Ref: ${payload.refNumber}`,
+    '',
+    `Please log in to your vendor dashboard to review and respond to this request.`,
+  ].join('\n')
+
+  try {
+    await transporter.sendMail({
+      from: `"RentNowPk" <${BREVO_FROM_EMAIL}>`,
+      to: payload.vendorEmail,
+      subject,
+      text,
+    })
+  } catch (error) {
+    console.error('Failed to send vendor booking notification:', error)
+  }
+}
+
 type VendorCredentialsEmailPayload = {
   to: string
   businessName: string

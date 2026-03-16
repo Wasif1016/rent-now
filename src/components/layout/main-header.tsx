@@ -1,11 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useRouter, usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import Image from "next/image";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
 import { useAuth } from "@/contexts/auth-context";
 import {
   DropdownMenu,
@@ -15,49 +13,62 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
-import { User, LogOut, Settings, Menu, X, ChevronRight } from "lucide-react";
+import { LogOut, Settings, Menu, X, ChevronRight, Car } from "lucide-react";
+import { cn } from "@/lib/utils";
 
-const mainLinks = [
-  { href: "/", label: "Home" },
-  { href: "/view-all-vehicles", label: "View all Vehicles" },
+const NAV_LINKS = [
+  { href: "/view-all-vehicles", label: "Browse" },
+  { href: "/routes", label: "Routes" },
+  { href: "/cities", label: "Cities" },
+  { href: "/list-a-car", label: "List a Car" },
+  { href: "/how-it-works", label: "How It Works" },
+];
+
+const VENDOR_NAV_LINKS = [
+  { href: "/vendor/messages", label: "Messages" },
 ];
 
 export function MainHeader() {
   const { user, loading, signOut, session } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
+
   const [vendorLogo, setVendorLogo] = useState<string | null>(null);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
 
+  // Hide header entirely inside dashboards (they have their own sidebar nav)
   const isDashboard =
-    pathname.startsWith("/vendor") || pathname.startsWith("/admin");
+    pathname.startsWith("/vendor") || pathname.startsWith("/admin") || pathname.startsWith("/customer");
 
+  // Scroll listener — add a subtle backdrop blur once user scrolls
   useEffect(() => {
-    const fetchVendorLogo = async () => {
-      if (!user || !session) return;
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
+  // Close mobile menu on route change
+  useEffect(() => setMobileOpen(false), [pathname]);
+
+  // Fetch vendor logo when logged in
+  useEffect(() => {
+    if (loading || !user || !session) return;
+    (async () => {
       try {
         const res = await fetch("/api/vendor/profile", {
-          headers: {
-            ...(session?.access_token
-              ? { Authorization: `Bearer ${session.access_token}` }
-              : {}),
-          },
+          headers: session.access_token
+            ? { Authorization: `Bearer ${session.access_token}` }
+            : {},
         });
         if (res.ok) {
           const data = await res.json();
-          if (data.logo) {
-            setVendorLogo(data.logo);
-          }
+          if (data.logo) setVendorLogo(data.logo);
         }
-      } catch (error) {
-        // Ignore errors
+      } catch {
+        // swallow
       }
-    };
-
-    if (!loading && user) {
-      fetchVendorLogo();
-    }
+    })();
   }, [user, session, loading]);
 
   const handleSignOut = async () => {
@@ -66,227 +77,233 @@ export function MainHeader() {
     router.refresh();
   };
 
+  if (isDashboard) return null;
+
+  const navLinks = user?.user_metadata.role === 'vendor' ? [...NAV_LINKS, ...VENDOR_NAV_LINKS] : NAV_LINKS;
+
   return (
-    <header
-      className={cn(
-        "absolute w-full z-40 transition-colors",
-        isDashboard ? "hidden md:block" : "block",
-        "bg-transparent "
-      )}
-    >
-      <div className="container mx-auto px-6 py-3 flex items-center justify-between gap-4">
-        <Link href="/" className="flex items-center gap-2">
-          <Image
-            src="/logo.svg"
-            alt="RentNow"
-            width={100}
-            height={100}
-            className="h-8 w-auto"
-          />
-          <span
-            className={cn(
-              "text-2xl font-bold tracking-tight",
-              pathname === "/view-all-vehicles" ||
-                pathname.startsWith("/listings/")
-                ? "text-black"
-                : "text-background"
-            )}
+    <>
+      {/* ── Main Bar ─────────────────────────────────── */}
+      <header
+        className={cn(
+          "fixed top-0 left-0 right-0 z-[999] transition-all duration-300 h-[64px] flex items-center justify-between px-6 md:px-12 font-sans",
+          scrolled || mobileOpen
+            ? "bg-ink/88 backdrop-blur-xl border-b border-w06 saturate-[2]"
+            : "bg-transparent"
+        )}
+      >
+        <div className="max-w-[1200px] mx-auto w-full flex items-center justify-between">
+          {/* Logo */}
+          <Link
+            href="/"
+            className="logo text-white text-[20px] font-black tracking-[-0.03em] cursor-pointer"
+            aria-label="RentNowPK — home"
           >
-            RentNow
-          </span>
-        </Link>
-
-        {/* <nav className="hidden md:flex items-center gap-4 text-sm">
-          {mainLinks.map(link => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="text-foreground/90 font-semibold hover:text-foreground transition-colors"
-            >
-              {link.label}
-            </Link>
-          ))}
-        </nav> */}
-
-        <div className="flex items-center gap-2">
-          {loading ? (
-            <div className="h-8 w-20 bg-primary animate-pulse" />
-          ) : user ? (
-            <>
-              <Link
-                href="/vendor"
-                className="hidden md:flex text-black/90 bg-primary px-4 py-1 font-semibold hover:text-primary-foreground transition-colors"
-              >
-                Rent My Vehicle
-              </Link>
-              <div className="hidden md:block">
-                <DropdownMenu>
-                  <DropdownMenuTrigger asChild>
-                    <button className="flex items-center gap-2 px-3 py-1.5 rounded-md hover:bg-gray-100 transition-colors">
-                      <div className="relative w-8 h-8 rounded-full bg-primary flex items-center justify-center text-white font-semibold overflow-hidden">
-                        {vendorLogo ? (
-                          <Image
-                            src={vendorLogo}
-                            alt="Vendor logo"
-                            fill
-                            className="object-cover"
-                          />
-                        ) : (
-                          user.email?.charAt(0).toUpperCase() || "U"
-                        )}
-                      </div>
-                      <span className="hidden sm:inline text-sm text-gray-700">
-                        {user.email?.split("@")[0] || "User"}
-                      </span>
-                    </button>
-                  </DropdownMenuTrigger>
-                  <DropdownMenuContent align="end" className="w-56">
-                    <DropdownMenuLabel>
-                      <div className="flex flex-col space-y-1">
-                        <p className="text-sm font-medium">My Account</p>
-                        <p className="text-xs text-muted-foreground">
-                          {user.email}
-                        </p>
-                      </div>
-                    </DropdownMenuLabel>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem asChild>
-                      <Link href="/vendor" className="cursor-pointer">
-                        <Settings className="mr-2 h-4 w-4" />
-                        Dashboard
-                      </Link>
-                    </DropdownMenuItem>
-                    <DropdownMenuSeparator />
-                    <DropdownMenuItem
-                      onClick={handleSignOut}
-                      className="cursor-pointer text-red-600"
-                    >
-                      <LogOut className="mr-2 h-4 w-4" />
-                      Sign Out
-                    </DropdownMenuItem>
-                  </DropdownMenuContent>
-                </DropdownMenu>
-              </div>
-            </>
-          ) : (
-            <>
-              <Link
-                href="/list-a-car"
-                className="hidden md:flex text-primary-foreground/90 bg-primary px-4 py-1 font-semibold hover:text-primary-foreground transition-colors items-center gap-2 text-sm"
-              >
-                <Image
-                  src="/icons/car.svg"
-                  alt="Car"
-                  width={20}
-                  height={20}
-                  className="w-auto h-7"
-                  style={{
-                    // x flip
-                    transform: "scaleX(-1)",
-                  }}
-                />
-                List a vehicle
-              </Link>
-            </>
-          )}
-
-          <button
-            onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            className="md:hidden p-2 rounded-md text-white hover:bg-slate-800 transition-colors"
-            aria-label="Toggle menu"
-          >
-            {isMobileMenuOpen ? (
-              <X className="h-6 w-6" />
-            ) : (
-              <Menu className="h-6 w-6" />
-            )}
-          </button>
-        </div>
-      </div>
-
-      {/* Mobile Menu Drawer */}
-      {/* <div className={cn(
-        "fixed inset-0 z-[100] bg-white transition-transform duration-300 ease-in-out md:hidden",
-        isMobileMenuOpen ? "translate-x-0" : "translate-x-full"
-      )}>
-        <div className="flex h-20 items-center justify-between bg-black px-6">
-          <Link href="/" className="flex items-center gap-2" onClick={() => setIsMobileMenuOpen(false)}>
-            <Image src="/logo.svg" alt="RentNow" width={40} height={40} className="h-10 w-auto" />
-            <span className="text-2xl font-bold tracking-tight text-white font-oranienbaum">RentNow</span>
+            Rent<em className="not-italic text-lime">Now</em>PK
           </Link>
-          <button 
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="rounded-full p-2 text-white hover:bg-slate-800 transition-colors"
-          >
-            <X className="h-6 w-6" />
-          </button>
-        </div>
 
-        <div className="flex flex-col h-full overflow-y-auto px-6 py-6 scrollbar-hide">
-          <nav className="space-y-1">
-            {mainLinks.map((link) => (
+          {/* Desktop nav links */}
+          <nav className="hidden md:flex items-center gap-8">
+            {navLinks.map((link) => (
               <Link
                 key={link.href}
                 href={link.href}
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center justify-between py-4 border-b border-slate-100 group"
+                className="text-[14px] font-medium text-w45 hover:text-white transition-colors"
               >
-                <span className="text-lg font-medium text-slate-900 group-hover:text-primary transition-colors">
-                  {link.label}
-                </span>
-                <ChevronRight className="h-5 w-5 text-slate-300 group-hover:text-primary transition-all group-hover:translate-x-1" />
+                {link.label}
               </Link>
             ))}
-            
-            {user ? (
-              <>
-                <Link
-                  href="/vendor"
-                  onClick={() => setIsMobileMenuOpen(false)}
-                  className="flex items-center justify-between py-4 border-b border-slate-100 group"
-                >
-                  <span className="text-lg font-medium text-slate-900">Dashboard</span>
-                  <ChevronRight className="h-5 w-5 text-slate-300 transition-all group-hover:translate-x-1" />
-                </Link>
-                <button
-                  onClick={() => {
-                    handleSignOut()
-                    setIsMobileMenuOpen(false)
-                  }}
-                  className="flex items-center justify-between w-full py-4 border-b border-slate-100 group text-red-600"
-                >
-                  <span className="text-lg font-medium">Sign Out</span>
-                  <LogOut className="h-5 w-5 opacity-50" />
-                </button>
-              </>
-            ) : (
-              <Link
-                href="/auth/signup"
-                onClick={() => setIsMobileMenuOpen(false)}
-                className="flex items-center justify-between py-5 mt-4 bg-primary px-6 rounded-2xl text-white group shadow-lg shadow-primary/20 active:scale-[0.98] transition-transform"
-              >
-                <div className="flex items-center gap-3">
-                  <span className="text-lg text-black font-bold">List Your Vehicle</span>
-                </div>
-                <ChevronRight className="h-5 w-5 opacity-80" />
-              </Link>
-            )}
           </nav>
 
-          <div className="mt-12 p-6 rounded-3xl bg-slate-50 border border-slate-100">
-            <p className="text-xs font-semibold text-slate-400 uppercase tracking-widest mb-4">Support & Info</p>
-            <div className="space-y-4">
-              <Link href="/contact" className="block text-sm font-medium text-slate-600 hover:text-slate-900">Contact Us</Link>
-              <Link href="/privacy" className="block text-sm font-medium text-slate-600 hover:text-slate-900">Privacy Policy</Link>
-              <Link href="/terms" className="block text-sm font-medium text-slate-600 hover:text-slate-900">Terms of Service</Link>
-            </div>
-          </div>
-          
-          <div className="mt-8 pb-32 text-center text-slate-400 text-xs">
-            © {new Date().getFullYear()} RentNow. All rights reserved.
+          {/* Right-side actions */}
+          <div className="flex items-center gap-2.5">
+            {loading ? (
+              <div className="h-8 w-24 bg-white/06 animate-pulse rounded-full" />
+            ) : user ? (
+              /* User dropdown for logged in */
+              <DropdownMenu>
+                <DropdownMenuTrigger className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-white/05 border border-white/10 hover:border-white/20 transition-all outline-none">
+                  <div className="w-6 h-6 rounded-full bg-lime text-ink flex items-center justify-center text-[11px] font-black">
+                    {user.email?.[0].toUpperCase()}
+                  </div>
+                  <span className="text-[13px] font-bold text-w70 hidden sm:inline-block">
+                    {user.user_metadata?.first_name || user.email?.split("@")[0]}
+                  </span>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-[200px] bg-ink3 border-white/10 text-white rounded-[16px] shadow-2xl p-1.5">
+                  <DropdownMenuLabel className="text-[11px] font-bold text-white/30 uppercase tracking-widest px-3 py-2">
+                    Manage Account
+                  </DropdownMenuLabel>
+                  <DropdownMenuItem className="focus:bg-white/05 rounded-xl cursor-pointer py-2 px-3">
+                    <Link href="/customer/bookings" className="flex items-center gap-2.5 w-full">
+                      <div className="w-8 h-8 rounded-lg bg-blue-500/10 flex items-center justify-center">
+                        <Car className="h-4 w-4 text-blue-500" />
+                      </div>
+                      <div>
+                        <div className="text-[13px] font-bold">Customer Mode</div>
+                        <div className="text-[10px] text-white/40">Book & Manage</div>
+                      </div>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuItem className="focus:bg-white/05 rounded-xl cursor-pointer py-2 px-3">
+                    <Link href="/vendor" className="flex items-center gap-2.5 w-full">
+                      <div className="w-8 h-8 rounded-lg bg-lime/10 flex items-center justify-center">
+                        <Settings className="h-4 w-4 text-lime" />
+                      </div>
+                      <div>
+                        <div className="text-[13px] font-bold">Vendor Mode</div>
+                        <div className="text-[10px] text-white/40">List & Earn</div>
+                      </div>
+                    </Link>
+                  </DropdownMenuItem>
+                  <DropdownMenuSeparator className="bg-white/06 my-1.5" />
+                  <DropdownMenuItem 
+                    onClick={handleSignOut}
+                    className="focus:bg-red-500/10 focus:text-red-400 rounded-xl cursor-pointer py-2 px-3 text-white/60"
+                  >
+                    <div className="flex items-center gap-2.5 w-full">
+                      <div className="w-8 h-8 rounded-lg bg-red-500/10 flex items-center justify-center">
+                        <LogOut className="h-4 w-4" />
+                      </div>
+                      <span className="text-[13px] font-bold">Sign Out</span>
+                    </div>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            ) : (
+              <>
+                <Link
+                  href="/auth/login"
+                  className="btn-ghost-sm px-4.5 py-2 border border-w20 text-w70 rounded-full text-[13px] font-medium hover:border-w45 hover:text-white transition-all"
+                >
+                  Sign In
+                </Link>
+
+                <Link
+                  href="/list-a-car"
+                  className="btn-lime-sm bg-lime text-ink px-5 py-2 rounded-full text-[13px] font-bold hover:bg-[#d4ff1a] hover:shadow-[0_6px_20px_var(--color-lime-glow)] hover:-translate-y-0.5 transition-all"
+                >
+                  List a Vehicle
+                </Link>
+              </>
+            )}
+
+            {/* Mobile hamburger */}
+            <button
+              onClick={() => setMobileOpen((o) => !o)}
+              className="md:hidden flex items-center justify-center w-9 h-9 rounded-md
+                         text-white/70 hover:text-white hover:bg-white/08 transition-colors"
+              aria-label="Toggle menu"
+              aria-expanded={mobileOpen}
+            >
+              {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
           </div>
         </div>
-      </div> */}
-    </header>
+      </header>
+
+      {/* ── Mobile Drawer ──────────────────────────────── */}
+      {/* Backdrop */}
+      <div
+        className={cn(
+          "fixed inset-0 z-40 bg-ink/80 backdrop-blur-sm transition-opacity duration-300 md:hidden",
+          mobileOpen ? "opacity-100 pointer-events-auto" : "opacity-0 pointer-events-none"
+        )}
+        onClick={() => setMobileOpen(false)}
+        aria-hidden
+      />
+
+      {/* Drawer panel */}
+      <div
+        className={cn(
+          "fixed top-0 right-0 bottom-0 z-50 w-[280px] bg-ink2 border-l border-white/06",
+          "flex flex-col transition-transform duration-300 ease-[cubic-bezier(.32,.72,0,1)] md:hidden",
+          mobileOpen ? "translate-x-0" : "translate-x-full"
+        )}
+      >
+        {/* Drawer header */}
+        <div className="flex items-center justify-between h-[60px] px-5 border-b border-white/06 shrink-0">
+          <span className="text-[17px] font-black tracking-[-0.04em] text-white">
+            Rent<span className="text-lime">Now</span>PK
+          </span>
+          <button
+            onClick={() => setMobileOpen(false)}
+            className="flex items-center justify-center w-8 h-8 rounded-md text-white/60
+                       hover:text-white hover:bg-white/06 transition-colors"
+          >
+            <X className="h-4 w-4" />
+          </button>
+        </div>
+
+        {/* Drawer nav */}
+        <nav className="flex-1 overflow-y-auto py-4 px-3">
+          {navLinks.map(({ href, label }) => (
+            <Link
+              key={href}
+              href={href}
+              className={cn(
+                "flex items-center justify-between px-3 py-3.5 rounded-lg mb-1 text-sm font-medium transition-colors",
+                pathname === href
+                  ? "bg-lime/10 text-lime"
+                  : "text-white/70 hover:text-white hover:bg-white/06"
+              )}
+            >
+              {label}
+              <ChevronRight className="h-4 w-4 opacity-40" />
+            </Link>
+          ))}
+
+          <div className="h-px bg-white/06 my-3" />
+
+          {user ? (
+            <>
+              <Link
+                href="/vendor"
+                className="flex items-center justify-between px-3 py-3.5 rounded-lg mb-1
+                           text-sm font-medium text-white/70 hover:text-white hover:bg-white/06 transition-colors"
+              >
+                Dashboard
+                <ChevronRight className="h-4 w-4 opacity-40" />
+              </Link>
+              <button
+                onClick={() => { handleSignOut(); setMobileOpen(false); }}
+                className="flex items-center gap-2 w-full text-left px-3 py-3.5 rounded-lg
+                           text-sm font-medium text-red-400 hover:bg-red-400/10 transition-colors"
+              >
+                <LogOut className="h-4 w-4" />
+                Sign Out
+              </button>
+            </>
+          ) : (
+            <Link
+              href="/auth/login"
+              className="flex items-center justify-between px-3 py-3.5 rounded-lg mb-1
+                         text-sm font-medium text-white/70 hover:text-white hover:bg-white/06 transition-colors"
+            >
+              Login
+              <ChevronRight className="h-4 w-4 opacity-40" />
+            </Link>
+          )}
+        </nav>
+
+        {/* Drawer footer CTA */}
+        <div className="p-4 border-t border-white/06 shrink-0">
+          <Link
+            href="/list-a-car"
+            className="flex items-center justify-center gap-2 w-full bg-lime text-ink
+                       text-sm font-black py-3 rounded-full hover:bg-lime/90 transition-colors"
+          >
+            <Car className="h-4 w-4" />
+            List Your Car
+          </Link>
+          <p className="text-center text-white/25 text-xs mt-3">
+            Free to list · Get bookings via WhatsApp
+          </p>
+        </div>
+      </div>
+
+      {/* Spacer so page content clears the fixed header */}
+      <div className="h-[60px]" aria-hidden />
+    </>
   );
 }

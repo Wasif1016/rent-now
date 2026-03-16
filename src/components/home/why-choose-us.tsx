@@ -1,83 +1,68 @@
-import { ShieldCheck, CreditCard, HeadphonesIcon } from "lucide-react";
+import { ShieldCheck, CreditCard, Headphones, MapPin, Zap, Users } from "lucide-react";
 
-const benefits = [
+const BENEFITS = [
   {
     icon: ShieldCheck,
-    title: "Verified rental companies only",
-    description:
-      "All rental partners are thoroughly verified for your safety and peace of mind.",
+    title: "Verified agencies only",
+    body: "Every vendor on RentNowPK goes through manual verification. You only see trusted businesses.",
+    accent: "border-l-lime",
   },
   {
     icon: CreditCard,
     title: "No full payment online",
-    description:
-      "Pay only a small advance. Complete payment after confirming your booking.",
+    body: "Pay a small advance to confirm, then settle the rest directly with the driver on the day.",
+    accent: "border-l-lime",
   },
   {
-    icon: HeadphonesIcon,
-    title: "Support before and after booking",
-    description:
-      "24/7 customer support to assist you throughout your rental journey.",
+    icon: Zap,
+    title: "Confirm in 2 minutes",
+    body: "A pre-filled WhatsApp message opens instantly. Most agencies reply and confirm within the hour.",
+    accent: "border-l-lime",
+  },
+  {
+    icon: MapPin,
+    title: "100+ cities covered",
+    body: "From Karachi to Gilgit, we cover every major city and hundreds of towns across all four provinces.",
+    accent: "border-l-lime",
+  },
+  {
+    icon: Users,
+    title: "Any vehicle type",
+    body: "Economy hatchbacks, sedans, luxury SUVs, Hiace vans, coasters — all in one marketplace.",
+    accent: "border-l-lime",
+  },
+  {
+    icon: Headphones,
+    title: "Support before & after",
+    body: "Our team is reachable via WhatsApp and email to resolve any issue with your booking.",
+    accent: "border-l-lime",
   },
 ];
 
 export function WhyChooseUs() {
   return (
-    <section className="relative py-16 lg:py-24 bg-background overflow-hidden">
-      {/* Background Effects */}
-      <div className="absolute inset-0 opacity-30">
-        <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,_rgba(16,185,129,0.1),_transparent_70%)]" />
-      </div>
+    <section className="section-why bg-ink3 py-24 lg:py-32 relative overflow-hidden">
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[1000px] h-[600px] bg-radial-gradient from-lime/4 to-transparent blur-[120px] pointer-events-none" />
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-6xl relative z-10">
-        {/* Header */}
-        <div className="text-center mb-12 lg:mb-16">
-          <h2 className="text-3xl lg:text-4xl xl:text-5xl font-extrabold text-foreground mb-4">
-            Why Book Through Our Platform?
+      <div className="container max-w-[1200px] mx-auto px-6 md:px-12 relative z-[2]">
+        <div className="text-center mb-16">
+          <p className="eyebrow text-lime text-[11px] font-bold tracking-[0.14em] uppercase mb-3">Why RentWithUs</p>
+          <h2 className="text-white text-[clamp(28px,3.5vw,44px)] font-black tracking-[-0.04em]">
+            Built for <span className="text-lime">Trust & Speed.</span>
           </h2>
-          <p className="text-lg lg:text-xl text-foreground max-w-2xl mx-auto">
-            Experience the most trusted and reliable way to rent vehicles across
-            Pakistan
-          </p>
         </div>
 
-        {/* Benefits Grid */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {benefits.map((benefit, index) => {
-            const Icon = benefit.icon;
-            return (
-              <div
-                key={index}
-                className="group relative bg-background p-6 border-2 border-foreground/20 hover:border-foreground/40 transition-all duration-500 ease-in-out  flex flex-col"
-              >
-                {/* Icon */}
-                <div className="relative mb-4">
-                  <Icon className="h-7 w-7 text-muted-foreground group-hover:text-foreground/80 transition-colors duration-500 ease-in-out" />
-                </div>
-
-                {/* Content */}
-                <h3 className="text-xl font-bold text-foreground mb-2 group-hover:text-foreground/80 transition-colors duration-500 ease-in-out">
-                  {benefit.title}
-                </h3>
-                <p className="text-muted-foreground leading-relaxed group-hover:text-foreground/90 transition-colors duration-500 ease-in-out">
-                  {benefit.description}
-                </p>
+        <div className="why-grid grid grid-cols-1 md:grid-cols-3 gap-3 md:gap-4 mt-12">
+          {BENEFITS.map((b, i) => (
+            <div key={i} className="why-card group bg-ink p-10 rounded-[28px] border border-w03 hover:border-w10 hover:bg-ink2 transition-all duration-300">
+              <div className="why-icon w-12 h-12 bg-w03 rounded-2xl flex items-center justify-center mb-6 text-lime group-hover:bg-lime/10 transition-colors">
+                <b.icon className="h-5 w-5" />
               </div>
-            );
-          })}
+              <h3 className="why-title text-white text-[19px] font-extrabold tracking-[-0.03em] mb-2.5">{b.title}</h3>
+              <p className="why-desc text-w45 text-[14px] leading-[1.7]">{b.body}</p>
+            </div>
+          ))}
         </div>
-
-        {/* Bottom CTA Section */}
-        {/* <div className="mt-12 lg:mt-16 text-center">
-          <div className="inline-block bg-[#1a1a1a] rounded-2xl p-6 lg:p-8 border border-gray-800/50">
-            <p className="text-white text-lg lg:text-xl font-semibold mb-2">
-              Trusted by thousands of customers across Pakistan
-            </p>
-            <p className="text-gray-400 text-sm lg:text-base">
-              Join our community of satisfied renters
-            </p>
-          </div>
-        </div> */}
       </div>
     </section>
   );

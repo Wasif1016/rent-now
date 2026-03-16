@@ -1,236 +1,163 @@
 import Link from "next/link";
-import Image from "next/image";
-import {
-  Award,
-  Camera,
-  Share2,
-  MessageCircle,
-  Check,
-  MapPin,
-  Phone,
-  Mail,
-} from "lucide-react";
-
 import { KEYWORDS } from "@/lib/routes-config";
+import { Phone, Mail, MapPin, ExternalLink } from "lucide-react";
+
+// ── Data ─────────────────────────────────────────────────────────────────────
+
+const SERVICE_KEYS = [
+  "car-rental-with-driver",
+  "self-drive-car-rental",
+  "wedding-car-rental",
+  "airport-transfer",
+  "monthly-daily-car-rental",
+  "luxury-economy-budget-cars",
+  "bus-coaster-rental",
+  "tour-travel-vehicles",
+];
+
+const CITY_LINKS = [
+  { name: "Karachi", href: "/rent-a-car/karachi" },
+  { name: "Lahore", href: "/rent-a-car/lahore" },
+  { name: "Islamabad", href: "/rent-a-car/islamabad" },
+  { name: "Rawalpindi", href: "/rent-a-car/rawalpindi" },
+  { name: "Faisalabad", href: "/rent-a-car/faisalabad" },
+  { name: "Multan", href: "/rent-a-car/multan" },
+  { name: "Peshawar", href: "/rent-a-car/peshawar" },
+  { name: "Quetta", href: "/rent-a-car/quetta" },
+  { name: "Gujranwala", href: "/rent-a-car/gujranwala" },
+  { name: "Bahawalpur", href: "/rent-a-car/bahawalpur" },
+];
+
+const VEHICLE_LINKS = [
+  { name: "Toyota Corolla", href: "/vehicles/toyota-corolla" },
+  { name: "Honda City", href: "/vehicles/honda-city" },
+  { name: "Honda Civic", href: "/vehicles/honda-civic" },
+  { name: "Toyota Yaris", href: "/vehicles/toyota-yaris" },
+  { name: "Suzuki Alto", href: "/vehicles/suzuki-alto" },
+  { name: "Toyota Hiace", href: "/vehicles/toyota-hiace" },
+  { name: "Toyota Prado", href: "/vehicles/toyota-land-cruiser-prado" },
+  { name: "Coasters & Buses", href: "/vehicles/bus" },
+];
+
+const TOWN_LINKS = [
+  { name: "Bahria Town Lahore", href: "/rent-a-car/lahore/bahria-town" },
+  { name: "DHA Lahore", href: "/rent-a-car/lahore/dha-lahore" },
+  { name: "Gulberg Lahore", href: "/rent-a-car/lahore/gulberg" },
+  { name: "Clifton Karachi", href: "/rent-a-car/karachi/clifton" },
+  { name: "DHA Karachi", href: "/rent-a-car/karachi/dha" },
+  { name: "Gulshan-e-Iqbal", href: "/rent-a-car/karachi/gulshan-e-iqbal" },
+  { name: "F-7 Islamabad", href: "/rent-a-car/islamabad/f-7" },
+  { name: "Bahria Town Isb", href: "/rent-a-car/islamabad/bahria-town" },
+];
+
+const LEGAL_LINKS = [
+  { name: "Privacy Policy", href: "/privacy" },
+  { name: "Terms & Conditions", href: "/terms" },
+];
+
+// ── Component ─────────────────────────────────────────────────────────────────
 
 export function SeoFooter() {
-  // Derive services from central config to stay in sync
-  const serviceKeys = [
-    "car-rental-with-driver",
-    "self-drive-car-rental",
-    "wedding-car-rental",
-    "airport-transfer",
-    "monthly-daily-car-rental",
-    "luxury-economy-budget-cars",
-    "bus-coaster-rental",
-    "tour-travel-vehicles",
-  ];
-
-  const rentalServices = serviceKeys
+  const rentalServices = SERVICE_KEYS
     .map((key) => KEYWORDS[key])
     .filter(Boolean)
     .map((k) => ({ name: k.label, href: `/${k.slug}` }));
 
-  const cityLinks = [
-    { name: "Rent a Car in Lahore", href: "/rent-a-car/lahore" },
-    { name: "Rent a Car in Karachi", href: "/rent-a-car/karachi" },
-    { name: "Rent a Car in Islamabad", href: "/rent-a-car/islamabad" },
-    { name: "Rent a Car in Rawalpindi", href: "/rent-a-car/rawalpindi" },
-    { name: "Rent a Car in Faisalabad", href: "/rent-a-car/faisalabad" },
-    { name: "Rent a Car in Multan", href: "/rent-a-car/multan" },
-    { name: "Rent a Car in Bahawalnagar", href: "/rent-a-car/bahawalnagar" },
-    { name: "Rent a Car in Bahawalpur", href: "/rent-a-car/bahawalpur" },
-    { name: "Rent a Car in Sahiwal", href: "/rent-a-car/sahiwal" },
-    { name: "Rent a Car in Gujranwala", href: "/rent-a-car/gujranwala" },
-  ];
-
-  const popularVehicles = [
-    { name: "Suzuki Alto", href: "/rent-a-car/suzuki-alto" },
-    { name: "Suzuki Mehran", href: "/rent-a-car/suzuki-mehran" },
-    { name: "Toyota Corolla", href: "/rent-a-car/toyota-corolla" },
-    { name: "Toyota Yaris", href: "/rent-a-car/toyota-yaris" },
-    { name: "Honda City", href: "/rent-a-car/honda-city" },
-    { name: "Honda Civic", href: "/rent-a-car/honda-civic" },
-    { name: "Hiace & Coaster", href: "/rent-a-car/toyota-hiace" },
-    { name: "Prado & Land Cruiser", href: "/rent-a-car/toyota-land-cruiser" },
-  ];
-
-  const popularTowns = [
-    { name: "Bahria Town Lahore", href: "/rent-a-car/lahore/bahria-town" },
-    { name: "DHA Lahore", href: "/rent-a-car/lahore/dha-lahore" },
-    { name: "Johar Town Lahore", href: "/rent-a-car/lahore/johar-town" },
-    { name: "Gulberg Lahore", href: "/rent-a-car/lahore/gulberg" },
-    { name: "Clifton Karachi", href: "/rent-a-car/karachi/clifton" },
-    { name: "DHA Karachi", href: "/rent-a-car/karachi/dha" },
-    {
-      name: "Gulshan-e-Iqbal Karachi",
-      href: "/rent-a-car/karachi/gulshan-e-iqbal",
-    },
-    { name: "F-7 Islamabad", href: "/rent-a-car/islamabad/f-7" },
-  ];
-
-  const quickLinks = [
-    { name: "Home", href: "/" },
-    { name: "Browse Vehicles", href: "/view-all-vehicles" },
-    { name: "List Your Car", href: "/list-your-car" },
-    { name: "About Us", href: "/about" },
-    { name: "Contact Us", href: "/contact" },
-  ];
-
-  const legalPages = [
-    { name: "Privacy Policy", href: "/privacy" },
-    { name: "Terms & Conditions", href: "/terms" },
-    { name: "Disclaimer", href: "/disclaimer" },
-  ];
-
   return (
-    <footer className="bg-foreground text-background py-12 lg:py-16">
-      <div className="container mx-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        {/* Top Section: About + Links */}
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-8 lg:gap-12 mb-12">
-          {/* Column 1: About RentNowPk */}
-          <div className="lg:col-span-1">
-            <Link href="/" className="flex items-center gap-2 mb-4">
-              <Image
-                src="/logo.svg"
-                alt="RentNow Pk"
-                width={100}
-                height={100}
-                className="h-14 w-auto"
-              />
-              <span className="text-2xl font-bold text-[#C0F11C] tracking-tight">
-                RentNow Pk
-              </span>
+    <footer className="footer bg-ink2 border-t border-w06 pt-24 pb-12 overflow-hidden font-sans">
+      <div className="container max-w-[1200px] mx-auto px-6 md:px-12">
+        <div className="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-12 lg:gap-8 mb-20">
+
+          <div className="col-span-2 lg:col-span-2 max-w-[320px]">
+            <Link href="/" className="logo text-white text-[22px] font-black tracking-[-0.03em] mb-6 block">
+              Rent<em className="not-italic text-lime">Now</em>PK
             </Link>
-            <p className="text-sm text-gray-300 mb-6 leading-relaxed">
-              RentNowPk is Pakistan’s trusted car rental directory that connect
-              customers with verified local car rental businesses for weddings,
-              tours, airport transfers, business travel, and daily use at
-              affordable prices.
+            <p className="footer-about text-w45 text-[14px] leading-[1.7] mb-8">
+              Pakistan&apos;s premium vehicle marketplace. Compare hundreds of verified local agencies, skip the middleman, and book any vehicle instantly via WhatsApp.
             </p>
+            <div className="footer-contacts flex flex-col gap-3">
+              <a href="mailto:help@rentnowpk.com" className="contact-link flex items-center gap-3 text-w70 hover:text-lime transition-colors">
+                <Mail className="h-4 w-4 text-lime/50" />
+                <span className="text-[13px] font-medium">help@rentnowpk.com</span>
+              </a>
+              <a href="tel:+923144174625" className="contact-link flex items-center gap-3 text-w70 hover:text-lime transition-colors">
+                <Phone className="h-4 w-4 text-lime/50" />
+                <span className="text-[13px] font-medium">+92 314 4174625</span>
+              </a>
+            </div>
           </div>
 
-          {/* Column 2: Car Rental Services */}
-          <div>
-            <h3 className="text-white font-bold mb-4 text-sm uppercase tracking-wide">
-              Car Rental Services
-            </h3>
-            <ul className="space-y-2 text-sm">
-              {rentalServices.map((item, index) => (
-                <li key={index}>
-                  <Link
-                    href={item.href}
-                    className="text-gray-300 hover:text-[#C0F11C] transition-colors"
-                  >
-                    {item.name}
-                  </Link>
-                </li>
+          <div className="footer-nav">
+            <h4 className="footer-head text-white text-[12px] font-bold uppercase tracking-[0.14em] mb-6">Services</h4>
+            <ul className="footer-links flex flex-col gap-3">
+              {rentalServices.map(l => (
+                <li key={l.href}><Link href={l.href} className="text-w45 hover:text-white transition-colors text-[13px] font-medium">{l.name}</Link></li>
               ))}
             </ul>
           </div>
 
-          {/* Column 3: Car Rental by Cities */}
-          <div>
-            <h3 className="text-white font-bold mb-4 text-sm uppercase tracking-wide">
-              Car Rental by Cities
-            </h3>
-            <ul className="space-y-2 text-sm">
-              {cityLinks.map((item, index) => (
-                <li key={index}>
-                  <Link
-                    href={item.href}
-                    className="text-gray-300 hover:text-[#C0F11C] transition-colors"
-                  >
-                    {item.name}
-                  </Link>
-                </li>
+          <div className="footer-nav">
+            <h4 className="footer-head text-white text-[12px] font-bold uppercase tracking-[0.14em] mb-6">Popular Cities</h4>
+            <ul className="footer-links flex flex-col gap-3">
+              {CITY_LINKS.map(l => (
+                <li key={l.href}><Link href={l.href} className="text-w45 hover:text-white transition-colors text-[13px] font-medium">{l.name}</Link></li>
               ))}
             </ul>
           </div>
 
-          {/* Column 4: Popular Vehicles */}
-          <div>
-            <h3 className="text-white font-bold mb-4 text-sm uppercase tracking-wide">
-              Popular Vehicles
-            </h3>
-            <ul className="space-y-2 text-sm">
-              {popularVehicles.map((item, index) => (
-                <li key={index}>
-                  <Link
-                    href={item.href}
-                    className="text-gray-300 hover:text-[#C0F11C] transition-colors"
-                  >
-                    {item.name}
-                  </Link>
-                </li>
+          <div className="footer-nav">
+            <h4 className="footer-head text-white text-[12px] font-bold uppercase tracking-[0.14em] mb-6">Fleet</h4>
+            <ul className="footer-links flex flex-col gap-3">
+              {VEHICLE_LINKS.map(l => (
+                <li key={l.href}><Link href={l.href} className="text-w45 hover:text-white transition-colors text-[13px] font-medium">{l.name}</Link></li>
               ))}
             </ul>
           </div>
 
-          {/* Column 5: Quick Links & Contact */}
-          <div>
-            <h3 className="text-white font-bold mb-4 text-sm uppercase tracking-wide">
-              Quick Links
-            </h3>
-            <ul className="space-y-2 text-sm mb-6">
-              {quickLinks.map((item, index) => (
-                <li key={index}>
-                  <Link
-                    href={item.href}
-                    className="text-gray-300 hover:text-[#C0F11C] transition-colors"
-                  >
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-
-            <ul className="space-y-2 text-sm mb-6">
-              {legalPages.map((item, index) => (
-                <li key={index}>
-                  <Link
-                    href={item.href}
-                    className="text-gray-300 hover:text-[#C0F11C] transition-colors"
-                  >
-                    {item.name}
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </div>
         </div>
 
-        {/* Bottom Bar */}
-        <div className="border-t border-gray-700 pt-8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-sm text-gray-300">
-            © {new Date().getFullYear()} RentNowPk. All Rights Reserved.
+        <div className="footer-bottom pt-8 border-t border-w06 flex flex-col md:flex-row items-center justify-between gap-6">
+          <p className="copyright text-w20 text-[12px] font-medium">
+            © {new Date().getFullYear()} RentNowPK Platform. All rights reserved.
           </p>
-
-          <div className="flex flex-wrap items-center gap-4">
-            {/* Email */}
-            <a
-              href="mailto:help@rentnowpk.com"
-              className="flex items-center gap-2 px-4 py-2 border border-[#C0F11C] rounded bg-[#0f1419] hover:bg-[#C0F11C]/10 transition-colors"
-            >
-              <Mail className="h-4 w-4 text-[#C0F11C]" />
-              <span className="text-sm font-semibold text-[#C0F11C]">
-                help@rentnowpk.com
-              </span>
-            </a>
-
-            {/* Phone Number */}
-            <a
-              href="tel:+923144176625"
-              className="flex items-center gap-2 px-4 py-2 border border-[#C0F11C] rounded bg-[#0f1419] hover:bg-[#C0F11C]/10 transition-colors"
-            >
-              <Phone className="h-4 w-4 text-[#C0F11C]" />
-              <span className="text-sm font-semibold text-[#C0F11C]">
-                +92 3144174625
-              </span>
-            </a>
+          <div className="footer-legal flex gap-8">
+            {LEGAL_LINKS.map(l => (
+              <Link key={l.href} href={l.href} className="text-w20 hover:text-w45 transition-colors text-[12px] font-medium">{l.name}</Link>
+            ))}
+          </div>
+          <div className="footer-social flex gap-5 items-center">
+            <span className="text-w20 text-[11px] font-bold tracking-[0.1em] uppercase">Pakistan&apos;s Car Market</span>
+            <Link href="/list-a-car" className="px-5 py-2 bg-w06 hover:bg-white/10 rounded-full text-white text-[11px] font-bold tracking-[0.05em] uppercase transition-all">List Vehicle</Link>
           </div>
         </div>
       </div>
     </footer>
+  );
+}
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+
+function FooterColHead({ children }: { children: React.ReactNode }) {
+  return (
+    <h3 className="text-[11px] font-bold uppercase tracking-[0.12em] text-white/30 mb-3">
+      {children}
+    </h3>
+  );
+}
+
+function FooterLinks({ links }: { links: { name: string; href: string }[] }) {
+  return (
+    <ul className="space-y-2">
+      {links.map(({ name, href }) => (
+        <li key={href}>
+          <Link
+            href={href}
+            className="text-[13px] text-white/55 hover:text-lime transition-colors leading-snug"
+          >
+            {name}
+          </Link>
+        </li>
+      ))}
+    </ul>
   );
 }

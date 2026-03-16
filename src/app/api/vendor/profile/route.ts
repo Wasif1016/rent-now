@@ -22,6 +22,8 @@ export async function GET(request: NextRequest) {
         phone: vendor.phone,
         whatsappPhone: vendor.whatsappPhone,
         address: vendor.address,
+        description: vendor.description,
+        cityId: vendor.cityId,
         city: (vendor.metadata as any)?.city ?? null,
         establishedYear: (vendor.metadata as any)?.establishedYear ?? null,
       },
@@ -54,20 +56,35 @@ export async function PATCH(request: NextRequest) {
     const updated = await prisma.vendor.update({
       where: { id: vendor.id },
       data: {
-        name: body.companyName !== undefined ? body.companyName : vendor.name,
-        address: body.companyAddress !== undefined ? body.companyAddress : vendor.address,
-        phone: body.phoneNumber !== undefined ? body.phoneNumber : vendor.phone,
-        whatsappPhone: body.whatsappNumber !== undefined ? body.whatsappNumber : vendor.whatsappPhone,
-        email: body.email !== undefined ? body.email : vendor.email,
-        logo: body.logoUrl !== undefined ? body.logoUrl : vendor.logo,
+        name: body.companyName || undefined,
+        address: body.companyAddress !== undefined ? body.companyAddress : undefined,
+        phone: body.phoneNumber !== undefined ? body.phoneNumber : undefined,
+        whatsappPhone: body.whatsappNumber !== undefined ? body.whatsappNumber : undefined,
+        email: body.email ? body.email : (body.email === "" ? null : undefined),
+        logo: body.logoUrl !== undefined ? body.logoUrl : undefined,
+        description: body.description !== undefined ? body.description : undefined,
+        cityId: body.cityId ? body.cityId : (body.cityId === "" ? null : undefined),
         metadata,
       },
     })
 
     return NextResponse.json(updated, { status: 200 })
-  } catch (error) {
+  } catch (error: any) {
     console.error('Error updating vendor profile:', error)
-    return NextResponse.json({ error: 'Failed to update vendor profile' }, { status: 500 })
+    
+    // Check for Prisma unique constraint errors
+    if (error.code === 'P2002') {
+      const field = error.meta?.target?.[0] || 'field'
+      return NextResponse.json(
+        { error: `This ${field} is already in use by another vendor.` },
+        { status: 400 }
+      )
+    }
+
+    return NextResponse.json(
+      { error: 'Failed to update vendor profile. Please check your information and try again.' },
+      { status: 500 }
+    )
   }
 }
 

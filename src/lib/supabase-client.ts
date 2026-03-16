@@ -1,6 +1,7 @@
 'use client'
 
-import { createClient as createSupabaseClient } from '@supabase/supabase-js'
+import { createBrowserClient } from '@supabase/auth-helpers-nextjs'
+import type { Database } from '@/types/supabase'
 
 /**
  * Client-side Supabase client for browser authentication
@@ -20,12 +21,6 @@ export function createClient() {
     )
   }
 
-  return createSupabaseClient(supabaseUrl, supabaseAnonKey, {
-    auth: {
-      persistSession: true,
-      autoRefreshToken: true,
-      detectSessionInUrl: true,
-    },
-  })
+  return createBrowserClient<Database>(supabaseUrl, supabaseAnonKey)
 }
 

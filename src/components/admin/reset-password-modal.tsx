@@ -14,7 +14,7 @@ import { Eye, EyeOff, Copy, Check, MessageCircle } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import { buildWhatsAppChatLink } from "@/lib/whatsapp";
 
-import { createClient } from "@/lib/supabase-client";
+import { createClient } from "@/lib/supabase/client";
 
 interface ResetPasswordModalProps {
   open: boolean;
@@ -97,9 +97,8 @@ export function ResetPasswordModal({
     const targetPhone = whatsappPhone || businessPhone;
     if (!targetPhone || !password) return;
 
-    const message = `Hello ${
-      businessName || "Partner"
-    },\n\nYour account password has been reset.\n\nNew Password: ${password}\n\nPlease login and change it immediately.`;
+    const message = `Hello ${businessName || "Partner"
+      },\n\nYour account password has been reset.\n\nNew Password: ${password}\n\nPlease login and change it immediately.`;
     const url = buildWhatsAppChatLink(targetPhone, message);
     window.open(url, "_blank", "noopener,noreferrer");
   };

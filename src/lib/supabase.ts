@@ -1,46 +1,58 @@
-import { createClient } from '@supabase/supabase-js'
-import { cache } from 'react'
+import { createServerClient } from '@supabase/auth-helpers-nextjs'
+import { cookies } from 'next/headers'
 import type { Database } from '@/types/supabase'
 
 /**
- * Supabase client singleton for Next.js
+ * Server-side Supabase client factory for Next.js App Router
  * 
- * Creates a single Supabase client instance that can be reused
- * across server components and API routes.
+ * Creates a Supabase client that uses session cookies for authentication.
+ * Use this in Server Components, Server Actions, and Route Handlers.
  */
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL!
-const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+export async function createServerSupabase() {
+  const cookieStore = await cookies()
 
-if (!supabaseUrl || !supabaseAnonKey) {
-  throw new Error(
-    'Missing Supabase environment variables. Please check your .env.local file.'
+  return createServerClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      cookies: {
+        get(name: string) {
+          return cookieStore.get(name)?.value
+        },
+        set(name: string, value: string, options: any) {
+          try {
+            cookieStore.set({ name, value, ...options })
+          } catch (error) {
+            // Handle edge cases where cookies might not be settable (e.g. nested components)
+          }
+        },
+        remove(name: string, options: any) {
+          try {
+            cookieStore.set({ name, value: '', ...options })
+          } catch (error) {
+            // Handle edge cases
+          }
+        },
+      },
+    }
   )
 }
 
-export const supabase = createClient<Database>(supabaseUrl, supabaseAnonKey, {
-  auth: {
-    persistSession: false, // Server-side: don't persist sessions
-    autoRefreshToken: false,
-  },
-})
-
 /**
- * Cached Supabase queries for per-request deduplication
- * 
- * Use this for queries that may be called multiple times
- * within the same request to avoid duplicate API calls.
- * 
- * Example:
- * ```ts
- * export const getCity = cache(async (slug: string) => {
- *   const { data } = await supabase
- *     .from('cities')
- *     .select('*')
- *     .eq('slug', slug)
- *     .single()
- *   return data
- * })
- * ```
+ * Admin client factory — uses SERVICE_ROLE_KEY to bypass RLS.
+ * USE WITH EXTREME CAUTION. Only for administrative tasks.
  */
-export { cache }
+export function createAdminSupabase() {
+  return createServerClient<Database>(
+    process.env.NEXT_PUBLIC_SUPABASE_URL!,
+    process.env.SUPABASE_SERVICE_ROLE_KEY!,
+    {
+      cookies: {
+        get() { return undefined },
+        set() { },
+        remove() { },
+      },
+    }
+  )
+}
 

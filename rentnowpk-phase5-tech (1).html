@@ -1,0 +1,1882 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RentNowPK — Phase 5: Technical Implementation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700;800;900&family=Geist+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --lime:#C8FF00;--lime-dim:rgba(200,255,0,.10);--lime-glow:rgba(200,255,0,.25);
+  --ink:#0B0C08;--ink2:#111209;--ink3:#17190E;--ink4:#1E2012;--ink5:#252818;
+  --w:#FFF;--w90:rgba(255,255,255,.9);--w70:rgba(255,255,255,.7);
+  --w45:rgba(255,255,255,.45);--w20:rgba(255,255,255,.2);
+  --w10:rgba(255,255,255,.1);--w06:rgba(255,255,255,.06);--w03:rgba(255,255,255,.03);
+  --green:#22c55e;--gdim:rgba(34,197,94,.12);
+  --amber:#f59e0b;--adim:rgba(245,158,11,.12);
+  --red:#ef4444;--rdim:rgba(239,68,68,.1);
+  --blue:#60a5fa;--bdim:rgba(96,165,250,.12);
+  --purple:#c084fc;--pdim:rgba(192,132,252,.12);
+  --r:8px;--rl:14px;--rx:20px;--sb:260px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Geist',sans-serif;background:var(--ink);color:var(--w);overflow-x:hidden;-webkit-font-smoothing:antialiased;line-height:1.6}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:var(--ink2)}::-webkit-scrollbar-thumb{background:var(--lime);border-radius:2px}
+a{text-decoration:none;color:inherit}button{font-family:inherit;cursor:pointer;border:none;outline:none}
+
+/* LAYOUT */
+.layout{display:flex;min-height:100vh}
+.sidebar{width:var(--sb);flex-shrink:0;position:fixed;top:0;left:0;bottom:0;background:var(--ink2);border-right:1px solid var(--w06);overflow-y:auto;z-index:100;display:flex;flex-direction:column}
+.sb-logo{padding:22px 20px 14px;border-bottom:1px solid var(--w06)}
+.sb-mark{font-family:'Geist',sans-serif;font-size:18px;font-weight:900;letter-spacing:-.03em}
+.sb-mark em{font-style:normal;color:var(--lime)}
+.sb-tag{font-size:11px;color:var(--w20);margin-top:3px}
+.sb-phase{display:inline-flex;align-items:center;gap:5px;background:var(--lime-dim);border:1px solid rgba(200,255,0,.25);color:var(--lime);font-size:10px;font-weight:700;padding:2px 8px;border-radius:50px;margin-top:6px;letter-spacing:.06em;text-transform:uppercase}
+.sb-sec{padding:12px 12px 2px}
+.sb-sec-lbl{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--w20);padding:0 8px;margin-bottom:6px}
+.sbi{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:var(--r);font-size:13px;font-weight:500;color:var(--w45);cursor:pointer;transition:all .18s;position:relative}
+.sbi:hover{background:var(--w06);color:var(--w)}
+.sbi.on{background:var(--lime-dim);color:var(--lime)}
+.sbi.on::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:18px;background:var(--lime);border-radius:0 3px 3px 0}
+.sbi-ico{font-size:14px;width:18px;text-align:center;flex-shrink:0}
+.sbi .bn{margin-left:auto;font-size:9px;font-weight:700;padding:1px 6px;border-radius:50px}
+.bn-l{background:var(--lime);color:var(--ink)}.bn-r{background:var(--rdim);color:var(--red);border:1px solid rgba(239,68,68,.2)}
+.sb-div{height:1px;background:var(--w06);margin:6px 12px}
+.sb-progress{padding:14px;margin:10px 12px;background:var(--ink3);border:1px solid var(--w06);border-radius:var(--rl)}
+.sp-title{font-size:10px;font-weight:700;color:var(--w45);margin-bottom:10px;text-transform:uppercase;letter-spacing:.08em}
+.sp-row{display:flex;align-items:center;gap:8px;margin-bottom:7px;font-size:12px}
+.sp-dot{width:16px;height:16px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:9px;flex-shrink:0}
+.sp-d{background:var(--lime-dim);border:1.5px solid var(--lime);color:var(--lime)}
+.sp-c{background:var(--lime);color:var(--ink)}
+.sp-t{background:var(--ink4);border:1.5px solid var(--w10);color:var(--w20)}
+
+/* CONTENT */
+.content{margin-left:var(--sb);min-height:100vh}
+.sec{display:none;padding:40px 52px 80px;max-width:1000px}
+.sec.on{display:block;animation:fi .25s ease}
+@keyframes fi{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* TYPE */
+.eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--lime);margin-bottom:8px}
+.sec-title{font-family:'Geist',sans-serif;font-size:clamp(28px,3.5vw,42px);font-weight:900;letter-spacing:-.05em;line-height:.95;margin-bottom:10px}
+.sec-title .ser{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400}
+.sec-desc{font-size:16px;color:var(--w45);line-height:1.75;max-width:620px;margin-bottom:32px}
+h2.h2{font-family:'Geist',sans-serif;font-size:20px;font-weight:800;letter-spacing:-.03em;margin:32px 0 12px;padding-top:32px;border-top:1px solid var(--w06)}
+h2.h2:first-of-type{margin-top:0;padding-top:0;border-top:none}
+h3.h3{font-size:15px;font-weight:700;letter-spacing:-.02em;margin:20px 0 8px;color:var(--w90)}
+p.p{font-size:14px;color:var(--w70);line-height:1.75;margin-bottom:14px}
+code.ic{font-family:'Geist Mono',monospace;font-size:12px;background:var(--ink4);border:1px solid var(--w06);padding:1px 6px;border-radius:4px;color:var(--lime)}
+
+/* CODE */
+.cb{position:relative;margin-bottom:18px}
+.cb-hd{display:flex;align-items:center;justify-content:space-between;background:var(--ink4);border:1px solid var(--w10);border-radius:var(--rl) var(--rl) 0 0;padding:10px 16px;font-size:12px;font-weight:600;color:var(--w45)}
+.cb-fn{display:flex;align-items:center;gap:8px;color:var(--w70)}
+.cb-fn .dot{width:8px;height:8px;border-radius:50%;background:var(--lime)}
+.cb-lang{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--lime);background:var(--lime-dim);padding:2px 8px;border-radius:50px}
+.copy-btn{background:var(--w06);border:1px solid var(--w10);color:var(--w45);padding:4px 12px;border-radius:6px;font-size:11px;font-weight:600;transition:all .18s;cursor:pointer;font-family:'Geist',sans-serif}
+.copy-btn:hover{background:var(--w10);color:var(--w)}
+.copy-btn.ok{background:var(--gdim);color:var(--green);border-color:rgba(34,197,94,.3)}
+pre{background:var(--ink3);border:1px solid var(--w06);border-top:none;border-radius:0 0 var(--rl) var(--rl);padding:20px;overflow-x:auto;line-height:1.65}
+pre code{font-family:'Geist Mono',monospace;font-size:12.5px;color:var(--w70)}
+.kw{color:#c084fc}.fn{color:#60a5fa}.str{color:#86efac}.cm{color:rgba(255,255,255,.25);font-style:italic}
+.lm{color:var(--lime)}.am{color:var(--amber)}.nm{color:#93c5fd}.rd{color:var(--red)}
+
+/* CALLOUTS */
+.co{border-radius:var(--rl);padding:16px 18px;margin-bottom:16px;display:flex;gap:12px;align-items:flex-start}
+.co-i{background:var(--bdim);border:1px solid rgba(96,165,250,.2)}
+.co-w{background:var(--adim);border:1px solid rgba(245,158,11,.2)}
+.co-s{background:var(--gdim);border:1px solid rgba(34,197,94,.2)}
+.co-d{background:var(--rdim);border:1px solid rgba(239,68,68,.2)}
+.co-l{background:var(--lime-dim);border:1px solid rgba(200,255,0,.2)}
+.co-ico{font-size:18px;flex-shrink:0;line-height:1}
+.co-body{flex:1}
+.co-title{font-size:13px;font-weight:700;margin-bottom:3px}
+.co-text{font-size:13px;color:var(--w70);line-height:1.65}
+.co-i .co-title{color:var(--blue)}.co-w .co-title{color:var(--amber)}
+.co-s .co-title{color:var(--green)}.co-d .co-title{color:var(--red)}.co-l .co-title{color:var(--lime)}
+
+/* CARDS */
+.fc-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.fc{background:var(--ink3);border:1px solid var(--w06);border-radius:var(--rl);padding:16px 18px}
+.fc-icon{font-size:22px;margin-bottom:8px}
+.fc-title{font-size:14px;font-weight:700;margin-bottom:4px}
+.fc-desc{font-size:12px;color:var(--w45);line-height:1.6}
+
+/* TABLE */
+.tw{overflow-x:auto;margin-bottom:18px}
+table.doc{width:100%;border-collapse:collapse}
+table.doc thead th{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--w20);padding:10px 14px;text-align:left;border-bottom:1px solid var(--w06);white-space:nowrap;background:var(--ink3)}
+table.doc tbody tr{border-bottom:1px solid var(--w06)}
+table.doc tbody tr:last-child{border-bottom:none}
+table.doc tbody tr:hover{background:var(--w03)}
+table.doc tbody td{padding:10px 14px;font-size:13px;color:var(--w70);vertical-align:top}
+.t-code{font-family:'Geist Mono',monospace;font-size:12px;color:var(--lime)}
+.t-type{font-family:'Geist Mono',monospace;font-size:12px;color:var(--purple)}
+.t-dim{color:var(--w45)}
+
+/* STEPS */
+.steps{display:flex;flex-direction:column;gap:0;margin-bottom:20px;border:1px solid var(--w06);border-radius:var(--rl);overflow:hidden}
+.step{display:flex;gap:16px;padding:16px 20px;border-bottom:1px solid var(--w06);background:var(--ink3)}
+.step:last-child{border-bottom:none}
+.step:hover{background:var(--ink4)}
+.step-n{width:28px;height:28px;border-radius:50%;background:var(--lime-dim);border:1.5px solid var(--lime);color:var(--lime);font-size:12px;font-weight:800;display:flex;align-items:center;justify-content:center;flex-shrink:0}
+.step-body{flex:1}
+.step-title{font-size:14px;font-weight:700;margin-bottom:3px}
+.step-desc{font-size:13px;color:var(--w45);line-height:1.6}
+.step-cmd{font-family:'Geist Mono',monospace;font-size:12px;background:var(--ink5);border:1px solid var(--w06);color:var(--lime);padding:6px 12px;border-radius:6px;margin-top:8px;display:inline-block;word-break:break-all}
+
+/* ENV */
+.env-block{background:var(--ink3);border:1px solid var(--w06);border-radius:var(--rl);overflow:hidden;margin-bottom:16px}
+.env-row{display:flex;align-items:flex-start;border-bottom:1px solid var(--w06)}
+.env-row:last-child{border-bottom:none}
+.env-key{font-family:'Geist Mono',monospace;font-size:12px;color:var(--lime);padding:12px 16px;border-right:1px solid var(--w06);width:290px;flex-shrink:0;font-weight:500}
+.env-val{font-family:'Geist Mono',monospace;font-size:12px;color:var(--w45);padding:12px 16px;flex:1}
+.env-note{font-size:12px;color:var(--w20);padding:12px 16px;width:200px;flex-shrink:0;border-left:1px solid var(--w06)}
+
+/* FLOW */
+.flow{display:flex;align-items:center;gap:8px;margin-bottom:14px;flex-wrap:wrap}
+.fl-step{background:var(--ink3);border:1px solid var(--w06);border-radius:var(--r);padding:10px 14px;font-size:13px;font-weight:600;color:var(--w70);text-align:center;min-width:100px}
+.fl-step.lm{background:var(--lime-dim);border-color:rgba(200,255,0,.35);color:var(--lime)}
+.fl-step.bl{background:var(--bdim);border-color:rgba(96,165,250,.3);color:var(--blue)}
+.fl-step.gr{background:var(--gdim);border-color:rgba(34,197,94,.3);color:var(--green)}
+.fl-arr{color:var(--w20);font-size:18px;flex-shrink:0}
+
+/* FILE TREE */
+.ftree{background:var(--ink3);border:1px solid var(--w06);border-radius:var(--rl);padding:20px 24px;font-family:'Geist Mono',monospace;font-size:12.5px;line-height:1.9;color:var(--w70);overflow-x:auto;margin-bottom:18px}
+.ft-d{color:#60a5fa;font-weight:600}.ft-f{color:var(--w70)}.ft-c{color:rgba(255,255,255,.22);font-style:italic}
+.ft-l{color:var(--lime);font-weight:600}.ft-a{color:var(--amber)}
+
+/* DEPLOY GRID */
+.dg{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:18px}
+.dc{background:var(--ink3);border:1px solid var(--w06);border-radius:var(--rl);padding:18px;transition:border-color .2s}
+.dc:hover{border-color:var(--w10)}
+.dc-ico{font-size:28px;margin-bottom:10px}
+.dc-title{font-size:14px;font-weight:700;margin-bottom:4px}
+.dc-desc{font-size:12px;color:var(--w45);line-height:1.6}
+.dc-link{font-size:12px;color:var(--lime);margin-top:8px;display:block}
+
+/* CHECKLIST */
+.cl{display:flex;flex-direction:column;border:1px solid var(--w06);border-radius:var(--rl);overflow:hidden;margin-bottom:18px}
+.cl-row{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--w06);font-size:13px;background:var(--ink3)}
+.cl-row:last-child{border-bottom:none}
+.cl-row.done{color:var(--w70)}.cl-row.todo{color:var(--w45)}
+.cl-box{width:20px;height:20px;border-radius:5px;border:1.5px solid var(--w10);display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0}
+.cl-row.done .cl-box{background:var(--lime-dim);border-color:var(--lime);color:var(--lime)}
+.cl-tag{margin-left:auto;font-size:10px;font-weight:700;padding:2px 8px;border-radius:50px}
+.ct-d{background:var(--gdim);color:var(--green);border:1px solid rgba(34,197,94,.2)}
+.ct-t{background:var(--adim);color:var(--amber);border:1px solid rgba(245,158,11,.2)}
+
+/* SCHEMA CHIPS */
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.chip{display:inline-flex;align-items:center;gap:4px;background:var(--ink4);border:1px solid var(--w10);border-radius:50px;font-size:11px;font-weight:600;padding:3px 10px;color:var(--w70)}
+.chip.lm{border-color:rgba(200,255,0,.3);color:var(--lime);background:var(--lime-dim)}
+.chip.bl{border-color:rgba(96,165,250,.3);color:var(--blue);background:var(--bdim)}
+.chip.pu{border-color:rgba(192,132,252,.3);color:var(--purple);background:var(--pdim)}
+
+/* COST TABLE */
+.cost-row-g td:last-child,.cost-row-g td:nth-child(3){color:var(--green)!important}
+.cost-total td{font-weight:700;color:var(--lime)!important}
+
+@media(max-width:900px){
+  .sidebar{width:54px}.sb-sec-lbl,.sbi span:not(.sbi-ico),.sb-tag,.sb-phase,.sb-progress{display:none}
+  .sbi{justify-content:center;padding:12px}.sb-sec{padding:8px 6px 2px}
+  .content{margin-left:54px}.sec{padding:24px 20px 60px}
+  .fc-grid{grid-template-columns:1fr}.dg{grid-template-columns:1fr 1fr}
+  .env-note{display:none}
+}
+</style>
+</head>
+<body>
+<div class="layout">
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sb-logo">
+    <div class="sb-mark">Rent<em>Now</em>PK</div>
+    <div class="sb-tag">Technical Implementation</div>
+    <div class="sb-phase">Phase 5</div>
+  </div>
+  <div class="sb-sec">
+    <div class="sb-sec-lbl">Foundation</div>
+    <div class="sbi on" onclick="nav(this,'overview')"><span class="sbi-ico">🗺️</span><span>Overview</span></div>
+    <div class="sbi" onclick="nav(this,'scaffold')"><span class="sbi-ico">📁</span><span>Scaffold</span></div>
+    <div class="sbi" onclick="nav(this,'env')"><span class="sbi-ico">🔑</span><span>Env Variables</span></div>
+  </div>
+  <div class="sb-div"></div>
+  <div class="sb-sec">
+    <div class="sb-sec-lbl">Database</div>
+    <div class="sbi" onclick="nav(this,'schema')"><span class="sbi-ico">🗄️</span><span>Supabase Schema</span></div>
+    <div class="sbi" onclick="nav(this,'rls')"><span class="sbi-ico">🔒</span><span>RLS Policies</span></div>
+  </div>
+  <div class="sb-div"></div>
+  <div class="sb-sec">
+    <div class="sb-sec-lbl">Backend</div>
+    <div class="sbi" onclick="nav(this,'auth')"><span class="sbi-ico">🔐</span><span>Auth + Middleware</span></div>
+    <div class="sbi" onclick="nav(this,'api')"><span class="sbi-ico">⚡</span><span>API Routes</span></div>
+    <div class="sbi" onclick="nav(this,'whatsapp')"><span class="sbi-ico">💬</span><span>WhatsApp API</span><span class="bn bn-l">Key</span></div>
+    <div class="sbi" onclick="nav(this,'images')"><span class="sbi-ico">📸</span><span>Image Uploads</span></div>
+    <div class="sbi" onclick="nav(this,'realtime')"><span class="sbi-ico">⚡</span><span>Realtime + Cron</span></div>
+  </div>
+  <div class="sb-div"></div>
+  <div class="sb-sec">
+    <div class="sb-sec-lbl">Frontend</div>
+    <div class="sbi" onclick="nav(this,'components')"><span class="sbi-ico">🧩</span><span>Components</span></div>
+    <div class="sbi" onclick="nav(this,'state')"><span class="sbi-ico">🔄</span><span>State Management</span></div>
+    <div class="sbi" onclick="nav(this,'seo')"><span class="sbi-ico">🔍</span><span>SEO Setup</span></div>
+  </div>
+  <div class="sb-div"></div>
+  <div class="sb-sec">
+    <div class="sb-sec-lbl">Go Live</div>
+    <div class="sbi" onclick="nav(this,'deployment')"><span class="sbi-ico">🚀</span><span>Deployment</span></div>
+    <div class="sbi" onclick="nav(this,'testing')"><span class="sbi-ico">🧪</span><span>Testing</span></div>
+    <div class="sbi" onclick="nav(this,'checklist')"><span class="sbi-ico">✅</span><span>Launch Checklist</span></div>
+  </div>
+  <div class="sb-progress">
+    <div class="sp-title">Build Progress</div>
+    <div class="sp-row"><div class="sp-dot sp-d">✓</div><span style="color:var(--w70)">UI · Homepage + Browse</span></div>
+    <div class="sp-row"><div class="sp-dot sp-d">✓</div><span style="color:var(--w70)">Agency Dashboard</span></div>
+    <div class="sp-row"><div class="sp-dot sp-d">✓</div><span style="color:var(--w70)">Customer Portal</span></div>
+    <div class="sp-row"><div class="sp-dot sp-d">✓</div><span style="color:var(--w70)">Admin Panel + SEO</span></div>
+    <div class="sp-row"><div class="sp-dot sp-c">5</div><span style="color:var(--lime)">Tech Implementation</span></div>
+  </div>
+</aside>
+<div class="content">
+
+<!-- ══════════ OVERVIEW ══════════ -->
+<section id="sec-overview" class="sec on">
+  <div class="eyebrow">Phase 5 · Technical Implementation</div>
+  <h1 class="sec-title">Build Guide &amp;<br><span class="ser">Architecture</span></h1>
+  <p class="sec-desc">Complete developer reference — project setup to production. Stack: Next.js 14 App Router, Supabase PostgreSQL + Auth + Storage, Vercel, 360Dialog WhatsApp API, Cloudinary.</p>
+
+  <div class="co co-l"><div class="co-ico">⚡</div><div class="co-body">
+    <div class="co-title">Tech Stack</div>
+    <div class="co-text"><strong>Frontend:</strong> Next.js 14 · React 18 · Tailwind CSS · Framer Motion<br>
+    <strong>Backend:</strong> Supabase (PostgreSQL + Auth + Storage + Realtime) · Next.js API Routes<br>
+    <strong>Integrations:</strong> 360Dialog WhatsApp API · Cloudinary (images) · Vercel (deploy + cron)<br>
+    <strong>SEO:</strong> next-sitemap · JSON-LD structured data · ISR city pages</div>
+  </div></div>
+
+  <h2 class="h2">Architecture Overview</h2>
+  <div class="fc-grid">
+    <div class="fc"><div class="fc-icon">🌐</div><div class="fc-title">Next.js 14 App Router</div><div class="fc-desc">Server components by default. Client components only for interactive UI. API routes in <code class="ic">app/api/</code>. Static city pages via generateStaticParams. ISR revalidates every 60s.</div></div>
+    <div class="fc"><div class="fc-icon">🗄️</div><div class="fc-title">Supabase PostgreSQL</div><div class="fc-desc">8 tables. Row-Level Security enforces data isolation — agencies only see their own vehicles and bookings. Supabase Auth manages customer + agency sessions. Realtime for admin live feed.</div></div>
+    <div class="fc"><div class="fc-icon">💬</div><div class="fc-title">WhatsApp via 360Dialog</div><div class="fc-desc">Pre-filled <code class="ic">wa.me</code> URL opens in customer's app for booking requests. 360Dialog webhooks receive delivery receipts. Programmatic notifications sent on booking status changes.</div></div>
+    <div class="fc"><div class="fc-icon">📸</div><div class="fc-title">Cloudinary Images</div><div class="fc-desc">Agencies upload vehicle photos. Cloudinary auto-converts to WebP, generates responsive srcsets, stores on CDN. Free tier covers ~500 vehicles with 5 photos each.</div></div>
+    <div class="fc"><div class="fc-icon">🚀</div><div class="fc-title">Vercel Hosting</div><div class="fc-desc">Auto-deploy on git push. Edge CDN. Cron jobs for booking expiry and sitemap regeneration. Free hobby plan covers MVP launch comfortably.</div></div>
+    <div class="fc"><div class="fc-icon">🔍</div><div class="fc-title">Programmatic SEO</div><div class="fc-desc">300+ city pages statically generated at build. Vehicle listing pages with auto meta tags + OG images. JSON-LD LocalBusiness schema. Auto-sitemap regenerates on every deploy.</div></div>
+  </div>
+
+  <h2 class="h2">Booking Flow (End to End)</h2>
+  <div class="flow">
+    <div class="fl-step bl">Customer<br>opens modal</div><div class="fl-arr">→</div>
+    <div class="fl-step">Fills 4-step<br>form</div><div class="fl-arr">→</div>
+    <div class="fl-step lm">POST /api/<br>bookings</div><div class="fl-arr">→</div>
+    <div class="fl-step">DB insert<br>status=pending</div><div class="fl-arr">→</div>
+    <div class="fl-step gr">wa.me URL<br>opens</div>
+  </div>
+  <div class="flow">
+    <div class="fl-step bl">Agency sees<br>in dashboard</div><div class="fl-arr">→</div>
+    <div class="fl-step lm">PATCH /api/<br>bookings/[id]</div><div class="fl-arr">→</div>
+    <div class="fl-step">DB update<br>confirmed</div><div class="fl-arr">→</div>
+    <div class="fl-step gr">WA notification<br>to customer</div><div class="fl-arr">→</div>
+    <div class="fl-step">8% commission<br>logged</div>
+  </div>
+
+  <h2 class="h2">User Roles</h2>
+  <div class="tw"><table class="doc">
+    <thead><tr><th>Role</th><th>Set via</th><th>Protected Routes</th><th>Can Do</th></tr></thead>
+    <tbody>
+      <tr><td class="t-code">customer</td><td class="t-dim">Signup form</td><td class="t-code">/bookings /saved /profile</td><td class="t-dim">Browse, save, book vehicles</td></tr>
+      <tr><td class="t-code">agency</td><td class="t-dim">Agency register</td><td class="t-code">/agency/*</td><td class="t-dim">Manage listings, accept/decline bookings, view earnings</td></tr>
+      <tr><td class="t-code">super_admin</td><td class="t-dim">Service role key (manual)</td><td class="t-code">/admin/*</td><td class="t-dim">Approve agencies/vehicles, full platform data, payouts</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- ══════════ SCAFFOLD ══════════ -->
+<section id="sec-scaffold" class="sec">
+  <div class="eyebrow">Project Structure</div>
+  <h1 class="sec-title">Scaffold &amp; <span class="ser">File Tree</span></h1>
+  <p class="sec-desc">Next.js 14 App Router with TypeScript. Follow this layout exactly — route groups separate public pages from customer, agency, and admin dashboards.</p>
+
+  <div class="steps">
+    <div class="step"><div class="step-n">1</div><div class="step-body">
+      <div class="step-title">Create Next.js project</div>
+      <div class="step-cmd">npx create-next-app@latest rentnowpk --typescript --tailwind --app --src-dir --import-alias "@/*"</div>
+    </div></div>
+    <div class="step"><div class="step-n">2</div><div class="step-body">
+      <div class="step-title">Install runtime dependencies</div>
+      <div class="step-cmd">npm install @supabase/supabase-js @supabase/auth-helpers-nextjs zustand framer-motion next-sitemap cloudinary date-fns @radix-ui/react-dialog @radix-ui/react-select @radix-ui/react-switch</div>
+    </div></div>
+    <div class="step"><div class="step-n">3</div><div class="step-body">
+      <div class="step-title">Install dev dependencies</div>
+      <div class="step-cmd">npm install -D @types/node prettier eslint-config-prettier supabase</div>
+    </div></div>
+    <div class="step"><div class="step-n">4</div><div class="step-body">
+      <div class="step-title">Generate Supabase types (after schema is set up)</div>
+      <div class="step-cmd">npx supabase gen types typescript --project-id YOUR_PROJECT_ID > src/types/database.ts</div>
+    </div></div>
+  </div>
+
+  <h2 class="h2">Complete File Tree</h2>
+  <div class="ftree">
+<span class="ft-d">rentnowpk/</span>
+├── <span class="ft-d">src/</span>
+│   ├── <span class="ft-d">app/</span>
+│   │   ├── <span class="ft-d">(public)/</span>                 <span class="ft-c">No auth required</span>
+│   │   │   ├── <span class="ft-l">page.tsx</span>              <span class="ft-c">Homepage</span>
+│   │   │   ├── <span class="ft-l">browse/page.tsx</span>       <span class="ft-c">Browse all vehicles</span>
+│   │   │   ├── <span class="ft-l">[city]/page.tsx</span>       <span class="ft-c">City SEO pages — statically generated</span>
+│   │   │   └── <span class="ft-l">vehicles/[slug]/page.tsx</span>
+│   │   │
+│   │   ├── <span class="ft-d">(auth)/</span>
+│   │   │   ├── login/page.tsx
+│   │   │   ├── register/page.tsx
+│   │   │   └── <span class="ft-d">agency/</span>
+│   │   │       ├── login/page.tsx
+│   │   │       └── register/page.tsx
+│   │   │
+│   │   ├── <span class="ft-d">(customer)/</span>              <span class="ft-c">Requires auth</span>
+│   │   │   ├── bookings/page.tsx
+│   │   │   ├── saved/page.tsx
+│   │   │   └── profile/page.tsx
+│   │   │
+│   │   ├── <span class="ft-d">(agency)/</span>               <span class="ft-c">Requires role=agency</span>
+│   │   │   ├── dashboard/page.tsx
+│   │   │   ├── bookings/page.tsx
+│   │   │   ├── <span class="ft-d">vehicles/</span>
+│   │   │   │   ├── page.tsx
+│   │   │   │   ├── add/page.tsx
+│   │   │   │   └── [id]/edit/page.tsx
+│   │   │   ├── calendar/page.tsx
+│   │   │   ├── earnings/page.tsx
+│   │   │   └── settings/page.tsx
+│   │   │
+│   │   ├── <span class="ft-d">(admin)/</span>                <span class="ft-c">Requires role=super_admin</span>
+│   │   │   ├── overview/page.tsx
+│   │   │   ├── agencies/page.tsx
+│   │   │   ├── vehicles/page.tsx
+│   │   │   ├── bookings/page.tsx
+│   │   │   ├── revenue/page.tsx
+│   │   │   └── seo/page.tsx
+│   │   │
+│   │   └── <span class="ft-d">api/</span>
+│   │       ├── <span class="ft-l">bookings/route.ts</span>       <span class="ft-c">POST create booking</span>
+│   │       ├── <span class="ft-l">bookings/[id]/route.ts</span>  <span class="ft-c">PATCH status update</span>
+│   │       ├── <span class="ft-l">vehicles/route.ts</span>
+│   │       ├── <span class="ft-l">vehicles/[id]/route.ts</span>
+│   │       ├── <span class="ft-l">agencies/route.ts</span>
+│   │       ├── <span class="ft-l">agencies/[id]/route.ts</span>
+│   │       ├── <span class="ft-l">upload/route.ts</span>         <span class="ft-c">Cloudinary upload</span>
+│   │       └── <span class="ft-l">whatsapp/webhook/route.ts</span>
+│   │
+│   ├── <span class="ft-d">components/</span>
+│   │   ├── <span class="ft-d">ui/</span>          Button, Badge, Modal, Select, Toggle, Spinner
+│   │   ├── <span class="ft-d">layout/</span>      Navbar, Footer, AgencySidebar, AdminSidebar
+│   │   ├── <span class="ft-d">vehicles/</span>    VehicleCard, VehicleGrid, VehicleForm
+│   │   ├── <span class="ft-d">booking/</span>     BookingModal, BookingCard, BookingTimeline
+│   │   └── <span class="ft-d">city/</span>        CityHero, SearchBar, AreaFilter, FAQ, JsonLd
+│   │
+│   ├── <span class="ft-d">lib/</span>
+│   │   ├── supabase/client.ts      <span class="ft-c">Browser client</span>
+│   │   ├── supabase/server.ts      <span class="ft-c">Server + admin clients</span>
+│   │   ├── supabase/middleware.ts
+│   │   ├── <span class="ft-l">whatsapp.ts</span>            <span class="ft-c">Message builder + 360Dialog</span>
+│   │   ├── <span class="ft-l">cloudinary.ts</span>          <span class="ft-c">Upload helpers</span>
+│   │   ├── <span class="ft-l">pricing.ts</span>             <span class="ft-c">8% commission calculator</span>
+│   │   └── <span class="ft-l">slugify.ts</span>
+│   │
+│   ├── <span class="ft-d">store/</span>
+│   │   ├── useAuthStore.ts         <span class="ft-c">Zustand auth state</span>
+│   │   └── useBookingStore.ts      <span class="ft-c">Modal + booking state</span>
+│   │
+│   └── <span class="ft-d">types/</span>
+│       ├── database.ts             <span class="ft-c">Auto-generated Supabase types</span>
+│       └── index.ts                <span class="ft-c">App-level types</span>
+│
+├── <span class="ft-a">middleware.ts</span>                  <span class="ft-c">Route protection</span>
+├── <span class="ft-a">next.config.js</span>
+├── <span class="ft-a">next-sitemap.config.js</span>
+├── <span class="ft-a">tailwind.config.ts</span>
+└── <span class="ft-a">.env.local</span>                    <span class="ft-c">⚠ Never commit</span>
+  </div>
+</section>
+<!-- ══════════ ENV VARIABLES ══════════ -->
+<section id="sec-env" class="sec">
+  <div class="eyebrow">Configuration</div>
+  <h1 class="sec-title">Environment <span class="ser">Variables</span></h1>
+  <p class="sec-desc">All secrets in <code class="ic">.env.local</code> locally and in Vercel's dashboard for production. Prefix with <code class="ic">NEXT_PUBLIC_</code> only if the variable is safe to expose to the browser.</p>
+
+  <div class="co co-d"><div class="co-ico">🚫</div><div class="co-body">
+    <div class="co-title">Never commit .env.local</div>
+    <div class="co-text">Add <code class="ic">.env.local</code> to <code class="ic">.gitignore</code> immediately. Rotating an exposed Supabase service role key takes 30 minutes and breaks every active session.</div>
+  </div></div>
+
+  <h3 class="h3">Supabase</h3>
+  <div class="env-block">
+    <div class="env-row"><div class="env-key">NEXT_PUBLIC_SUPABASE_URL</div><div class="env-val">https://xxxxxxxxxxxx.supabase.co</div><div class="env-note">Public — safe in browser</div></div>
+    <div class="env-row"><div class="env-key">NEXT_PUBLIC_SUPABASE_ANON_KEY</div><div class="env-val">eyJhbGc... (anon key)</div><div class="env-note">Public — client-side use</div></div>
+    <div class="env-row"><div class="env-key">SUPABASE_SERVICE_ROLE_KEY</div><div class="env-val">eyJhbGc... (service role)</div><div class="env-note">🔒 Secret — server only</div></div>
+  </div>
+
+  <h3 class="h3">WhatsApp — 360Dialog</h3>
+  <div class="env-block">
+    <div class="env-row"><div class="env-key">WHATSAPP_API_KEY</div><div class="env-val">sk_live_xxxxxxxxxxxxxxxx</div><div class="env-note">🔒 360Dialog API key</div></div>
+    <div class="env-row"><div class="env-key">WHATSAPP_PHONE_ID</div><div class="env-val">92XXXXXXXXXX</div><div class="env-note">Platform WA number</div></div>
+    <div class="env-row"><div class="env-key">WHATSAPP_WEBHOOK_SECRET</div><div class="env-val">whsec_xxxxxxxxx</div><div class="env-note">🔒 Webhook verification</div></div>
+  </div>
+
+  <h3 class="h3">Cloudinary</h3>
+  <div class="env-block">
+    <div class="env-row"><div class="env-key">NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME</div><div class="env-val">rentnowpk</div><div class="env-note">Public — used in img URLs</div></div>
+    <div class="env-row"><div class="env-key">CLOUDINARY_API_KEY</div><div class="env-val">123456789012345</div><div class="env-note">Server only</div></div>
+    <div class="env-row"><div class="env-key">CLOUDINARY_API_SECRET</div><div class="env-val">xxxxxxxxxxxxxxxx</div><div class="env-note">🔒 Secret</div></div>
+  </div>
+
+  <h3 class="h3">App</h3>
+  <div class="env-block">
+    <div class="env-row"><div class="env-key">NEXT_PUBLIC_SITE_URL</div><div class="env-val">https://rentnowpk.com</div><div class="env-note">OG images, sitemap</div></div>
+    <div class="env-row"><div class="env-key">NEXT_PUBLIC_COMMISSION_RATE</div><div class="env-val">0.08</div><div class="env-note">8% platform fee</div></div>
+    <div class="env-row"><div class="env-key">CRON_SECRET</div><div class="env-val">a-long-random-secret</div><div class="env-note">🔒 Protects /api/cron/*</div></div>
+  </div>
+</section>
+
+<!-- ══════════ SCHEMA ══════════ -->
+<section id="sec-schema" class="sec">
+  <div class="eyebrow">Database</div>
+  <h1 class="sec-title">Supabase <span class="ser">Schema</span></h1>
+  <p class="sec-desc">8 tables. Run this SQL in Supabase → SQL Editor in order. Foreign keys depend on prior tables, so sequence matters.</p>
+
+  <div class="chips">
+    <span class="chip lm">cities</span><span class="chip lm">agencies</span><span class="chip lm">vehicles</span><span class="chip lm">vehicle_images</span>
+    <span class="chip bl">customers</span><span class="chip bl">bookings</span><span class="chip">availability_blocks</span><span class="chip pu">saved_vehicles</span>
+  </div>
+
+  <h2 class="h2">1 — cities</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>schema.sql</div><span class="cb-lang">PostgreSQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">CREATE TABLE</span> cities (
+  id            <span class="kw">UUID</span> <span class="fn">DEFAULT</span> <span class="fn">gen_random_uuid</span>() <span class="kw">PRIMARY KEY</span>,
+  name          <span class="kw">TEXT NOT NULL</span>,           <span class="cm">-- "Karachi"</span>
+  slug          <span class="kw">TEXT NOT NULL UNIQUE</span>,   <span class="cm">-- "karachi"</span>
+  province      <span class="kw">TEXT NOT NULL</span>,           <span class="cm">-- "Sindh"</span>
+  is_active     <span class="kw">BOOLEAN DEFAULT</span> <span class="nm">true</span>,
+  has_seo_page  <span class="kw">BOOLEAN DEFAULT</span> <span class="nm">false</span>,
+  vehicle_count <span class="kw">INT DEFAULT</span> <span class="nm">0</span>,          <span class="cm">-- denormalised counter</span>
+  created_at    <span class="kw">TIMESTAMPTZ DEFAULT</span> <span class="fn">now</span>()
+);
+
+<span class="cm">-- Seed: Paste all 300+ cities here</span>
+<span class="kw">INSERT INTO</span> cities (name, slug, province) <span class="kw">VALUES</span>
+  (<span class="str">'Karachi'</span>,   <span class="str">'karachi'</span>,   <span class="str">'Sindh'</span>),
+  (<span class="str">'Lahore'</span>,    <span class="str">'lahore'</span>,    <span class="str">'Punjab'</span>),
+  (<span class="str">'Islamabad'</span>, <span class="str">'islamabad'</span>, <span class="str">'ICT'</span>),
+  (<span class="str">'Rawalpindi'</span>,<span class="str">'rawalpindi'</span>,<span class="str">'Punjab'</span>),
+  (<span class="str">'Peshawar'</span>,  <span class="str">'peshawar'</span>,  <span class="str">'KPK'</span>),
+  (<span class="str">'Quetta'</span>,    <span class="str">'quetta'</span>,    <span class="str">'Balochistan'</span>),
+  (<span class="str">'Gilgit'</span>,    <span class="str">'gilgit'</span>,    <span class="str">'Gilgit-Baltistan'</span>),
+  (<span class="str">'Skardu'</span>,    <span class="str">'skardu'</span>,    <span class="str">'Gilgit-Baltistan'</span>),
+  (<span class="str">'Multan'</span>,    <span class="str">'multan'</span>,    <span class="str">'Punjab'</span>),
+  (<span class="str">'Faisalabad'</span>,<span class="str">'faisalabad'</span>,<span class="str">'Punjab'</span>)
+  <span class="cm">-- ... add all remaining cities</span>;</code></pre></div>
+
+  <h2 class="h2">2 — agencies</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>schema.sql</div><span class="cb-lang">PostgreSQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">CREATE TABLE</span> agencies (
+  id            <span class="kw">UUID</span> <span class="fn">DEFAULT</span> <span class="fn">gen_random_uuid</span>() <span class="kw">PRIMARY KEY</span>,
+  user_id       <span class="kw">UUID REFERENCES</span> auth.users(<span class="nm">id</span>) <span class="kw">ON DELETE CASCADE</span>,
+  name          <span class="kw">TEXT NOT NULL</span>,
+  slug          <span class="kw">TEXT NOT NULL UNIQUE</span>,
+  city_id       <span class="kw">UUID REFERENCES</span> cities(<span class="nm">id</span>),
+  city_name     <span class="kw">TEXT NOT NULL</span>,           <span class="cm">-- denormalised for query speed</span>
+  area          <span class="kw">TEXT</span>,                    <span class="cm">-- "DHA Phase 5"</span>
+  phone         <span class="kw">TEXT NOT NULL</span>,
+  whatsapp      <span class="kw">TEXT NOT NULL</span>,
+  cnic_or_ntn   <span class="kw">TEXT NOT NULL</span>,
+  description   <span class="kw">TEXT</span>,
+  logo_url      <span class="kw">TEXT</span>,
+  status        <span class="kw">TEXT NOT NULL DEFAULT</span> <span class="str">'pending'</span>
+                <span class="kw">CHECK</span> (status <span class="kw">IN</span> (<span class="str">'pending'</span>,<span class="str">'active'</span>,<span class="str">'suspended'</span>)),
+  is_verified   <span class="kw">BOOLEAN DEFAULT</span> <span class="nm">false</span>,
+  vehicle_count <span class="kw">INT DEFAULT</span> <span class="nm">0</span>,
+  total_bookings<span class="kw">INT DEFAULT</span> <span class="nm">0</span>,
+  created_at    <span class="kw">TIMESTAMPTZ DEFAULT</span> <span class="fn">now</span>(),
+  updated_at    <span class="kw">TIMESTAMPTZ DEFAULT</span> <span class="fn">now</span>()
+);</code></pre></div>
+
+  <h2 class="h2">3 — vehicles</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>schema.sql</div><span class="cb-lang">PostgreSQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">CREATE TABLE</span> vehicles (
+  id            <span class="kw">UUID</span> <span class="fn">DEFAULT</span> <span class="fn">gen_random_uuid</span>() <span class="kw">PRIMARY KEY</span>,
+  agency_id     <span class="kw">UUID REFERENCES</span> agencies(<span class="nm">id</span>) <span class="kw">ON DELETE CASCADE</span>,
+  slug          <span class="kw">TEXT NOT NULL UNIQUE</span>,  <span class="cm">-- "toyota-corolla-gli-2022-dha-karachi"</span>
+  brand         <span class="kw">TEXT NOT NULL</span>,
+  model         <span class="kw">TEXT NOT NULL</span>,
+  year          <span class="kw">INT NOT NULL</span>,
+  vehicle_type  <span class="kw">TEXT NOT NULL</span>,         <span class="cm">-- "Sedan" | "SUV" | "Van" | "Coaster"…</span>
+  seats         <span class="kw">INT NOT NULL</span>,
+  transmission  <span class="kw">TEXT NOT NULL</span> <span class="kw">CHECK</span> (transmission <span class="kw">IN</span> (<span class="str">'automatic'</span>,<span class="str">'manual'</span>)),
+  driver_option <span class="kw">TEXT NOT NULL</span> <span class="kw">CHECK</span> (driver_option <span class="kw">IN</span> (<span class="str">'with_driver'</span>,<span class="str">'self_drive'</span>,<span class="str">'both'</span>)),
+  city_id       <span class="kw">UUID REFERENCES</span> cities(<span class="nm">id</span>),
+  city_name     <span class="kw">TEXT NOT NULL</span>,
+  area          <span class="kw">TEXT</span>,
+  daily_rate    <span class="kw">INT NOT NULL</span>,          <span class="cm">-- PKR base rental — fuel NEVER included</span>
+  monthly_rate  <span class="kw">INT</span>,
+  features      <span class="kw">TEXT[]</span> <span class="fn">DEFAULT</span> <span class="str">'{}'</span>,  <span class="cm">-- ['ac','gps','camera','4x4'…]</span>
+  description   <span class="kw">TEXT</span>,
+  thumbnail_url <span class="kw">TEXT</span>,
+  status        <span class="kw">TEXT NOT NULL DEFAULT</span> <span class="str">'pending'</span>
+                <span class="kw">CHECK</span> (status <span class="kw">IN</span> (<span class="str">'pending'</span>,<span class="str">'active'</span>,<span class="str">'paused'</span>,<span class="str">'rejected'</span>)),
+  view_count    <span class="kw">INT DEFAULT</span> <span class="nm">0</span>,
+  booking_count <span class="kw">INT DEFAULT</span> <span class="nm">0</span>,
+  created_at    <span class="kw">TIMESTAMPTZ DEFAULT</span> <span class="fn">now</span>(),
+  updated_at    <span class="kw">TIMESTAMPTZ DEFAULT</span> <span class="fn">now</span>()
+);
+<span class="kw">CREATE INDEX</span> idx_v_city    <span class="kw">ON</span> vehicles(city_id, status);
+<span class="kw">CREATE INDEX</span> idx_v_type    <span class="kw">ON</span> vehicles(vehicle_type, status);
+<span class="kw">CREATE INDEX</span> idx_v_agency  <span class="kw">ON</span> vehicles(agency_id);
+<span class="kw">CREATE INDEX</span> idx_v_rate    <span class="kw">ON</span> vehicles(daily_rate);
+<span class="kw">CREATE INDEX</span> idx_v_feat    <span class="kw">ON</span> vehicles <span class="kw">USING</span> gin(features);</code></pre></div>
+
+  <h2 class="h2">4 — vehicle_images &nbsp;&nbsp; 5 — customers</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>schema.sql</div><span class="cb-lang">PostgreSQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">CREATE TABLE</span> vehicle_images (
+  id         <span class="kw">UUID</span> <span class="fn">DEFAULT</span> <span class="fn">gen_random_uuid</span>() <span class="kw">PRIMARY KEY</span>,
+  vehicle_id <span class="kw">UUID REFERENCES</span> vehicles(<span class="nm">id</span>) <span class="kw">ON DELETE CASCADE</span>,
+  url        <span class="kw">TEXT NOT NULL</span>,    <span class="cm">-- Cloudinary secure_url</span>
+  public_id  <span class="kw">TEXT NOT NULL</span>,    <span class="cm">-- Cloudinary public_id (for deletion)</span>
+  position   <span class="kw">INT DEFAULT</span> <span class="nm">0</span>,
+  is_primary <span class="kw">BOOLEAN DEFAULT</span> <span class="nm">false</span>,
+  created_at <span class="kw">TIMESTAMPTZ DEFAULT</span> <span class="fn">now</span>()
+);
+
+<span class="kw">CREATE TABLE</span> customers (
+  id         <span class="kw">UUID REFERENCES</span> auth.users(<span class="nm">id</span>) <span class="kw">PRIMARY KEY</span>,
+  first_name <span class="kw">TEXT</span>,
+  last_name  <span class="kw">TEXT</span>,
+  phone      <span class="kw">TEXT</span>,
+  email      <span class="kw">TEXT</span>,
+  city       <span class="kw">TEXT</span>,
+  created_at <span class="kw">TIMESTAMPTZ DEFAULT</span> <span class="fn">now</span>()
+);
+
+<span class="cm">-- Auto-create customer profile row on Supabase Auth signup</span>
+<span class="kw">CREATE OR REPLACE FUNCTION</span> <span class="fn">handle_new_customer</span>()
+<span class="kw">RETURNS TRIGGER AS</span> $$
+<span class="kw">BEGIN</span>
+  <span class="kw">INSERT INTO</span> customers (id, phone, email)
+  <span class="kw">VALUES</span> (NEW.id, NEW.phone, NEW.email)
+  <span class="kw">ON CONFLICT</span> (id) <span class="kw">DO NOTHING</span>;
+  <span class="kw">RETURN NEW</span>;
+<span class="kw">END</span>;
+$$ <span class="kw">LANGUAGE</span> plpgsql <span class="kw">SECURITY DEFINER</span>;
+
+<span class="kw">CREATE TRIGGER</span> on_auth_user_created
+  <span class="kw">AFTER INSERT ON</span> auth.users
+  <span class="kw">FOR EACH ROW</span>
+  <span class="kw">WHEN</span> (NEW.raw_user_meta_data-&gt;&gt;<span class="str">'role'</span> = <span class="str">'customer'</span>)
+  <span class="kw">EXECUTE</span> <span class="fn">handle_new_customer</span>();</code></pre></div>
+
+  <h2 class="h2">6 — bookings (with auto ref number)</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>schema.sql</div><span class="cb-lang">PostgreSQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">CREATE SEQUENCE</span> booking_seq <span class="kw">START</span> <span class="nm">1000</span>;
+
+<span class="kw">CREATE OR REPLACE FUNCTION</span> <span class="fn">generate_booking_ref</span>()
+<span class="kw">RETURNS TEXT AS</span> $$
+<span class="kw">BEGIN</span>
+  <span class="kw">RETURN</span> <span class="str">'RNP-'</span> || <span class="fn">EXTRACT</span>(<span class="kw">YEAR FROM</span> <span class="fn">now</span>())::TEXT
+       || <span class="str">'-'</span> || <span class="fn">LPAD</span>(<span class="fn">nextval</span>(<span class="str">'booking_seq'</span>)::TEXT, <span class="nm">4</span>, <span class="str">'0'</span>);
+<span class="kw">END</span>;
+$$ <span class="kw">LANGUAGE</span> plpgsql;
+
+<span class="kw">CREATE TABLE</span> bookings (
+  id               <span class="kw">UUID</span> <span class="fn">DEFAULT</span> <span class="fn">gen_random_uuid</span>() <span class="kw">PRIMARY KEY</span>,
+  ref_number       <span class="kw">TEXT NOT NULL UNIQUE DEFAULT</span> <span class="fn">generate_booking_ref</span>(),
+  customer_id      <span class="kw">UUID REFERENCES</span> customers(<span class="nm">id</span>),
+  vehicle_id       <span class="kw">UUID REFERENCES</span> vehicles(<span class="nm">id</span>),
+  agency_id        <span class="kw">UUID REFERENCES</span> agencies(<span class="nm">id</span>),
+  <span class="cm">-- Snapshot at booking time (prices can change later)</span>
+  vehicle_name     <span class="kw">TEXT NOT NULL</span>,
+  agency_name      <span class="kw">TEXT NOT NULL</span>,
+  city_name        <span class="kw">TEXT NOT NULL</span>,
+  <span class="cm">-- Dates</span>
+  start_date       <span class="kw">DATE NOT NULL</span>,
+  end_date         <span class="kw">DATE NOT NULL</span>,
+  days             <span class="kw">INT NOT NULL</span>,
+  rental_type      <span class="kw">TEXT NOT NULL DEFAULT</span> <span class="str">'daily'</span>
+                   <span class="kw">CHECK</span> (rental_type <span class="kw">IN</span> (<span class="str">'daily'</span>,<span class="str">'monthly'</span>)),
+  driver_option    <span class="kw">TEXT NOT NULL</span>
+                   <span class="kw">CHECK</span> (driver_option <span class="kw">IN</span> (<span class="str">'with_driver'</span>,<span class="str">'self_drive'</span>)),
+  <span class="cm">-- Pricing (fuel is ALWAYS separate — never stored here)</span>
+  daily_rate       <span class="kw">INT NOT NULL</span>,
+  base_total       <span class="kw">INT NOT NULL</span>,     <span class="cm">-- daily_rate × days</span>
+  platform_fee     <span class="kw">INT NOT NULL</span>,     <span class="cm">-- base_total × 0.08</span>
+  grand_total      <span class="kw">INT NOT NULL</span>,     <span class="cm">-- base_total + platform_fee</span>
+  <span class="cm">-- Customer contact</span>
+  customer_name    <span class="kw">TEXT NOT NULL</span>,
+  customer_phone   <span class="kw">TEXT NOT NULL</span>,
+  customer_cnic    <span class="kw">TEXT</span>,
+  special_requests <span class="kw">TEXT</span>,
+  <span class="cm">-- Status lifecycle</span>
+  status           <span class="kw">TEXT NOT NULL DEFAULT</span> <span class="str">'pending'</span>
+                   <span class="kw">CHECK</span> (status <span class="kw">IN</span>
+                     (<span class="str">'pending'</span>,<span class="str">'confirmed'</span>,<span class="str">'in_progress'</span>,<span class="str">'completed'</span>,<span class="str">'cancelled'</span>,<span class="str">'declined'</span>)),
+  cancelled_by     <span class="kw">TEXT</span>,             <span class="cm">-- 'customer' | 'agency'</span>
+  cancel_reason    <span class="kw">TEXT</span>,
+  confirmed_at     <span class="kw">TIMESTAMPTZ</span>,
+  expires_at       <span class="kw">TIMESTAMPTZ</span>
+                   <span class="fn">GENERATED ALWAYS AS</span> (created_at + <span class="kw">INTERVAL</span> <span class="str">'2 hours'</span>) <span class="kw">STORED</span>,
+  created_at       <span class="kw">TIMESTAMPTZ DEFAULT</span> <span class="fn">now</span>()
+);
+<span class="kw">CREATE INDEX</span> idx_b_customer <span class="kw">ON</span> bookings(customer_id, status);
+<span class="kw">CREATE INDEX</span> idx_b_agency   <span class="kw">ON</span> bookings(agency_id, status);
+<span class="kw">CREATE INDEX</span> idx_b_vehicle  <span class="kw">ON</span> bookings(vehicle_id);</code></pre></div>
+
+  <h2 class="h2">7 — availability_blocks &nbsp;&nbsp; 8 — saved_vehicles</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>schema.sql</div><span class="cb-lang">PostgreSQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">CREATE TABLE</span> availability_blocks (
+  id         <span class="kw">UUID</span> <span class="fn">DEFAULT</span> <span class="fn">gen_random_uuid</span>() <span class="kw">PRIMARY KEY</span>,
+  vehicle_id <span class="kw">UUID REFERENCES</span> vehicles(<span class="nm">id</span>) <span class="kw">ON DELETE CASCADE</span>,
+  agency_id  <span class="kw">UUID REFERENCES</span> agencies(<span class="nm">id</span>) <span class="kw">ON DELETE CASCADE</span>,
+  date       <span class="kw">DATE NOT NULL</span>,
+  reason     <span class="kw">TEXT DEFAULT</span> <span class="str">'blocked'</span>,
+  created_at <span class="kw">TIMESTAMPTZ DEFAULT</span> <span class="fn">now</span>()
+);
+<span class="kw">CREATE UNIQUE INDEX</span> idx_avail_uniq <span class="kw">ON</span> availability_blocks(vehicle_id, date);
+
+<span class="kw">CREATE TABLE</span> saved_vehicles (
+  id          <span class="kw">UUID</span> <span class="fn">DEFAULT</span> <span class="fn">gen_random_uuid</span>() <span class="kw">PRIMARY KEY</span>,
+  customer_id <span class="kw">UUID REFERENCES</span> customers(<span class="nm">id</span>) <span class="kw">ON DELETE CASCADE</span>,
+  vehicle_id  <span class="kw">UUID REFERENCES</span> vehicles(<span class="nm">id</span>) <span class="kw">ON DELETE CASCADE</span>,
+  created_at  <span class="kw">TIMESTAMPTZ DEFAULT</span> <span class="fn">now</span>()
+);
+<span class="kw">CREATE UNIQUE INDEX</span> idx_saved_uniq <span class="kw">ON</span> saved_vehicles(customer_id, vehicle_id);</code></pre></div>
+</section>
+<!-- ══════════ RLS ══════════ -->
+<section id="sec-rls" class="sec">
+  <div class="eyebrow">Security</div>
+  <h1 class="sec-title">Row Level <span class="ser">Security</span></h1>
+  <p class="sec-desc">RLS on every table. Agencies see only their own data. Customers see only their own bookings. Public reads only active records. Admin bypasses via service role key — never exposed client-side.</p>
+
+  <div class="co co-w"><div class="co-ico">⚠️</div><div class="co-body">
+    <div class="co-title">Enable RLS before adding policies</div>
+    <div class="co-text">Without <code class="ic">ALTER TABLE x ENABLE ROW LEVEL SECURITY</code>, all rows are accessible to anyone with your anon key. Run this first.</div>
+  </div></div>
+
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>rls.sql</div><span class="cb-lang">PostgreSQL</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="cm">-- ── Enable RLS ────────────────────────────────────────────</span>
+<span class="kw">ALTER TABLE</span> agencies           <span class="kw">ENABLE ROW LEVEL SECURITY</span>;
+<span class="kw">ALTER TABLE</span> vehicles           <span class="kw">ENABLE ROW LEVEL SECURITY</span>;
+<span class="kw">ALTER TABLE</span> vehicle_images     <span class="kw">ENABLE ROW LEVEL SECURITY</span>;
+<span class="kw">ALTER TABLE</span> bookings           <span class="kw">ENABLE ROW LEVEL SECURITY</span>;
+<span class="kw">ALTER TABLE</span> availability_blocks <span class="kw">ENABLE ROW LEVEL SECURITY</span>;
+<span class="kw">ALTER TABLE</span> saved_vehicles     <span class="kw">ENABLE ROW LEVEL SECURITY</span>;
+
+<span class="cm">-- ── VEHICLES ──────────────────────────────────────────────</span>
+<span class="cm">-- Anyone can read active listings (browse page)</span>
+<span class="kw">CREATE POLICY</span> <span class="str">"vehicles_public_read"</span> <span class="kw">ON</span> vehicles
+  <span class="kw">FOR SELECT USING</span> (status = <span class="str">'active'</span>);
+
+<span class="cm">-- Agency can manage all their own vehicles (any status)</span>
+<span class="kw">CREATE POLICY</span> <span class="str">"vehicles_agency_all"</span> <span class="kw">ON</span> vehicles
+  <span class="kw">FOR ALL USING</span> (
+    agency_id <span class="kw">IN</span> (<span class="kw">SELECT</span> id <span class="kw">FROM</span> agencies <span class="kw">WHERE</span> user_id = <span class="fn">auth.uid</span>())
+  );
+
+<span class="cm">-- ── AGENCIES ──────────────────────────────────────────────</span>
+<span class="kw">CREATE POLICY</span> <span class="str">"agencies_public_read"</span> <span class="kw">ON</span> agencies
+  <span class="kw">FOR SELECT USING</span> (status = <span class="str">'active'</span>);
+
+<span class="kw">CREATE POLICY</span> <span class="str">"agencies_self_all"</span> <span class="kw">ON</span> agencies
+  <span class="kw">FOR ALL USING</span> (user_id = <span class="fn">auth.uid</span>());
+
+<span class="cm">-- ── BOOKINGS ──────────────────────────────────────────────</span>
+<span class="cm">-- Customer sees their own bookings</span>
+<span class="kw">CREATE POLICY</span> <span class="str">"bookings_customer_read"</span> <span class="kw">ON</span> bookings
+  <span class="kw">FOR SELECT USING</span> (customer_id = <span class="fn">auth.uid</span>());
+
+<span class="cm">-- Customer can create bookings</span>
+<span class="kw">CREATE POLICY</span> <span class="str">"bookings_customer_insert"</span> <span class="kw">ON</span> bookings
+  <span class="kw">FOR INSERT WITH CHECK</span> (customer_id = <span class="fn">auth.uid</span>());
+
+<span class="cm">-- Customer can cancel their own pending bookings</span>
+<span class="kw">CREATE POLICY</span> <span class="str">"bookings_customer_cancel"</span> <span class="kw">ON</span> bookings
+  <span class="kw">FOR UPDATE USING</span> (customer_id = <span class="fn">auth.uid</span>() <span class="kw">AND</span> status = <span class="str">'pending'</span>);
+
+<span class="cm">-- Agency sees + manages bookings for their vehicles</span>
+<span class="kw">CREATE POLICY</span> <span class="str">"bookings_agency_all"</span> <span class="kw">ON</span> bookings
+  <span class="kw">FOR ALL USING</span> (
+    agency_id <span class="kw">IN</span> (<span class="kw">SELECT</span> id <span class="kw">FROM</span> agencies <span class="kw">WHERE</span> user_id = <span class="fn">auth.uid</span>())
+  );
+
+<span class="cm">-- ── VEHICLE IMAGES ────────────────────────────────────────</span>
+<span class="kw">CREATE POLICY</span> <span class="str">"images_public_read"</span> <span class="kw">ON</span> vehicle_images
+  <span class="kw">FOR SELECT USING</span> (<span class="nm">true</span>);
+
+<span class="kw">CREATE POLICY</span> <span class="str">"images_agency_manage"</span> <span class="kw">ON</span> vehicle_images
+  <span class="kw">FOR ALL USING</span> (
+    vehicle_id <span class="kw">IN</span> (
+      <span class="kw">SELECT</span> v.id <span class="kw">FROM</span> vehicles v
+      <span class="kw">JOIN</span> agencies a <span class="kw">ON</span> a.id = v.agency_id
+      <span class="kw">WHERE</span> a.user_id = <span class="fn">auth.uid</span>()
+    )
+  );
+
+<span class="cm">-- ── SAVED VEHICLES ────────────────────────────────────────</span>
+<span class="kw">CREATE POLICY</span> <span class="str">"saved_customer_own"</span> <span class="kw">ON</span> saved_vehicles
+  <span class="kw">FOR ALL USING</span> (customer_id = <span class="fn">auth.uid</span>());
+
+<span class="cm">-- ── AVAILABILITY BLOCKS ───────────────────────────────────</span>
+<span class="kw">CREATE POLICY</span> <span class="str">"avail_public_read"</span> <span class="kw">ON</span> availability_blocks
+  <span class="kw">FOR SELECT USING</span> (<span class="nm">true</span>);
+
+<span class="kw">CREATE POLICY</span> <span class="str">"avail_agency_manage"</span> <span class="kw">ON</span> availability_blocks
+  <span class="kw">FOR ALL USING</span> (
+    agency_id <span class="kw">IN</span> (<span class="kw">SELECT</span> id <span class="kw">FROM</span> agencies <span class="kw">WHERE</span> user_id = <span class="fn">auth.uid</span>())
+  );</code></pre></div>
+</section>
+
+<!-- ══════════ AUTH ══════════ -->
+<section id="sec-auth" class="sec">
+  <div class="eyebrow">Backend</div>
+  <h1 class="sec-title">Auth &amp; <span class="ser">Middleware</span></h1>
+  <p class="sec-desc">Supabase Auth handles both customer and agency sessions. Role stored in <code class="ic">user_metadata.role</code>. Next.js middleware protects routes before rendering.</p>
+
+  <h2 class="h2">Supabase Clients</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>src/lib/supabase/client.ts</div><span class="cb-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">import</span> { <span class="fn">createBrowserClient</span> } <span class="kw">from</span> <span class="str">'@supabase/auth-helpers-nextjs'</span>
+<span class="kw">import type</span> { Database } <span class="kw">from</span> <span class="str">'@/types/database'</span>
+
+<span class="cm">// Use in Client Components only</span>
+<span class="kw">export const</span> <span class="fn">createClient</span> = () =>
+  <span class="fn">createBrowserClient</span>&lt;Database&gt;(
+    process.env.<span class="lm">NEXT_PUBLIC_SUPABASE_URL</span>!,
+    process.env.<span class="lm">NEXT_PUBLIC_SUPABASE_ANON_KEY</span>!
+  )</code></pre></div>
+
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>src/lib/supabase/server.ts</div><span class="cb-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">import</span> { <span class="fn">createServerClient</span> } <span class="kw">from</span> <span class="str">'@supabase/auth-helpers-nextjs'</span>
+<span class="kw">import</span> { cookies } <span class="kw">from</span> <span class="str">'next/headers'</span>
+<span class="kw">import type</span> { Database } <span class="kw">from</span> <span class="str">'@/types/database'</span>
+
+<span class="cm">// Server Component + Route Handler — uses session cookie</span>
+<span class="kw">export const</span> <span class="fn">createServerSupabase</span> = () => {
+  <span class="kw">const</span> cookieStore = <span class="fn">cookies</span>()
+  <span class="kw">return</span> <span class="fn">createServerClient</span>&lt;Database&gt;(
+    process.env.<span class="lm">NEXT_PUBLIC_SUPABASE_URL</span>!,
+    process.env.<span class="lm">NEXT_PUBLIC_SUPABASE_ANON_KEY</span>!,
+    { cookies: { getAll: () => cookieStore.<span class="fn">getAll</span>() } }
+  )
+}
+
+<span class="cm">// Admin client — bypasses RLS entirely. SERVER ONLY. Never expose to browser.</span>
+<span class="kw">export const</span> <span class="fn">createAdminSupabase</span> = () =>
+  <span class="fn">createServerClient</span>&lt;Database&gt;(
+    process.env.<span class="lm">NEXT_PUBLIC_SUPABASE_URL</span>!,
+    process.env.<span class="lm">SUPABASE_SERVICE_ROLE_KEY</span>!,
+    { cookies: { getAll: () => [] } }
+  )</code></pre></div>
+
+  <h2 class="h2">Route Protection Middleware</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>middleware.ts (root)</div><span class="cb-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">import</span> { NextResponse } <span class="kw">from</span> <span class="str">'next/server'</span>
+<span class="kw">import</span> { <span class="fn">createMiddlewareClient</span> } <span class="kw">from</span> <span class="str">'@supabase/auth-helpers-nextjs'</span>
+<span class="kw">import type</span> { NextRequest } <span class="kw">from</span> <span class="str">'next/server'</span>
+
+<span class="kw">export async function</span> <span class="fn">middleware</span>(req: NextRequest) {
+  <span class="kw">const</span> res = NextResponse.<span class="fn">next</span>()
+  <span class="kw">const</span> supabase = <span class="fn">createMiddlewareClient</span>({ req, res })
+  <span class="kw">const</span> { data: { session } } = <span class="kw">await</span> supabase.auth.<span class="fn">getSession</span>()
+
+  <span class="kw">const</span> path = req.nextUrl.pathname
+  <span class="kw">const</span> role = session?.user?.user_metadata?.<span class="lm">role</span> <span class="kw">as string</span> | <span class="kw">undefined</span>
+
+  <span class="kw">const</span> <span class="fn">redirect</span> = (to: <span class="kw">string</span>) =>
+    NextResponse.<span class="fn">redirect</span>(<span class="kw">new</span> <span class="fn">URL</span>(to, req.url))
+
+  <span class="cm">// Customer-only routes</span>
+  <span class="kw">if</span> ([<span class="str">'/bookings'</span>, <span class="str">'/saved'</span>, <span class="str">'/profile'</span>].<span class="fn">some</span>(p => path.<span class="fn">startsWith</span>(p))) {
+    <span class="kw">if</span> (!session) <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/login?next='</span> + path)
+  }
+
+  <span class="cm">// Agency routes — must be agency or super_admin</span>
+  <span class="kw">if</span> (path.<span class="fn">startsWith</span>(<span class="str">'/agency'</span>)) {
+    <span class="kw">if</span> (!session)           <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/agency/login'</span>)
+    <span class="kw">if</span> (role !== <span class="str">'agency'</span> && role !== <span class="str">'super_admin'</span>)
+                             <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/unauthorized'</span>)
+  }
+
+  <span class="cm">// Admin routes — super_admin only</span>
+  <span class="kw">if</span> (path.<span class="fn">startsWith</span>(<span class="str">'/admin'</span>)) {
+    <span class="kw">if</span> (role !== <span class="str">'super_admin'</span>) <span class="kw">return</span> <span class="fn">redirect</span>(<span class="str">'/unauthorized'</span>)
+  }
+
+  <span class="kw">return</span> res
+}
+
+<span class="kw">export const</span> config = {
+  matcher: [<span class="str">'/bookings/:path*'</span>, <span class="str">'/saved/:path*'</span>, <span class="str">'/profile/:path*'</span>,
+            <span class="str">'/agency/:path*'</span>, <span class="str">'/admin/:path*'</span>]
+}</code></pre></div>
+
+  <h2 class="h2">Agency + Customer Sign-Up</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>src/app/api/auth/register/route.ts</div><span class="cb-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">export async function</span> <span class="fn">POST</span>(req: NextRequest) {
+  <span class="kw">const</span> supabase = <span class="fn">createServerSupabase</span>()
+  <span class="kw">const</span> { phone, password, role, firstName, lastName } = <span class="kw">await</span> req.<span class="fn">json</span>()
+
+  <span class="cm">// 1. Create Supabase Auth user with role in metadata</span>
+  <span class="kw">const</span> { data, error } = <span class="kw">await</span> supabase.auth.<span class="fn">signUp</span>({
+    phone,
+    password,
+    options: {
+      data: { role, first_name: firstName, last_name: lastName }
+    }
+  })
+
+  <span class="kw">if</span> (error) <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ error: error.message }, { status: <span class="nm">400</span> })
+
+  <span class="cm">// 2. Trigger creates customer/agency profile row automatically via DB trigger</span>
+  <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ user: data.user }, { status: <span class="nm">201</span> })
+}</code></pre></div>
+</section>
+<!-- ══════════ API ROUTES ══════════ -->
+<section id="sec-api" class="sec">
+  <div class="eyebrow">Backend</div>
+  <h1 class="sec-title">API <span class="ser">Routes</span></h1>
+  <p class="sec-desc">All data mutations go through Next.js API routes. Server Components fetch public data directly from Supabase. Sensitive operations (status updates, payouts) always go through API routes with auth checks.</p>
+
+  <h2 class="h2">POST /api/bookings — Create Booking</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>src/app/api/bookings/route.ts</div><span class="cb-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">import</span> { NextRequest, NextResponse } <span class="kw">from</span> <span class="str">'next/server'</span>
+<span class="kw">import</span> { <span class="fn">createServerSupabase</span> } <span class="kw">from</span> <span class="str">'@/lib/supabase/server'</span>
+<span class="kw">import</span> { <span class="fn">buildWhatsAppURL</span> } <span class="kw">from</span> <span class="str">'@/lib/whatsapp'</span>
+<span class="kw">import</span> { <span class="fn">calculatePrice</span> } <span class="kw">from</span> <span class="str">'@/lib/pricing'</span>
+<span class="kw">import</span> { <span class="fn">differenceInCalendarDays</span>, <span class="fn">parseISO</span> } <span class="kw">from</span> <span class="str">'date-fns'</span>
+
+<span class="kw">export async function</span> <span class="fn">POST</span>(req: NextRequest) {
+  <span class="kw">const</span> supabase = <span class="fn">createServerSupabase</span>()
+
+  <span class="cm">// Verify session</span>
+  <span class="kw">const</span> { data: { session } } = <span class="kw">await</span> supabase.auth.<span class="fn">getSession</span>()
+  <span class="kw">if</span> (!session) <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ error: <span class="str">'Unauthorized'</span> }, { status: <span class="nm">401</span> })
+
+  <span class="kw">const</span> body = <span class="kw">await</span> req.<span class="fn">json</span>()
+  <span class="kw">const</span> { vehicle_id, start_date, end_date, driver_option,
+          rental_type, customer_name, customer_phone,
+          customer_cnic, special_requests } = body
+
+  <span class="cm">// 1. Fetch vehicle + agency in one query</span>
+  <span class="kw">const</span> { data: vehicle, error: ve } = <span class="kw">await</span> supabase
+    .<span class="fn">from</span>(<span class="str">'vehicles'</span>)
+    .<span class="fn">select</span>(<span class="str">'*, agencies(id, name, whatsapp)'</span>)
+    .<span class="fn">eq</span>(<span class="str">'id'</span>, vehicle_id)
+    .<span class="fn">eq</span>(<span class="str">'status'</span>, <span class="str">'active'</span>)
+    .<span class="fn">single</span>()
+
+  <span class="kw">if</span> (ve || !vehicle)
+    <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ error: <span class="str">'Vehicle not found'</span> }, { status: <span class="nm">404</span> })
+
+  <span class="cm">// 2. Check no conflicts on those dates</span>
+  <span class="kw">const</span> { data: conflicts } = <span class="kw">await</span> supabase
+    .<span class="fn">from</span>(<span class="str">'availability_blocks'</span>)
+    .<span class="fn">select</span>(<span class="str">'id'</span>)
+    .<span class="fn">eq</span>(<span class="str">'vehicle_id'</span>, vehicle_id)
+    .<span class="fn">gte</span>(<span class="str">'date'</span>, start_date)
+    .<span class="fn">lte</span>(<span class="str">'date'</span>, end_date)
+
+  <span class="kw">if</span> (conflicts?.length)
+    <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ error: <span class="str">'Dates not available'</span> }, { status: <span class="nm">409</span> })
+
+  <span class="cm">// 3. Calculate pricing</span>
+  <span class="kw">const</span> days = <span class="fn">differenceInCalendarDays</span>(<span class="fn">parseISO</span>(end_date), <span class="fn">parseISO</span>(start_date)) + <span class="nm">1</span>
+  <span class="kw">const</span> pricing = <span class="fn">calculatePrice</span>({ dailyRate: vehicle.daily_rate, days })
+
+  <span class="cm">// 4. Insert booking</span>
+  <span class="kw">const</span> { data: booking, error: be } = <span class="kw">await</span> supabase
+    .<span class="fn">from</span>(<span class="str">'bookings'</span>)
+    .<span class="fn">insert</span>({
+      customer_id:   session.user.id,
+      vehicle_id,
+      agency_id:     vehicle.agencies.id,
+      vehicle_name:  <span class="str">`</span><span class="lm">${vehicle.brand} ${vehicle.model} ${vehicle.year}</span><span class="str">`</span>,
+      agency_name:   vehicle.agencies.name,
+      city_name:     vehicle.city_name,
+      start_date, end_date, days,
+      rental_type, driver_option,
+      daily_rate:    vehicle.daily_rate,
+      base_total:    pricing.baseTotal,
+      platform_fee:  pricing.platformFee,
+      grand_total:   pricing.grandTotal,
+      customer_name, customer_phone, customer_cnic,
+      special_requests,
+      status: <span class="str">'pending'</span>
+    })
+    .<span class="fn">select</span>()
+    .<span class="fn">single</span>()
+
+  <span class="kw">if</span> (be) <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ error: be.message }, { status: <span class="nm">500</span> })
+
+  <span class="cm">// 5. Build WhatsApp URL (opens in customer's app)</span>
+  <span class="kw">const</span> waUrl = <span class="fn">buildWhatsAppURL</span>({
+    agencyPhone:  vehicle.agencies.whatsapp,
+    vehicleName:  booking.vehicle_name,
+    city:         booking.city_name,
+    startDate:    start_date,
+    endDate:      end_date,
+    driverOption: driver_option,
+    grandTotal:   pricing.grandTotal,
+    refNumber:    booking.ref_number
+  })
+
+  <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ booking, waUrl }, { status: <span class="nm">201</span> })
+}</code></pre></div>
+
+  <h2 class="h2">PATCH /api/bookings/[id] — Update Status (Agency)</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>src/app/api/bookings/[id]/route.ts</div><span class="cb-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">export async function</span> <span class="fn">PATCH</span>(
+  req: NextRequest,
+  { params }: { params: { id: <span class="kw">string</span> } }
+) {
+  <span class="kw">const</span> supabase = <span class="fn">createServerSupabase</span>()
+  <span class="kw">const</span> { status, cancel_reason } = <span class="kw">await</span> req.<span class="fn">json</span>()
+
+  <span class="kw">const</span> allowedStatuses = [<span class="str">'confirmed'</span>, <span class="str">'declined'</span>, <span class="str">'completed'</span>, <span class="str">'cancelled'</span>]
+  <span class="kw">if</span> (!allowedStatuses.<span class="fn">includes</span>(status))
+    <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ error: <span class="str">'Invalid status'</span> }, { status: <span class="nm">400</span> })
+
+  <span class="kw">const</span> update: Record&lt;<span class="kw">string</span>, <span class="kw">unknown</span>&gt; = { status }
+  <span class="kw">if</span> (status === <span class="str">'confirmed'</span>) update.confirmed_at = <span class="kw">new</span> <span class="fn">Date</span>().<span class="fn">toISOString</span>()
+  <span class="kw">if</span> (cancel_reason) update.cancel_reason = cancel_reason
+
+  <span class="cm">// RLS ensures agency can only update their own bookings</span>
+  <span class="kw">const</span> { data, error } = <span class="kw">await</span> supabase
+    .<span class="fn">from</span>(<span class="str">'bookings'</span>)
+    .<span class="fn">update</span>(update)
+    .<span class="fn">eq</span>(<span class="str">'id'</span>, params.id)
+    .<span class="fn">select</span>(<span class="str">'*, customers(phone)'</span>)
+    .<span class="fn">single</span>()
+
+  <span class="kw">if</span> (error) <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ error: error.message }, { status: <span class="nm">500</span> })
+
+  <span class="cm">// Notify customer via WhatsApp on confirm/decline</span>
+  <span class="kw">if</span> (status === <span class="str">'confirmed'</span> || status === <span class="str">'declined'</span>) {
+    <span class="kw">const</span> msg = status === <span class="str">'confirmed'</span>
+      ? <span class="str">`✅ Your booking *</span><span class="lm">${data.ref_number}</span><span class="str">* for </span><span class="lm">${data.vehicle_name}</span><span class="str"> has been confirmed! Pick-up: </span><span class="lm">${data.start_date}</span><span class="str">`</span>
+      : <span class="str">`❌ Your booking *</span><span class="lm">${data.ref_number}</span><span class="str">* was declined by the agency. Please browse other vehicles at rentnowpk.com`</span>
+    <span class="kw">await</span> <span class="fn">sendWhatsAppNotification</span>(data.customers.phone, msg)
+  }
+
+  <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ booking: data })
+}
+
+<span class="cm">// Admin-only: GET single booking with full detail</span>
+<span class="kw">export async function</span> <span class="fn">GET</span>(req: NextRequest, { params }: { params: { id: <span class="kw">string</span> } }) {
+  <span class="kw">const</span> supabase = <span class="fn">createAdminSupabase</span>() <span class="cm">// admin client bypasses RLS</span>
+  <span class="kw">const</span> { data, error } = <span class="kw">await</span> supabase
+    .<span class="fn">from</span>(<span class="str">'bookings'</span>)
+    .<span class="fn">select</span>(<span class="str">'*, vehicles(*), agencies(*), customers(*)'</span>)
+    .<span class="fn">eq</span>(<span class="str">'id'</span>, params.id)
+    .<span class="fn">single</span>()
+  <span class="kw">if</span> (error) <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ error: error.message }, { status: <span class="nm">404</span> })
+  <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ booking: data })
+}</code></pre></div>
+
+  <h2 class="h2">POST /api/vehicles — Submit Vehicle Listing</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>src/app/api/vehicles/route.ts</div><span class="cb-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">export async function</span> <span class="fn">POST</span>(req: NextRequest) {
+  <span class="kw">const</span> supabase = <span class="fn">createServerSupabase</span>()
+  <span class="kw">const</span> { data: { session } } = <span class="kw">await</span> supabase.auth.<span class="fn">getSession</span>()
+  <span class="kw">if</span> (!session) <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ error: <span class="str">'Unauthorized'</span> }, { status: <span class="nm">401</span> })
+
+  <span class="kw">const</span> body = <span class="kw">await</span> req.<span class="fn">json</span>()
+
+  <span class="cm">// Get agency for this user</span>
+  <span class="kw">const</span> { data: agency } = <span class="kw">await</span> supabase
+    .<span class="fn">from</span>(<span class="str">'agencies'</span>).<span class="fn">select</span>(<span class="str">'id, city_name'</span>)
+    .<span class="fn">eq</span>(<span class="str">'user_id'</span>, session.user.id).<span class="fn">single</span>()
+
+  <span class="kw">if</span> (!agency) <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ error: <span class="str">'Agency not found'</span> }, { status: <span class="nm">403</span> })
+
+  <span class="cm">// Generate slug: "toyota-corolla-gli-2022-dha-karachi"</span>
+  <span class="kw">const</span> slug = <span class="fn">slugify</span>(<span class="str">`</span><span class="lm">${body.brand}-${body.model}-${body.year}-${body.area}-${agency.city_name}</span><span class="str">`</span>)
+
+  <span class="kw">const</span> { data, error } = <span class="kw">await</span> supabase
+    .<span class="fn">from</span>(<span class="str">'vehicles'</span>)
+    .<span class="fn">insert</span>({ ...body, agency_id: agency.id, slug, status: <span class="str">'pending'</span> })
+    .<span class="fn">select</span>().<span class="fn">single</span>()
+
+  <span class="kw">if</span> (error) <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ error: error.message }, { status: <span class="nm">500</span> })
+
+  <span class="cm">// Increment agency vehicle_count</span>
+  <span class="kw">await</span> supabase.rpc(<span class="str">'increment_vehicle_count'</span>, { agency_id: agency.id })
+
+  <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ vehicle: data }, { status: <span class="nm">201</span> })
+}</code></pre></div>
+</section>
+<!-- ══════════ WHATSAPP ══════════ -->
+<section id="sec-whatsapp" class="sec">
+  <div class="eyebrow">Key Integration</div>
+  <h1 class="sec-title">WhatsApp <span class="ser">API</span></h1>
+  <p class="sec-desc">Two modes: (1) A pre-filled <code class="ic">wa.me</code> link that opens in the customer's own WhatsApp app — zero API cost. (2) Programmatic notifications via 360Dialog for booking confirmations and status updates.</p>
+
+  <div class="co co-i"><div class="co-ico">💡</div><div class="co-body">
+    <div class="co-title">Why 360Dialog?</div>
+    <div class="co-text">Direct Meta Business API partner. ~$0.005/message vs $0.05 on Twilio. Better Pakistan number support. Free sandbox for dev/testing. Production requires Meta Business verification (~3 days).</div>
+  </div></div>
+
+  <h2 class="h2">Message Builder + 360Dialog Sender</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>src/lib/whatsapp.ts</div><span class="cb-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">const</span> WABA_URL = <span class="str">'https://waba.360dialog.io/v1/messages'</span>
+
+<span class="kw">interface</span> BookingMsgParams {
+  agencyPhone:  <span class="kw">string</span>
+  vehicleName:  <span class="kw">string</span>
+  city:         <span class="kw">string</span>
+  startDate:    <span class="kw">string</span>
+  endDate:      <span class="kw">string</span>
+  driverOption: <span class="str">'with_driver'</span> | <span class="str">'self_drive'</span>
+  grandTotal:   <span class="kw">number</span>
+  refNumber:    <span class="kw">string</span>
+}
+
+<span class="cm">// Returns a wa.me URL — opens customer's WhatsApp with pre-filled message</span>
+<span class="kw">export function</span> <span class="fn">buildWhatsAppURL</span>(p: BookingMsgParams): <span class="kw">string</span> {
+  <span class="kw">const</span> driver = p.driverOption === <span class="str">'with_driver'</span> ? <span class="str">'👨‍✈️ With Driver'</span> : <span class="str">'🚗 Self Drive'</span>
+  <span class="kw">const</span> price  = <span class="kw">new</span> <span class="fn">Intl.NumberFormat</span>(<span class="str">'en-PK'</span>).<span class="fn">format</span>(p.grandTotal)
+  <span class="kw">const</span> site   = process.env.<span class="lm">NEXT_PUBLIC_SITE_URL</span>
+
+  <span class="kw">const</span> msg = [
+    <span class="str">`Hi RentNowPK! I'd like to book:`</span>,
+    <span class="str">`🚗 *</span><span class="lm">${p.vehicleName}</span><span class="str">*`</span>,
+    <span class="str">`📍 </span><span class="lm">${p.city}</span><span class="str">`</span>,
+    <span class="str">`📅 </span><span class="lm">${p.startDate}</span><span class="str"> → </span><span class="lm">${p.endDate}</span><span class="str">`</span>,
+    driver,
+    <span class="str">`💰 PKR </span><span class="lm">${price}</span><span class="str"> total rental`</span>,
+    <span class="str">`🔖 Ref: *</span><span class="lm">${p.refNumber}</span><span class="str">*`</span>,
+    <span class="str">`🔗 </span><span class="lm">${site}</span><span class="str">/bookings/</span><span class="lm">${p.refNumber}</span><span class="str">`</span>,
+    <span class="str">`\n⛽ Fuel paid separately by customer.`</span>,
+    <span class="str">`\nPlease confirm availability. Thank you!`</span>,
+  ].<span class="fn">join</span>(<span class="str">'\n'</span>)
+
+  <span class="kw">const</span> phone = p.agencyPhone.<span class="fn">replace</span>(<span class="rd">/\D/g</span>, <span class="str">''</span>)
+  <span class="kw">return</span> <span class="str">`https://wa.me/</span><span class="lm">${phone}</span><span class="str">?text=</span><span class="lm">${encodeURIComponent(msg)}</span><span class="str">`</span>
+}
+
+<span class="cm">// Server-side: send a programmatic WA message via 360Dialog</span>
+<span class="kw">export async function</span> <span class="fn">sendWhatsAppNotification</span>(
+  toPhone: <span class="kw">string</span>,
+  message: <span class="kw">string</span>
+): Promise&lt;<span class="kw">void</span>&gt; {
+  <span class="kw">try</span> {
+    <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">fetch</span>(WABA_URL, {
+      method: <span class="str">'POST'</span>,
+      headers: {
+        <span class="str">'D360-API-KEY'</span>: process.env.<span class="lm">WHATSAPP_API_KEY</span>!,
+        <span class="str">'Content-Type'</span>: <span class="str">'application/json'</span>
+      },
+      body: <span class="fn">JSON.stringify</span>({
+        to:   toPhone.<span class="fn">replace</span>(<span class="rd">/\D/g</span>, <span class="str">''</span>),
+        type: <span class="str">'text'</span>,
+        text: { body: message }
+      })
+    })
+    <span class="kw">if</span> (!res.ok) console.<span class="fn">error</span>(<span class="str">'WA send failed:'</span>, <span class="kw">await</span> res.<span class="fn">text</span>())
+  } <span class="kw">catch</span> (e) {
+    console.<span class="fn">error</span>(<span class="str">'WA error:'</span>, e)
+  }
+}
+
+<span class="cm">// Webhook receiver — 360Dialog POSTs delivery receipts here</span>
+<span class="cm">// src/app/api/whatsapp/webhook/route.ts</span>
+<span class="kw">export async function</span> <span class="fn">verifyWebhook</span>(req: NextRequest): Promise&lt;<span class="kw">boolean</span>&gt; {
+  <span class="kw">const</span> sig = req.headers.<span class="fn">get</span>(<span class="str">'x-360dialog-signature'</span>)
+  <span class="kw">const</span> body = <span class="kw">await</span> req.<span class="fn">text</span>()
+  <span class="kw">const</span> expected = <span class="fn">createHmac</span>(<span class="str">'sha256'</span>, process.env.<span class="lm">WHATSAPP_WEBHOOK_SECRET</span>!)
+    .<span class="fn">update</span>(body).<span class="fn">digest</span>(<span class="str">'hex'</span>)
+  <span class="kw">return</span> sig === expected
+}</code></pre></div>
+
+  <h2 class="h2">Pricing Calculator</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>src/lib/pricing.ts</div><span class="cb-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">const</span> COMMISSION_RATE = <span class="nm">0.08</span>  <span class="cm">// 8% platform fee — stored in NEXT_PUBLIC_COMMISSION_RATE</span>
+
+<span class="kw">export interface</span> PricingResult {
+  baseTotal:   <span class="kw">number</span>   <span class="cm">// daily_rate × days</span>
+  platformFee: <span class="kw">number</span>   <span class="cm">// baseTotal × 8%</span>
+  grandTotal:  <span class="kw">number</span>   <span class="cm">// baseTotal + platformFee</span>
+  dailyRate:   <span class="kw">number</span>
+  days:        <span class="kw">number</span>
+}
+
+<span class="kw">export function</span> <span class="fn">calculatePrice</span>({
+  dailyRate,
+  days = <span class="nm">1</span>,
+  monthlyRate,
+  months = <span class="nm">0</span>
+}: {
+  dailyRate:    <span class="kw">number</span>
+  days?:        <span class="kw">number</span>
+  monthlyRate?: <span class="kw">number</span>
+  months?:      <span class="kw">number</span>
+}): PricingResult {
+  <span class="kw">const</span> rate = <span class="kw">parseFloat</span>(process.env.<span class="lm">NEXT_PUBLIC_COMMISSION_RATE</span> ?? <span class="str">'0.08'</span>)
+  <span class="kw">const</span> baseTotal   = months > <span class="nm">0</span> && monthlyRate ? monthlyRate * months : dailyRate * days
+  <span class="kw">const</span> platformFee = <span class="fn">Math.round</span>(baseTotal * rate)
+  <span class="kw">return</span> { baseTotal, platformFee, grandTotal: baseTotal + platformFee, dailyRate, days }
+}
+
+<span class="kw">export const</span> <span class="fn">formatPKR</span> = (n: <span class="kw">number</span>) =>
+  <span class="str">'PKR '</span> + <span class="kw">new</span> <span class="fn">Intl.NumberFormat</span>(<span class="str">'en-PK'</span>).<span class="fn">format</span>(n)</code></pre></div>
+</section>
+
+<!-- ══════════ IMAGES ══════════ -->
+<section id="sec-images" class="sec">
+  <div class="eyebrow">Media</div>
+  <h1 class="sec-title">Image <span class="ser">Uploads</span></h1>
+  <p class="sec-desc">Agencies upload vehicle photos from their dashboard. Cloudinary handles compression, WebP conversion, responsive srcsets, and CDN delivery. Minimum 3 photos required per listing before submission.</p>
+
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>src/app/api/upload/route.ts</div><span class="cb-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">import</span> { v2 <span class="kw">as</span> cloudinary } <span class="kw">from</span> <span class="str">'cloudinary'</span>
+<span class="kw">import</span> { NextRequest, NextResponse } <span class="kw">from</span> <span class="str">'next/server'</span>
+<span class="kw">import</span> { <span class="fn">createServerSupabase</span> } <span class="kw">from</span> <span class="str">'@/lib/supabase/server'</span>
+
+cloudinary.<span class="fn">config</span>({
+  cloud_name: process.env.<span class="lm">NEXT_PUBLIC_CLOUDINARY_CLOUD_NAME</span>,
+  api_key:    process.env.<span class="lm">CLOUDINARY_API_KEY</span>,
+  api_secret: process.env.<span class="lm">CLOUDINARY_API_SECRET</span>,
+})
+
+<span class="kw">export async function</span> <span class="fn">POST</span>(req: NextRequest) {
+  <span class="kw">const</span> supabase = <span class="fn">createServerSupabase</span>()
+  <span class="kw">const</span> { data: { session } } = <span class="kw">await</span> supabase.auth.<span class="fn">getSession</span>()
+  <span class="kw">if</span> (!session) <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ error: <span class="str">'Unauthorized'</span> }, { status: <span class="nm">401</span> })
+
+  <span class="kw">const</span> formData = <span class="kw">await</span> req.<span class="fn">formData</span>()
+  <span class="kw">const</span> file      = formData.<span class="fn">get</span>(<span class="str">'file'</span>) <span class="kw">as</span> File
+  <span class="kw">const</span> vehicleId = formData.<span class="fn">get</span>(<span class="str">'vehicleId'</span>) <span class="kw">as</span> <span class="kw">string</span>
+  <span class="kw">const</span> isPrimary = formData.<span class="fn">get</span>(<span class="str">'isPrimary'</span>) === <span class="str">'true'</span>
+
+  <span class="kw">if</span> (!file)    <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ error: <span class="str">'No file'</span> }, { status: <span class="nm">400</span> })
+  <span class="kw">if</span> (file.size > <span class="nm">10 * 1024 * 1024</span>)
+    <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ error: <span class="str">'Max 10MB per image'</span> }, { status: <span class="nm">400</span> })
+  <span class="kw">if</span> (!file.type.<span class="fn">startsWith</span>(<span class="str">'image/'</span>))
+    <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ error: <span class="str">'Images only'</span> }, { status: <span class="nm">400</span> })
+
+  <span class="cm">// Convert to base64</span>
+  <span class="kw">const</span> buf    = Buffer.<span class="fn">from</span>(<span class="kw">await</span> file.<span class="fn">arrayBuffer</span>())
+  <span class="kw">const</span> base64 = <span class="str">`data:</span><span class="lm">${file.type}</span><span class="str">;base64,</span><span class="lm">${buf.toString('base64')}</span><span class="str">`</span>
+
+  <span class="cm">// Upload to Cloudinary with auto-optimisation</span>
+  <span class="kw">const</span> result = <span class="kw">await</span> cloudinary.uploader.<span class="fn">upload</span>(base64, {
+    folder:         <span class="str">`rentnowpk/vehicles/</span><span class="lm">${vehicleId}</span><span class="str">`</span>,
+    transformation: [
+      { width: <span class="nm">1200</span>, height: <span class="nm">800</span>, crop: <span class="str">'fill'</span>, quality: <span class="str">'auto'</span> },
+      { fetch_format: <span class="str">'webp'</span> }
+    ]
+  })
+
+  <span class="cm">// Save reference to DB</span>
+  <span class="kw">const</span> { data: img, error } = <span class="kw">await</span> supabase
+    .<span class="fn">from</span>(<span class="str">'vehicle_images'</span>)
+    .<span class="fn">insert</span>({
+      vehicle_id: vehicleId,
+      url:        result.secure_url,
+      public_id:  result.public_id,
+      is_primary: isPrimary
+    })
+    .<span class="fn">select</span>().<span class="fn">single</span>()
+
+  <span class="kw">if</span> (error) <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ error: error.message }, { status: <span class="nm">500</span> })
+
+  <span class="cm">// Update vehicle thumbnail if primary</span>
+  <span class="kw">if</span> (isPrimary) {
+    <span class="kw">await</span> supabase.<span class="fn">from</span>(<span class="str">'vehicles'</span>)
+      .<span class="fn">update</span>({ thumbnail_url: result.secure_url })
+      .<span class="fn">eq</span>(<span class="str">'id'</span>, vehicleId)
+  }
+
+  <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ image: img }, { status: <span class="nm">201</span> })
+}</code></pre></div>
+</section>
+
+<!-- ══════════ REALTIME + CRON ══════════ -->
+<section id="sec-realtime" class="sec">
+  <div class="eyebrow">Backend</div>
+  <h1 class="sec-title">Realtime &amp; <span class="ser">Cron Jobs</span></h1>
+  <p class="sec-desc">Supabase Realtime powers the admin live activity feed. Vercel Cron handles booking expiry (auto-cancel pending bookings after 2 hours) and daily sitemap regeneration.</p>
+
+  <h2 class="h2">Realtime — Admin Live Feed</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div">src/components/admin/LiveFeed.tsx (Client Component)</div><span class="cb-lang">TSX</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="str">'use client'</span>
+<span class="kw">import</span> { useEffect, useState } <span class="kw">from</span> <span class="str">'react'</span>
+<span class="kw">import</span> { <span class="fn">createClient</span> } <span class="kw">from</span> <span class="str">'@/lib/supabase/client'</span>
+
+<span class="kw">interface</span> FeedEvent {
+  id: <span class="kw">string</span>; type: <span class="kw">string</span>; label: <span class="kw">string</span>; sub: <span class="kw">string</span>; ts: <span class="kw">string</span>
+}
+
+<span class="kw">export function</span> <span class="fn">LiveFeed</span>() {
+  <span class="kw">const</span> [events, setEvents] = <span class="fn">useState</span>&lt;FeedEvent[]&gt;([])
+  <span class="kw">const</span> supabase = <span class="fn">createClient</span>()
+
+  <span class="fn">useEffect</span>(() => {
+    <span class="cm">// Subscribe to new bookings</span>
+    <span class="kw">const</span> bookingsSub = supabase
+      .<span class="fn">channel</span>(<span class="str">'admin-bookings'</span>)
+      .<span class="fn">on</span>(<span class="str">'postgres_changes'</span>, {
+        event: <span class="str">'INSERT'</span>, schema: <span class="str">'public'</span>, table: <span class="str">'bookings'</span>
+      }, (payload) => {
+        <span class="kw">const</span> b = payload.new <span class="kw">as any</span>
+        <span class="fn">setEvents</span>(prev => [{
+          id:    b.id,
+          type:  <span class="str">'booking'</span>,
+          label: <span class="str">`New booking </span><span class="lm">${b.ref_number}</span><span class="str">`</span>,
+          sub:   <span class="str">`</span><span class="lm">${b.customer_name}</span><span class="str"> · </span><span class="lm">${b.vehicle_name}</span><span class="str"> · </span><span class="lm">${b.city_name}</span><span class="str">`</span>,
+          ts:    <span class="str">'just now'</span>
+        }, ...prev.<span class="fn">slice</span>(<span class="nm">0</span>, <span class="nm">19</span>)])
+      })
+      .<span class="fn">subscribe</span>()
+
+    <span class="cm">// Subscribe to new agency registrations</span>
+    <span class="kw">const</span> agencySub = supabase
+      .<span class="fn">channel</span>(<span class="str">'admin-agencies'</span>)
+      .<span class="fn">on</span>(<span class="str">'postgres_changes'</span>, {
+        event: <span class="str">'INSERT'</span>, schema: <span class="str">'public'</span>, table: <span class="str">'agencies'</span>
+      }, (payload) => {
+        <span class="kw">const</span> a = payload.new <span class="kw">as any</span>
+        <span class="fn">setEvents</span>(prev => [{
+          id:    a.id,
+          type:  <span class="str">'agency'</span>,
+          label: <span class="str">`Agency registered: </span><span class="lm">${a.name}</span><span class="str">`</span>,
+          sub:   <span class="str">`</span><span class="lm">${a.city_name}</span><span class="str"> · Awaiting approval`</span>,
+          ts:    <span class="str">'just now'</span>
+        }, ...prev.<span class="fn">slice</span>(<span class="nm">0</span>, <span class="nm">19</span>)])
+      })
+      .<span class="fn">subscribe</span>()
+
+    <span class="kw">return</span> () => {
+      supabase.<span class="fn">removeChannel</span>(bookingsSub)
+      supabase.<span class="fn">removeChannel</span>(agencySub)
+    }
+  }, [])
+
+  <span class="kw">return</span> (
+    &lt;<span class="fn">div</span> className=<span class="str">"space-y-0"</span>&gt;
+      {events.<span class="fn">map</span>(e => (
+        &lt;<span class="fn">div</span> key={e.id} className=<span class="str">"feed-item"</span>&gt;
+          &lt;<span class="fn">div</span> className=<span class="str">"feed-label"</span>&gt;{e.label}&lt;/<span class="fn">div</span>&gt;
+          &lt;<span class="fn">div</span> className=<span class="str">"feed-sub"</span>&gt;{e.sub}&lt;/<span class="fn">div</span>&gt;
+        &lt;/<span class="fn">div</span>&gt;
+      ))}
+    &lt;/<span class="fn">div</span>&gt;
+  )
+}</code></pre></div>
+
+  <h2 class="h2">Cron — Auto-Expire Pending Bookings</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>src/app/api/cron/expire-bookings/route.ts</div><span class="cb-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">import</span> { NextRequest, NextResponse } <span class="kw">from</span> <span class="str">'next/server'</span>
+<span class="kw">import</span> { <span class="fn">createAdminSupabase</span> } <span class="kw">from</span> <span class="str">'@/lib/supabase/server'</span>
+<span class="kw">import</span> { <span class="fn">sendWhatsAppNotification</span> } <span class="kw">from</span> <span class="str">'@/lib/whatsapp'</span>
+
+<span class="cm">// Vercel calls this every 30 minutes via vercel.json cron</span>
+<span class="kw">export async function</span> <span class="fn">GET</span>(req: NextRequest) {
+  <span class="cm">// Verify this is a legitimate cron call</span>
+  <span class="kw">if</span> (req.headers.<span class="fn">get</span>(<span class="str">'authorization'</span>) !== <span class="str">`Bearer </span><span class="lm">${process.env.CRON_SECRET}</span><span class="str">`</span>)
+    <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ error: <span class="str">'Unauthorized'</span> }, { status: <span class="nm">401</span> })
+
+  <span class="kw">const</span> supabase = <span class="fn">createAdminSupabase</span>()
+
+  <span class="cm">// Find all pending bookings where expires_at has passed</span>
+  <span class="kw">const</span> { data: expired } = <span class="kw">await</span> supabase
+    .<span class="fn">from</span>(<span class="str">'bookings'</span>)
+    .<span class="fn">select</span>(<span class="str">'id, ref_number, customer_phone, vehicle_name'</span>)
+    .<span class="fn">eq</span>(<span class="str">'status'</span>, <span class="str">'pending'</span>)
+    .<span class="fn">lt</span>(<span class="str">'expires_at'</span>, <span class="kw">new</span> <span class="fn">Date</span>().<span class="fn">toISOString</span>())
+
+  <span class="kw">if</span> (!expired?.length) <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ expired: <span class="nm">0</span> })
+
+  <span class="cm">// Bulk update to cancelled</span>
+  <span class="kw">const</span> ids = expired.<span class="fn">map</span>(b => b.id)
+  <span class="kw">await</span> supabase.<span class="fn">from</span>(<span class="str">'bookings'</span>)
+    .<span class="fn">update</span>({ status: <span class="str">'cancelled'</span>, cancel_reason: <span class="str">'Agency did not respond within 2 hours'</span> })
+    .<span class="fn">in</span>(<span class="str">'id'</span>, ids)
+
+  <span class="cm">// Notify each customer</span>
+  <span class="kw">await</span> Promise.<span class="fn">allSettled</span>(
+    expired.<span class="fn">map</span>(b =>
+      <span class="fn">sendWhatsAppNotification</span>(
+        b.customer_phone,
+        <span class="str">`⏱ Your booking request *</span><span class="lm">${b.ref_number}</span><span class="str">* for </span><span class="lm">${b.vehicle_name}</span><span class="str"> expired — the agency didn't respond in time. Please try another vehicle at rentnowpk.com`</span>
+      )
+    )
+  )
+
+  <span class="kw">return</span> NextResponse.<span class="fn">json</span>({ expired: ids.length })
+}</code></pre></div>
+
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>vercel.json</div><span class="cb-lang">JSON</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code>{
+  <span class="str">"crons"</span>: [
+    {
+      <span class="str">"path"</span>: <span class="str">"/api/cron/expire-bookings"</span>,
+      <span class="str">"schedule"</span>: <span class="str">"*/30 * * * *"</span>
+    },
+    {
+      <span class="str">"path"</span>: <span class="str">"/api/cron/regen-sitemap"</span>,
+      <span class="str">"schedule"</span>: <span class="str">"0 2 * * *"</span>
+    }
+  ]
+}</code></pre></div>
+</section>
+<!-- ══════════ COMPONENTS ══════════ -->
+<section id="sec-components" class="sec">
+  <div class="eyebrow">Frontend</div>
+  <h1 class="sec-title">Key <span class="ser">Components</span></h1>
+  <p class="sec-desc">Critical components with the exact patterns to follow. Data fetching in Server Components, interactivity in Client Components. Never fetch data in a Client Component if a Server Component can do it.</p>
+
+  <h2 class="h2">VehicleCard — Server Component</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>src/components/vehicles/VehicleCard.tsx</div><span class="cb-lang">TSX</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">import type</span> { Vehicle } <span class="kw">from</span> <span class="str">'@/types'</span>
+<span class="kw">import</span> { <span class="fn">formatPKR</span> } <span class="kw">from</span> <span class="str">'@/lib/pricing'</span>
+<span class="kw">import</span> { <span class="fn">BookingButton</span> } <span class="kw">from</span> <span class="str">'./BookingButton'</span>  <span class="cm">// 'use client'</span>
+<span class="kw">import</span> { <span class="fn">SaveButton</span> } <span class="kw">from</span> <span class="str">'./SaveButton'</span>        <span class="cm">// 'use client'</span>
+<span class="kw">import</span> Image <span class="kw">from</span> <span class="str">'next/image'</span>
+
+<span class="kw">export function</span> <span class="fn">VehicleCard</span>({ vehicle }: { vehicle: Vehicle }) {
+  <span class="kw">const</span> img = vehicle.vehicle_images?.[<span class="nm">0</span>]?.url ?? <span class="str">'/placeholder.webp'</span>
+
+  <span class="kw">return</span> (
+    &lt;<span class="fn">article</span> className=<span class="str">"group bg-ink3 border border-w06 rounded-2xl overflow-hidden
+               hover:border-lime/30 transition-all duration-300 hover:-translate-y-1"</span>&gt;
+      &lt;<span class="fn">div</span> className=<span class="str">"relative h-44 bg-ink4 overflow-hidden"</span>&gt;
+        &lt;<span class="fn">Image</span> src={img} alt={<span class="str">`</span><span class="lm">${vehicle.brand} ${vehicle.model}</span><span class="str">`</span>}
+          fill className=<span class="str">"object-cover group-hover:scale-105 transition-transform duration-500"</span>
+          sizes=<span class="str">"(max-width:768px) 100vw, 320px"</span> /&gt;
+        &lt;<span class="fn">div</span> className=<span class="str">"absolute top-3 left-3 flex gap-2 z-10"</span>&gt;
+          {vehicle.agencies?.is_verified &&
+            &lt;<span class="fn">span</span> className=<span class="str">"badge-verified"</span>&gt;✓ Verified&lt;/<span class="fn">span</span>&gt;}
+          &lt;<span class="fn">span</span> className=<span class="str">"badge-driver"</span>&gt;
+            {vehicle.driver_option === <span class="str">'with_driver'</span> ? <span class="str">'With Driver'</span> : <span class="str">'Self Drive'</span>}
+          &lt;/<span class="fn">span</span>&gt;
+        &lt;/<span class="fn">div</span>&gt;
+        &lt;<span class="fn">SaveButton</span> vehicleId={vehicle.id} className=<span class="str">"absolute top-3 right-3 z-10"</span> /&gt;
+      &lt;/<span class="fn">div</span>&gt;
+
+      &lt;<span class="fn">div</span> className=<span class="str">"p-4"</span>&gt;
+        &lt;<span class="fn">p</span> className=<span class="str">"text-lime text-xs font-bold uppercase tracking-widest mb-1"</span>&gt;
+          {vehicle.brand}
+        &lt;/<span class="fn">p</span>&gt;
+        &lt;<span class="fn">h3</span> className=<span class="str">"font-black tracking-tight mb-1"</span>&gt;
+          {vehicle.model} {vehicle.year}
+        &lt;/<span class="fn">h3</span>&gt;
+        &lt;<span class="fn">p</span> className=<span class="str">"text-sm text-w45 mb-3"</span>&gt;
+          📍 {vehicle.area}, {vehicle.city_name}
+        &lt;/<span class="fn">p</span>&gt;
+        &lt;<span class="fn">div</span> className=<span class="str">"flex gap-1.5 flex-wrap mb-4"</span>&gt;
+          {vehicle.features.<span class="fn">slice</span>(<span class="nm">0</span>, <span class="nm">4</span>).<span class="fn">map</span>(f =>
+            &lt;<span class="fn">span</span> key={f} className=<span class="str">"vtag"</span>&gt;{<span class="fn">featureLabel</span>(f)}&lt;/<span class="fn">span</span>&gt;)}
+        &lt;/<span class="fn">div</span>&gt;
+        &lt;<span class="fn">div</span> className=<span class="str">"flex items-end justify-between pt-3 border-t border-w06"</span>&gt;
+          &lt;<span class="fn">div</span>&gt;
+            &lt;<span class="fn">p</span> className=<span class="str">"text-xs text-w20 uppercase tracking-wider"</span>&gt;From&lt;/<span class="fn">p</span>&gt;
+            &lt;<span class="fn">p</span> className=<span class="str">"text-xl font-black tracking-tight"</span>&gt;
+              &lt;<span class="fn">span</span> className=<span class="str">"text-lime text-xs"</span>&gt;PKR &lt;/<span class="fn">span</span>&gt;
+              {vehicle.daily_rate.<span class="fn">toLocaleString</span>()}
+            &lt;/<span class="fn">p</span>&gt;
+            &lt;<span class="fn">p</span> className=<span class="str">"text-xs text-w20"</span>&gt;per day&lt;/<span class="fn">p</span>&gt;
+          &lt;/<span class="fn">div</span>&gt;
+          &lt;<span class="fn">BookingButton</span> vehicle={vehicle} /&gt;
+        &lt;/<span class="fn">div</span>&gt;
+      &lt;/<span class="fn">div</span>&gt;
+    &lt;/<span class="fn">article</span>&gt;
+  )
+}
+
+<span class="kw">const</span> <span class="fn">featureLabel</span> = (key: <span class="kw">string</span>) => ({
+  ac: <span class="str">'❄️ AC'</span>, gps: <span class="str">'📍 GPS'</span>, camera: <span class="str">'📷 Camera'</span>,
+  '4x4': <span class="str">'4×4'</span>, sunroof: <span class="str">'🌤 Sunroof'</span>
+}[key] ?? key)</code></pre></div>
+
+  <h2 class="h2">City Page — Static Generation + ISR</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>src/app/(public)/[city]/page.tsx</div><span class="cb-lang">TSX</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">import</span> { <span class="fn">createAdminSupabase</span> } <span class="kw">from</span> <span class="str">'@/lib/supabase/server'</span>
+<span class="kw">import</span> { <span class="fn">notFound</span> } <span class="kw">from</span> <span class="str">'next/navigation'</span>
+<span class="kw">import type</span> { Metadata } <span class="kw">from</span> <span class="str">'next'</span>
+
+<span class="cm">// Build all city pages at deploy time</span>
+<span class="kw">export async function</span> <span class="fn">generateStaticParams</span>() {
+  <span class="kw">const</span> { data } = <span class="kw">await</span> <span class="fn">createAdminSupabase</span>()
+    .<span class="fn">from</span>(<span class="str">'cities'</span>).<span class="fn">select</span>(<span class="str">'slug'</span>).<span class="fn">eq</span>(<span class="str">'is_active'</span>, <span class="nm">true</span>)
+  <span class="kw">return</span> data?.<span class="fn">map</span>(c => ({ city: c.slug })) ?? []
+}
+
+<span class="cm">// ISR: rebuild this page in the background every 60s if traffic hits it</span>
+<span class="kw">export const</span> revalidate = <span class="nm">60</span>
+
+<span class="cm">// Per-city metadata for SEO</span>
+<span class="kw">export async function</span> <span class="fn">generateMetadata</span>({ params }: { params: { city: <span class="kw">string</span> } }): Promise&lt;Metadata&gt; {
+  <span class="kw">const</span> { data: city } = <span class="kw">await</span> <span class="fn">createAdminSupabase</span>()
+    .<span class="fn">from</span>(<span class="str">'cities'</span>).<span class="fn">select</span>(<span class="str">'*'</span>).<span class="fn">eq</span>(<span class="str">'slug'</span>, params.city).<span class="fn">single</span>()
+  <span class="kw">if</span> (!city) <span class="kw">return</span> {}
+  <span class="kw">return</span> {
+    title:       <span class="str">`Car Rental in </span><span class="lm">${city.name}</span><span class="str"> | RentNowPK`</span>,
+    description: <span class="str">`</span><span class="lm">${city.vehicle_count}</span><span class="str">+ verified cars in </span><span class="lm">${city.name}</span><span class="str">. With/without driver. Transparent pricing, WhatsApp booking.`</span>,
+    openGraph:   { title: <span class="str">`Car Rental </span><span class="lm">${city.name}</span><span class="str"> | RentNowPK`</span>, url: <span class="str">`https://rentnowpk.com/</span><span class="lm">${city.slug}</span><span class="str">`</span> },
+    alternates:  { canonical: <span class="str">`https://rentnowpk.com/</span><span class="lm">${city.slug}</span><span class="str">`</span> }
+  }
+}
+
+<span class="kw">export default async function</span> <span class="fn">CityPage</span>({ params }: { params: { city: <span class="kw">string</span> } }) {
+  <span class="kw">const</span> sb = <span class="fn">createAdminSupabase</span>()
+
+  <span class="kw">const</span> [{ data: city }, { data: vehicles }] = <span class="kw">await</span> Promise.<span class="fn">all</span>([
+    sb.<span class="fn">from</span>(<span class="str">'cities'</span>).<span class="fn">select</span>(<span class="str">'*'</span>).<span class="fn">eq</span>(<span class="str">'slug'</span>, params.city).<span class="fn">single</span>(),
+    sb.<span class="fn">from</span>(<span class="str">'vehicles'</span>)
+      .<span class="fn">select</span>(<span class="str">'*, vehicle_images(*), agencies(name,whatsapp,is_verified)'</span>)
+      .<span class="fn">eq</span>(<span class="str">'status'</span>, <span class="str">'active'</span>)
+      .<span class="fn">order</span>(<span class="str">'booking_count'</span>, { ascending: <span class="nm">false</span> })
+  ])
+
+  <span class="kw">if</span> (!city) <span class="fn">notFound</span>()
+
+  <span class="kw">return</span> (
+    &lt;&gt;
+      &lt;<span class="fn">JsonLd</span> city={city} /&gt;
+      &lt;<span class="fn">CityHero</span> city={city} /&gt;
+      &lt;<span class="fn">AreaFilter</span> /&gt;
+      &lt;<span class="fn">TypeFilter</span> /&gt;
+      &lt;<span class="fn">VehicleGrid</span> vehicles={vehicles ?? []} /&gt;
+      &lt;<span class="fn">CityInfoBlocks</span> cityName={city.name} /&gt;
+      &lt;<span class="fn">CityFAQ</span> cityName={city.name} /&gt;
+      &lt;<span class="fn">OtherCities</span> currentCityId={city.id} /&gt;
+    &lt;/&gt;
+  )
+}</code></pre></div>
+
+  <h2 class="h2">Booking Modal State (Zustand)</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>src/store/useBookingStore.ts</div><span class="cb-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">import</span> { <span class="fn">create</span> } <span class="kw">from</span> <span class="str">'zustand'</span>
+<span class="kw">import type</span> { Vehicle } <span class="kw">from</span> <span class="str">'@/types'</span>
+
+<span class="kw">interface</span> BookingStore {
+  isOpen:    <span class="kw">boolean</span>
+  vehicle:   Vehicle | <span class="kw">null</span>
+  step:      <span class="kw">number</span>
+  formData:  Partial&lt;BookingFormData&gt;
+  <span class="fn">open</span>:      (vehicle: Vehicle) => <span class="kw">void</span>
+  <span class="fn">close</span>:     () => <span class="kw">void</span>
+  <span class="fn">nextStep</span>:  () => <span class="kw">void</span>
+  <span class="fn">prevStep</span>:  () => <span class="kw">void</span>
+  <span class="fn">setForm</span>:   (data: Partial&lt;BookingFormData&gt;) => <span class="kw">void</span>
+  <span class="fn">reset</span>:     () => <span class="kw">void</span>
+}
+
+<span class="kw">export const</span> useBookingStore = <span class="fn">create</span>&lt;BookingStore&gt;((set) => ({
+  isOpen:   <span class="nm">false</span>,
+  vehicle:  <span class="kw">null</span>,
+  step:     <span class="nm">1</span>,
+  formData: {},
+  <span class="fn">open</span>:     (vehicle) => set({ isOpen: <span class="nm">true</span>, vehicle, step: <span class="nm">1</span>, formData: {} }),
+  <span class="fn">close</span>:    () => set({ isOpen: <span class="nm">false</span> }),
+  <span class="fn">nextStep</span>: () => set((s) => ({ step: <span class="fn">Math.min</span>(s.step + <span class="nm">1</span>, <span class="nm">4</span>) })),
+  <span class="fn">prevStep</span>: () => set((s) => ({ step: <span class="fn">Math.max</span>(s.step - <span class="nm">1</span>, <span class="nm">1</span>) })),
+  <span class="fn">setForm</span>:  (data) => set((s) => ({ formData: { ...s.formData, ...data } })),
+  <span class="fn">reset</span>:    () => set({ isOpen: <span class="nm">false</span>, vehicle: <span class="kw">null</span>, step: <span class="nm">1</span>, formData: {} })
+}))</code></pre></div>
+</section>
+
+<!-- ══════════ STATE ══════════ -->
+<section id="sec-state" class="sec">
+  <div class="eyebrow">Frontend</div>
+  <h1 class="sec-title">State <span class="ser">Management</span></h1>
+  <p class="sec-desc">Minimal client state. Zustand for UI state (modal open/closed, step, form data). No Redux. Server state lives in Supabase — fetched fresh on each server render.</p>
+
+  <h2 class="h2">Auth Store</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>src/store/useAuthStore.ts</div><span class="cb-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">import</span> { <span class="fn">create</span> } <span class="kw">from</span> <span class="str">'zustand'</span>
+<span class="kw">import type</span> { User } <span class="kw">from</span> <span class="str">'@supabase/supabase-js'</span>
+
+<span class="kw">interface</span> AuthStore {
+  user:        User | <span class="kw">null</span>
+  role:        <span class="str">'customer'</span> | <span class="str">'agency'</span> | <span class="str">'super_admin'</span> | <span class="kw">null</span>
+  loading:     <span class="kw">boolean</span>
+  <span class="fn">setUser</span>:    (user: User | <span class="kw">null</span>) => <span class="kw">void</span>
+  <span class="fn">setLoading</span>: (v: <span class="kw">boolean</span>) => <span class="kw">void</span>
+  <span class="fn">clear</span>:      () => <span class="kw">void</span>
+}
+
+<span class="kw">export const</span> useAuthStore = <span class="fn">create</span>&lt;AuthStore&gt;((set) => ({
+  user:        <span class="kw">null</span>,
+  role:        <span class="kw">null</span>,
+  loading:     <span class="nm">true</span>,
+  <span class="fn">setUser</span>:    (user) => set({
+    user,
+    role: (user?.user_metadata?.role ?? <span class="kw">null</span>) <span class="kw">as</span> AuthStore[<span class="str">'role'</span>]
+  }),
+  <span class="fn">setLoading</span>: (loading) => set({ loading }),
+  <span class="fn">clear</span>:      () => set({ user: <span class="kw">null</span>, role: <span class="kw">null</span>, loading: <span class="nm">false</span> })
+}))
+
+<span class="cm">// AuthProvider — wrap app root with this</span>
+<span class="str">'use client'</span>
+<span class="kw">export function</span> <span class="fn">AuthProvider</span>({ children }: { children: React.ReactNode }) {
+  <span class="kw">const</span> { setUser, setLoading } = <span class="fn">useAuthStore</span>()
+  <span class="kw">const</span> supabase = <span class="fn">createClient</span>()
+
+  <span class="fn">useEffect</span>(() => {
+    <span class="cm">// Get initial session</span>
+    supabase.auth.<span class="fn">getSession</span>().<span class="fn">then</span>(({ data }) => {
+      <span class="fn">setUser</span>(data.session?.user ?? <span class="kw">null</span>)
+      <span class="fn">setLoading</span>(<span class="nm">false</span>)
+    })
+    <span class="cm">// Listen for auth changes</span>
+    <span class="kw">const</span> { data: listener } = supabase.auth.<span class="fn">onAuthStateChange</span>((_, session) => {
+      <span class="fn">setUser</span>(session?.user ?? <span class="kw">null</span>)
+    })
+    <span class="kw">return</span> () => listener.subscription.<span class="fn">unsubscribe</span>()
+  }, [])
+
+  <span class="kw">return</span> &lt;&gt;{children}&lt;/&gt;
+}</code></pre></div>
+</section>
+<!-- ══════════ SEO ══════════ -->
+<section id="sec-seo" class="sec">
+  <div class="eyebrow">Discoverability</div>
+  <h1 class="sec-title">SEO <span class="ser">Setup</span></h1>
+  <p class="sec-desc">Programmatic SEO — 300+ city pages and 3,000+ vehicle pages auto-generated with correct meta tags, JSON-LD schema, canonical URLs, and an auto-updating sitemap.</p>
+
+  <h2 class="h2">next-sitemap.config.js</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>next-sitemap.config.js (root)</div><span class="cb-lang">JavaScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="cm">/** @type {import('next-sitemap').IConfig} */</span>
+module.exports = {
+  siteUrl:          process.env.<span class="lm">NEXT_PUBLIC_SITE_URL</span> || <span class="str">'https://rentnowpk.com'</span>,
+  generateRobotsTxt: <span class="nm">true</span>,
+  sitemapSize:      <span class="nm">5000</span>,
+  changefreq:       <span class="str">'daily'</span>,
+  priority:         <span class="nm">0.7</span>,
+  exclude: [<span class="str">'/admin/*'</span>, <span class="str">'/agency/*'</span>, <span class="str">'/bookings/*'</span>, <span class="str">'/saved'</span>, <span class="str">'/profile'</span>],
+
+  additionalPaths: <span class="kw">async</span> () => {
+    <span class="kw">const</span> { <span class="fn">createClient</span> } = require(<span class="str">'@supabase/supabase-js'</span>)
+    <span class="kw">const</span> sb = <span class="fn">createClient</span>(
+      process.env.<span class="lm">NEXT_PUBLIC_SUPABASE_URL</span>,
+      process.env.<span class="lm">SUPABASE_SERVICE_ROLE_KEY</span>
+    )
+    <span class="kw">const</span> results = []
+
+    <span class="cm">// City landing pages — highest priority</span>
+    <span class="kw">const</span> { data: cities } = <span class="kw">await</span> sb
+      .<span class="fn">from</span>(<span class="str">'cities'</span>).<span class="fn">select</span>(<span class="str">'slug, updated_at'</span>).<span class="fn">eq</span>(<span class="str">'is_active'</span>, <span class="nm">true</span>)
+
+    cities?.<span class="fn">forEach</span>(c => results.<span class="fn">push</span>({
+      loc: <span class="str">`/</span><span class="lm">${c.slug}</span><span class="str">`</span>, changefreq: <span class="str">'daily'</span>,
+      priority: <span class="nm">0.9</span>, lastmod: c.updated_at
+    }))
+
+    <span class="cm">-- Vehicle listing pages</span>
+    <span class="kw">const</span> { data: vehicles } = <span class="kw">await</span> sb
+      .<span class="fn">from</span>(<span class="str">'vehicles'</span>).<span class="fn">select</span>(<span class="str">'slug, updated_at'</span>).<span class="fn">eq</span>(<span class="str">'status'</span>, <span class="str">'active'</span>)
+
+    vehicles?.<span class="fn">forEach</span>(v => results.<span class="fn">push</span>({
+      loc: <span class="str">`/vehicles/</span><span class="lm">${v.slug}</span><span class="str">`</span>, changefreq: <span class="str">'weekly'</span>,
+      priority: <span class="nm">0.8</span>, lastmod: v.updated_at
+    }))
+
+    <span class="kw">return</span> results
+  },
+
+  robotsTxtOptions: {
+    policies: [
+      { userAgent: <span class="str">'*'</span>, allow: <span class="str">'/'</span> },
+      { userAgent: <span class="str">'*'</span>, disallow: [<span class="str">'/admin'</span>, <span class="str">'/agency/dashboard'</span>, <span class="str">'/api/'</span>] }
+    ]
+  }
+}</code></pre></div>
+
+  <h2 class="h2">JSON-LD Structured Data Component</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>src/components/city/JsonLd.tsx</div><span class="cb-lang">TSX</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">import type</span> { City } <span class="kw">from</span> <span class="str">'@/types'</span>
+
+<span class="kw">export function</span> <span class="fn">JsonLd</span>({ city }: { city: City }) {
+  <span class="kw">const</span> site = process.env.<span class="lm">NEXT_PUBLIC_SITE_URL</span>
+
+  <span class="kw">const</span> schema = {
+    <span class="str">"@context"</span>: <span class="str">"https://schema.org"</span>,
+    <span class="str">"@type"</span>: <span class="str">"LocalBusiness"</span>,
+    <span class="str">"@id"</span>: <span class="str">`</span><span class="lm">${site}/${city.slug}</span><span class="str">`</span>,
+    <span class="str">"name"</span>: <span class="str">`RentNowPK — Car Rental </span><span class="lm">${city.name}</span><span class="str">`</span>,
+    <span class="str">"url"</span>: <span class="str">`</span><span class="lm">${site}/${city.slug}</span><span class="str">`</span>,
+    <span class="str">"description"</span>: <span class="str">`Verified car rentals in </span><span class="lm">${city.name}</span><span class="str">. With/without driver. WhatsApp booking.`</span>,
+    <span class="str">"areaServed"</span>: { <span class="str">"@type"</span>: <span class="str">"City"</span>, <span class="str">"name"</span>: <span class="str">`</span><span class="lm">${city.name}</span><span class="str">, Pakistan`</span> },
+    <span class="str">"priceRange"</span>: <span class="str">"PKR 3,500–50,000/day"</span>,
+    <span class="str">"hasOfferCatalog"</span>: {
+      <span class="str">"@type"</span>: <span class="str">"OfferCatalog"</span>,
+      <span class="str">"name"</span>: <span class="str">`Vehicles for rent in </span><span class="lm">${city.name}</span><span class="str">`</span>
+    },
+    <span class="str">"contactPoint"</span>: {
+      <span class="str">"@type"</span>: <span class="str">"ContactPoint"</span>,
+      <span class="str">"contactType"</span>: <span class="str">"customer service"</span>,
+      <span class="str">"availableLanguage"</span>: [<span class="str">"English"</span>, <span class="str">"Urdu"</span>]
+    }
+  }
+
+  <span class="kw">return</span> (
+    &lt;<span class="fn">script</span>
+      type=<span class="str">"application/ld+json"</span>
+      dangerouslySetInnerHTML={{ __html: <span class="fn">JSON.stringify</span>(schema) }}
+    /&gt;
+  )
+}
+
+<span class="cm">// Use for vehicle listing pages</span>
+<span class="kw">export function</span> <span class="fn">VehicleJsonLd</span>({ vehicle, city }: { vehicle: Vehicle; city: <span class="kw">string</span> }) {
+  <span class="kw">const</span> schema = {
+    <span class="str">"@context"</span>: <span class="str">"https://schema.org"</span>,
+    <span class="str">"@type"</span>: <span class="str">"Product"</span>,
+    <span class="str">"name"</span>: <span class="str">`</span><span class="lm">${vehicle.brand} ${vehicle.model} ${vehicle.year}</span><span class="str"> for Rent in </span><span class="lm">${city}</span><span class="str">`</span>,
+    <span class="str">"description"</span>: vehicle.description,
+    <span class="str">"image"</span>: vehicle.thumbnail_url,
+    <span class="str">"offers"</span>: {
+      <span class="str">"@type"</span>: <span class="str">"Offer"</span>,
+      <span class="str">"price"</span>: vehicle.daily_rate,
+      <span class="str">"priceCurrency"</span>: <span class="str">"PKR"</span>,
+      <span class="str">"priceSpecification"</span>: { <span class="str">"@type"</span>: <span class="str">"UnitPriceSpecification"</span>, <span class="str">"unitText"</span>: <span class="str">"DAY"</span> },
+      <span class="str">"availability"</span>: <span class="str">"https://schema.org/InStock"</span>
+    }
+  }
+  <span class="kw">return</span> (
+    &lt;<span class="fn">script</span>
+      type=<span class="str">"application/ld+json"</span>
+      dangerouslySetInnerHTML={{ __html: <span class="fn">JSON.stringify</span>(schema) }}
+    /&gt;
+  )
+}</code></pre></div>
+</section>
+
+<!-- ══════════ DEPLOYMENT ══════════ -->
+<section id="sec-deployment" class="sec">
+  <div class="eyebrow">Go Live</div>
+  <h1 class="sec-title">Deployment <span class="ser">Guide</span></h1>
+  <p class="sec-desc">Deploy to production in under 10 minutes. Vercel and Supabase both have free tiers that comfortably cover the first 3–6 months of growth.</p>
+
+  <div class="dg">
+    <div class="dc"><div class="dc-ico">🚀</div><div class="dc-title">Vercel</div><div class="dc-desc">Connect GitHub repo, add env vars, click deploy. Automatic HTTPS, global CDN, ISR, Edge Functions, Cron jobs.</div><div class="dc-link">vercel.com/new →</div></div>
+    <div class="dc"><div class="dc-ico">🗄️</div><div class="dc-title">Supabase</div><div class="dc-desc">Free tier: 500MB DB, 1GB storage, 50K MAU. Create project → run schema SQL → copy keys into Vercel.</div><div class="dc-link">supabase.com →</div></div>
+    <div class="dc"><div class="dc-ico">💬</div><div class="dc-title">360Dialog</div><div class="dc-desc">Sandbox free for dev. Production needs Meta Business verification (~3 days). ~$0.005/message.</div><div class="dc-link">360dialog.com →</div></div>
+    <div class="dc"><div class="dc-ico">📸</div><div class="dc-title">Cloudinary</div><div class="dc-desc">Free tier: 25GB storage + bandwidth. Covers ~500 vehicles with 5 photos each. No credit card required.</div><div class="dc-link">cloudinary.com →</div></div>
+    <div class="dc"><div class="dc-ico">🌐</div><div class="dc-title">Domain</div><div class="dc-desc">Register rentnowpk.com (~$12/yr). Point A record to Vercel. SSL auto-provisioned within minutes.</div><div class="dc-link">namecheap.com →</div></div>
+    <div class="dc"><div class="dc-ico">📊</div><div class="dc-title">Analytics</div><div class="dc-desc">Vercel Analytics (free, no cookie banner needed) + Google Search Console for SEO tracking.</div><div class="dc-link">vercel.com/analytics →</div></div>
+  </div>
+
+  <h2 class="h2">Step-by-Step Deploy</h2>
+  <div class="steps">
+    <div class="step"><div class="step-n">1</div><div class="step-body"><div class="step-title">Create GitHub repo and push</div><div class="step-cmd">git init && git add . && git commit -m "RentNowPK v1" && git remote add origin https://github.com/yourname/rentnowpk && git push -u origin main</div></div></div>
+    <div class="step"><div class="step-n">2</div><div class="step-body"><div class="step-title">Create Supabase project</div><div class="step-desc">supabase.com → New project → Paste schema.sql into SQL Editor → Run → Copy Project URL + keys</div></div></div>
+    <div class="step"><div class="step-n">3</div><div class="step-body"><div class="step-title">Import to Vercel</div><div class="step-desc">vercel.com/new → Import from GitHub → Framework: Next.js (auto-detected) → Deploy</div></div></div>
+    <div class="step"><div class="step-n">4</div><div class="step-body"><div class="step-title">Add all environment variables</div><div class="step-desc">Vercel Dashboard → Settings → Environment Variables → Add all vars from .env.local → Redeploy</div></div></div>
+    <div class="step"><div class="step-n">5</div><div class="step-body"><div class="step-title">Add custom domain</div><div class="step-cmd">vercel domains add rentnowpk.com</div><div class="step-desc">Then update DNS A record at your registrar to point to Vercel's IP.</div></div></div>
+    <div class="step"><div class="step-n">6</div><div class="step-body"><div class="step-title">Submit sitemap to Google</div><div class="step-desc">Google Search Console → Add Property → Sitemaps → https://rentnowpk.com/sitemap.xml → Submit</div></div></div>
+    <div class="step"><div class="step-n">7</div><div class="step-body"><div class="step-title">Onboard first 5 test agencies</div><div class="step-desc">Register agencies in Karachi + Lahore manually. Add 3+ vehicles each. Run end-to-end booking test on mobile before announcing launch.</div></div></div>
+  </div>
+
+  <h2 class="h2">Monthly Cost at MVP Scale</h2>
+  <div class="tw"><table class="doc">
+    <thead><tr><th>Service</th><th>Plan</th><th>Cost/mo</th><th>Covers until</th></tr></thead>
+    <tbody>
+      <tr class="cost-row-g"><td>Vercel</td><td>Hobby</td><td style="color:var(--green)">Free</td><td class="t-dim">~10K page views/day, 100GB bandwidth</td></tr>
+      <tr class="cost-row-g"><td>Supabase</td><td>Free tier</td><td style="color:var(--green)">Free</td><td class="t-dim">500MB DB, 50K MAU, 1GB storage</td></tr>
+      <tr class="cost-row-g"><td>Cloudinary</td><td>Free tier</td><td style="color:var(--green)">Free</td><td class="t-dim">~500 vehicle listings</td></tr>
+      <tr><td>360Dialog</td><td>Sandbox → Production</td><td style="color:var(--amber)">~$10</td><td class="t-dim">1,000 WA messages included</td></tr>
+      <tr><td>Domain</td><td>Annual</td><td style="color:var(--amber)">~$1</td><td class="t-dim">rentnowpk.com</td></tr>
+      <tr class="cost-total"><td><strong>Total</strong></td><td></td><td style="color:var(--lime);font-weight:900">~$11/mo</td><td class="t-dim">Until ~10K DAU or 500+ agencies</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<!-- ══════════ TESTING ══════════ -->
+<section id="sec-testing" class="sec">
+  <div class="eyebrow">Quality Assurance</div>
+  <h1 class="sec-title">Testing <span class="ser">Strategy</span></h1>
+  <p class="sec-desc">Focus on the critical path — the booking flow. Everything else can be tested manually at MVP stage. Automated tests protect the revenue-generating code.</p>
+
+  <h2 class="h2">Unit Tests — Pricing + Slug</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div>src/lib/__tests__/pricing.test.ts</div><span class="cb-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">import</span> { <span class="fn">calculatePrice</span>, <span class="fn">formatPKR</span> } <span class="kw">from</span> <span class="str">'../pricing'</span>
+<span class="kw">import</span> { describe, it, expect } <span class="kw">from</span> <span class="str">'vitest'</span>
+
+describe(<span class="str">'calculatePrice'</span>, () => {
+  it(<span class="str">'calculates 8% commission correctly'</span>, () => {
+    <span class="kw">const</span> result = <span class="fn">calculatePrice</span>({ dailyRate: <span class="nm">5000</span>, days: <span class="nm">3</span> })
+    expect(result.baseTotal).<span class="fn">toBe</span>(<span class="nm">15000</span>)
+    expect(result.platformFee).<span class="fn">toBe</span>(<span class="nm">1200</span>)   <span class="cm">// 15000 × 0.08</span>
+    expect(result.grandTotal).<span class="fn">toBe</span>(<span class="nm">16200</span>)
+  })
+
+  it(<span class="str">'rounds platform fee to nearest PKR'</span>, () => {
+    <span class="kw">const</span> result = <span class="fn">calculatePrice</span>({ dailyRate: <span class="nm">3333</span>, days: <span class="nm">1</span> })
+    expect(result.platformFee).<span class="fn">toBe</span>(<span class="nm">267</span>)    <span class="cm">// Math.round(3333 × 0.08)</span>
+  })
+
+  it(<span class="str">'uses monthly rate when months provided'</span>, () => {
+    <span class="kw">const</span> result = <span class="fn">calculatePrice</span>({ dailyRate: <span class="nm">5000</span>, monthlyRate: <span class="nm">120000</span>, months: <span class="nm">2</span> })
+    expect(result.baseTotal).<span class="fn">toBe</span>(<span class="nm">240000</span>)
+    expect(result.platformFee).<span class="fn">toBe</span>(<span class="nm">19200</span>)
+  })
+})
+
+describe(<span class="str">'formatPKR'</span>, () => {
+  it(<span class="str">'formats large numbers with commas'</span>, () => {
+    expect(<span class="fn">formatPKR</span>(<span class="nm">15000</span>)).<span class="fn">toBe</span>(<span class="str">'PKR 15,000'</span>)
+  })
+})</code></pre></div>
+
+  <h2 class="h2">Integration Test — Booking API</h2>
+  <div class="cb"><div class="cb-hd"><div class="cb-fn"><div class="dot"></div">src/app/api/bookings/__tests__/route.test.ts</div><span class="cb-lang">TypeScript</span><button class="copy-btn" onclick="copyCode(this)">Copy</button></div>
+  <pre><code><span class="kw">import</span> { <span class="fn">createMocks</span> } <span class="kw">from</span> <span class="str">'node-mocks-http'</span>
+<span class="kw">import</span> { <span class="fn">POST</span> } <span class="kw">from</span> <span class="str">'../route'</span>
+<span class="kw">import</span> { <span class="fn">vi</span>, describe, it, expect, beforeEach } <span class="kw">from</span> <span class="str">'vitest'</span>
+
+<span class="cm">// Mock Supabase</span>
+<span class="fn">vi.mock</span>(<span class="str">'@/lib/supabase/server'</span>, () => ({
+  <span class="fn">createServerSupabase</span>: () => ({
+    auth: { <span class="fn">getSession</span>: <span class="fn">vi.fn</span>().<span class="fn">mockResolvedValue</span>({
+      data: { session: { user: { id: <span class="str">'test-user-id'</span> } } }
+    })},
+    from: <span class="fn">vi.fn</span>().<span class="fn">mockReturnValue</span>({
+      select: <span class="fn">vi.fn</span>().<span class="fn">mockReturnThis</span>(),
+      eq:     <span class="fn">vi.fn</span>().<span class="fn">mockReturnThis</span>(),
+      single: <span class="fn">vi.fn</span>().<span class="fn">mockResolvedValue</span>({
+        data: {
+          id: <span class="str">'veh-1'</span>, brand: <span class="str">'Toyota'</span>, model: <span class="str">'Corolla'</span>,
+          year: <span class="nm">2022</span>, daily_rate: <span class="nm">5000</span>, city_name: <span class="str">'Karachi'</span>,
+          agencies: { id: <span class="str">'ag-1'</span>, name: <span class="str">'DHA Cars'</span>, whatsapp: <span class="str">'923001234567'</span> }
+        },
+        error: <span class="kw">null</span>
+      })
+    })
+  })
+}))
+
+it(<span class="str">'creates booking and returns waUrl'</span>, <span class="kw">async</span> () => {
+  <span class="kw">const</span> req = <span class="kw">new</span> <span class="fn">Request</span>(<span class="str">'http://localhost/api/bookings'</span>, {
+    method: <span class="str">'POST'</span>,
+    body: <span class="fn">JSON.stringify</span>({
+      vehicle_id:      <span class="str">'veh-1'</span>,
+      start_date:      <span class="str">'2026-03-10'</span>,
+      end_date:        <span class="str">'2026-03-13'</span>,
+      driver_option:   <span class="str">'with_driver'</span>,
+      rental_type:     <span class="str">'daily'</span>,
+      customer_name:   <span class="str">'Ali Hassan'</span>,
+      customer_phone:  <span class="str">'+923001234567'</span>,
+      customer_cnic:   <span class="str">'42101-1234567-1'</span>
+    })
+  })
+  <span class="kw">const</span> res = <span class="kw">await</span> <span class="fn">POST</span>(req)
+  <span class="kw">const</span> json = <span class="kw">await</span> res.<span class="fn">json</span>()
+  expect(res.status).<span class="fn">toBe</span>(<span class="nm">201</span>)
+  expect(json.waUrl).<span class="fn">toContain</span>(<span class="str">'wa.me'</span>)
+  expect(json.booking.grand_total).<span class="fn">toBe</span>(<span class="nm">16200</span>)  <span class="cm">// 5000×3 + 8%</span>
+})</code></pre></div>
+
+  <h2 class="h2">E2E Checklist — Mobile Test Before Launch</h2>
+  <div class="cl">
+    <div class="cl-row done"><div class="cl-box">✓</div>Homepage loads on mobile Chrome — hero, city grid, nav<span class="cl-tag ct-d">Done</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>Browse page — type filter, area filter, grid all render<span class="cl-tag ct-t">Test</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>Register as customer → login → see My Bookings empty state<span class="cl-tag ct-t">Test</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>Click "Book via WhatsApp" → modal opens → 4 steps complete → WA opens on phone<span class="cl-tag ct-t">Critical</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>Register as agency → submit vehicle with 3 photos → status=pending<span class="cl-tag ct-t">Test</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>Admin approves vehicle → status=active → appears in browse<span class="cl-tag ct-t">Test</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>Agency accepts booking → customer receives WA confirmation<span class="cl-tag ct-t">Critical</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>Booking expires after 2 hours → status=cancelled → customer notified<span class="cl-tag ct-t">Test</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>Karachi city page renders — area pills, FAQ accordion, vehicle grid<span class="cl-tag ct-t">Test</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>sitemap.xml accessible and contains city + vehicle URLs<span class="cl-tag ct-t">SEO</span></div>
+  </div>
+</section>
+
+<!-- ══════════ CHECKLIST ══════════ -->
+<section id="sec-checklist" class="sec">
+  <div class="eyebrow">Launch Readiness</div>
+  <h1 class="sec-title">Launch <span class="ser">Checklist</span></h1>
+  <p class="sec-desc">Every item must be checked before going public. The three critical items are: booking flow works on mobile, WA messages open correctly, agency can accept/decline in their dashboard.</p>
+
+  <h2 class="h2">✅ Completed — Phases 1–4 (UI)</h2>
+  <div class="cl">
+    <div class="cl-row done"><div class="cl-box">✓</div>Homepage — hero, city search, vehicle cards, list-a-car CTA<span class="cl-tag ct-d">Phase 1</span></div>
+    <div class="cl-row done"><div class="cl-box">✓</div>Browse page — all vehicle type, area, driver, price filters<span class="cl-tag ct-d">Phase 1</span></div>
+    <div class="cl-row done"><div class="cl-box">✓</div>Single vehicle listing page — pricing, features, WA book button<span class="cl-tag ct-d">Phase 1</span></div>
+    <div class="cl-row done"><div class="cl-box">✓</div>List-a-Car agency registration form — multi-vehicle, driver logic<span class="cl-tag ct-d">Phase 1</span></div>
+    <div class="cl-row done"><div class="cl-box">✓</div>Agency Dashboard — overview, bookings, vehicles, calendar, earnings<span class="cl-tag ct-d">Phase 2</span></div>
+    <div class="cl-row done"><div class="cl-box">✓</div>Vehicle add/edit form — with driver logic + fuel policy enforced<span class="cl-tag ct-d">Phase 2</span></div>
+    <div class="cl-row done"><div class="cl-box">✓</div>Customer login + register pages<span class="cl-tag ct-d">Phase 3</span></div>
+    <div class="cl-row done"><div class="cl-box">✓</div>My Bookings — status timeline, tabs, all booking states<span class="cl-tag ct-d">Phase 3</span></div>
+    <div class="cl-row done"><div class="cl-box">✓</div>Saved Vehicles page — save/unsave, book buttons<span class="cl-tag ct-d">Phase 3</span></div>
+    <div class="cl-row done"><div class="cl-box">✓</div>Booking Request Modal — 4-step with WA preview + pricing breakdown<span class="cl-tag ct-d">Phase 3</span></div>
+    <div class="cl-row done"><div class="cl-box">✓</div>City Landing Page — SEO, FAQ, filters, stats, city info<span class="cl-tag ct-d">Phase 3</span></div>
+    <div class="cl-row done"><div class="cl-box">✓</div>Admin Panel — agency queue, vehicle queue, revenue, SEO panel<span class="cl-tag ct-d">Phase 4</span></div>
+    <div class="cl-row done"><div class="cl-box">✓</div>SEO strategy — JSON-LD, OG tags, sitemap config, city meta<span class="cl-tag ct-d">Phase 4</span></div>
+  </div>
+
+  <h2 class="h2">🔧 To Implement — Phase 5 (Backend)</h2>
+  <div class="cl">
+    <div class="cl-row todo"><div class="cl-box"></div>Next.js project created, all dependencies installed<span class="cl-tag ct-t">Dev</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>Supabase project created, schema.sql executed in correct order<span class="cl-tag ct-t">Dev</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>All 8 tables have RLS enabled + policies applied<span class="cl-tag ct-t">Dev</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>supabase gen types run — database.ts up to date<span class="cl-tag ct-t">Dev</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>All env vars in .env.local and Vercel dashboard<span class="cl-tag ct-t">Dev</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>Auth middleware protecting agency + admin + customer routes<span class="cl-tag ct-t">Dev</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>POST /api/bookings — creates booking + returns waUrl<span class="cl-tag ct-t">Dev</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>PATCH /api/bookings/[id] — agency confirm/decline + WA notify<span class="cl-tag ct-t">Dev</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>POST /api/vehicles — creates pending listing<span class="cl-tag ct-t">Dev</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>POST /api/upload — Cloudinary upload, saves to vehicle_images<span class="cl-tag ct-t">Dev</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>Admin agency approve API — status pending → active<span class="cl-tag ct-t">Dev</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>Vercel cron expire-bookings runs every 30 min<span class="cl-tag ct-t">Dev</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>generateStaticParams for all 300+ city slugs<span class="cl-tag ct-t">Dev</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>next-sitemap generates sitemap.xml on deploy<span class="cl-tag ct-t">Dev</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>360Dialog account verified by Meta — production access<span class="cl-tag ct-t">Ops</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>rentnowpk.com domain pointed to Vercel<span class="cl-tag ct-t">Ops</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>Google Search Console — sitemap submitted<span class="cl-tag ct-t">SEO</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>10 test agencies onboarded, 3+ vehicles each<span class="cl-tag ct-t">Ops</span></div>
+    <div class="cl-row todo"><div class="cl-box"></div>Full E2E booking test on real mobile device — search → WA sent → agency confirms<span class="cl-tag ct-t">QA ⚡</span></div>
+  </div>
+
+  <div class="co co-l" style="margin-top:28px"><div class="co-ico">🎯</div><div class="co-body">
+    <div class="co-title">MVP Launch Criteria — 3 Things That Must Work</div>
+    <div class="co-text">
+      1. <strong>Booking flow end-to-end on mobile:</strong> Search → modal → WhatsApp message opens with correct details.<br>
+      2. <strong>Agency can accept in their dashboard:</strong> Customer receives WA confirmation automatically.<br>
+      3. <strong>At least 10 vehicles live in 2 cities.</strong> Everything else is iteration — launch with this minimum and improve.
+    </div>
+  </div></div>
+</section>
+
+</div><!-- /content -->
+</div><!-- /layout -->
+
+<script>
+function nav(el, id) {
+  document.querySelectorAll('.sbi').forEach(s => s.classList.remove('on'));
+  if (el) el.classList.add('on');
+  document.querySelectorAll('.sec').forEach(s => s.classList.remove('on'));
+  const sec = document.getElementById('sec-' + id);
+  if (sec) { sec.classList.add('on'); window.scrollTo(0, 0); }
+}
+
+function copyCode(btn) {
+  const pre = btn.closest('.cb').querySelector('pre code');
+  navigator.clipboard.writeText(pre.innerText).then(() => {
+    btn.textContent = 'Copied!';
+    btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = 'Copy'; btn.classList.remove('ok'); }, 2000);
+  });
+}
+
+// Wire all sidebar items on load
+document.querySelectorAll('.sbi').forEach(item => {
+  const match = item.getAttribute('onclick')?.match(/nav\(this,'([^']+)'\)/);
+  if (match) {
+    item.addEventListener('click', function() { nav(this, match[1]); });
+  }
+});
+</script>
+</body>
+</html>

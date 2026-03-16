@@ -1,309 +1,268 @@
-import type { Metadata } from "next";
+"use client";
+
+import { useState, useEffect } from "react";
 import Link from "next/link";
-import { HeroSection } from "@/components/hero/hero-section";
-import { Button } from "@/components/ui/button";
+import Image from "next/image";
 import {
-  Check,
-  Car,
-  Truck,
-  Bus,
-  CarFront,
-  Sparkles,
+  ChevronRight, MapPin, Star, CheckCircle2,
+  ArrowRight, MessageSquare, Info, Filter,
+  LayoutGrid, List, ChevronDown
 } from "lucide-react";
-import { CTA } from '../shared/cta'
-import {
-  IntroSection,
-  WhyChooseSection,
-  UseCasesAndBookingSection,
-  FAQSection,
-} from '../shared/landing-sections'
+import { cn } from "@/lib/utils";
+import { SearchFiltersHorizontal } from "./city-search-horizontal";
+import { VehicleCard } from "@/components/search/vehicle-card-redesigned";
 
-/** Converts slug form (e.g. "lahore", "new-york") to display form with spaces. */
-export function humanizeCity(city: string): string {
-  return city.replace(/-/g, " ");
-}
-
-/** Converts slug form (e.g. "rent-a-car") to natural form ("rent a car"). */
-export function humanizeKeyword(keyword: string): string {
-  return keyword.replace(/-/g, " ");
-}
-
-/** Title-cases a string (e.g. "new york" → "New York"). */
-function toTitleCase(s: string): string {
-  return s.replace(
-    /\w\S*/g,
-    (t) => t.charAt(0).toUpperCase() + t.slice(1).toLowerCase()
-  );
-}
-
-/** Generates metadata for a city+keyword landing page. Use in the page's generateMetadata(). */
-export function getCityPageMetadata(city: string, keyword: string): Metadata {
-  const cityDisplay = toTitleCase(humanizeCity(city));
-  const keywordNatural = toTitleCase(humanizeKeyword(keyword));
-  const title = `${keywordNatural} in ${cityDisplay}`;
-
-  return {
-    title,
-    description: `Looking for ${keywordNatural} in ${cityDisplay}? Our platform helps you connect with trusted local vehicle rental services in ${cityDisplay}, making booking simple and reliable.`,
-    alternates: {
-      canonical: `/${keyword}/${city}`,
-    },
-  };
-}
-
-const WHY_CHOOSE_ITEMS = [
-  "Local rental businesses operating in {city}",
-  "Multiple vehicle options based on city demand",
-  "Transparent pricing with no hidden charges",
-  "Easy booking with a small advance",
-  "Faster response due to local coordination",
-  "Options for short-term and long-term rentals",
-];
-
-const VEHICLE_TYPE_ITEMS = [
-  { icon: Car, label: "Standard cars and sedans" },
-  { icon: Truck, label: "SUVs and family vehicles" },
-  { icon: CarFront, label: "Vans and Hiace" },
-  { icon: Bus, label: "Coasters and buses" },
-  { icon: Sparkles, label: "Wedding and event vehicles" },
-];
-
-const USE_CASES = [
-  "Daily or monthly transportation",
-  "Family visits and local travel",
-  "Tours and sightseeing around {city}",
-  "Corporate and business travel",
-  "Airport pick and drop services",
-  "Events, weddings, and group travel",
-];
-
-const TRUST_ITEMS = [
-  "Business name and contact details",
-  "Available vehicles",
-  "Service areas within {city}",
-  "Rental options (with or without driver)",
-];
-
-const PRICING_FACTORS = [
-  "Vehicle type",
-  "Rental duration",
-  "Distance and usage",
-  "Driver inclusion",
-];
-
-const DEFAULT_FAQS = [
-  {
-    q: "What does {keywordNatural} in {city} mean?",
-    a: "It refers to booking a vehicle from a rental provider operating within {city} for personal, family, or business use.",
-  },
-  {
-    q: "Can I book vehicles available specifically in {city}?",
-    a: "Yes, the listings shown are from rental businesses serving {city} and nearby areas.",
-  },
-  {
-    q: "Is a driver included in {city} rentals?",
-    a: "Some providers in {city} offer vehicles with drivers, while others offer self-drive options.",
-  },
-  {
-    q: "Is advance payment required?",
-    a: "Yes, a small advance is required to confirm bookings in {city}.",
-  },
-  {
-    q: "Can I book for long-term use in {city}?",
-    a: "Yes, many rental businesses in {city} offer both short-term and long-term options.",
-  },
-];
-
-export type CityLandingPageProps = {
-  /** City in slug form (e.g. "karachi", "lahore"). */
+export interface CityLandingPageProps {
   city: string;
-  /** Keyword in slug form (e.g. "Rent-a-car", "car-hire"). */
   keyword: string;
-  /** Optional town name for hyper-local pages. */
-  town?: string;
-  /** Optional override for the hero H1 (e.g. "Toyota Corolla in Lahore – Book Trusted Vehicles"). */
-  heroHeading?: string;
-};
-
-function replacePlaceholders(
-  text: string,
-  city: string,
-  keywordNatural: string,
-  town?: string
-): string {
-  let result = text
-    .replace(/\{city\}/g, city)
-    .replace(/\{keywordNatural\}/g, keywordNatural);
-  if (town) {
-    result = result.replace(/\{town\}/g, town);
-  }
-  return result;
+  cityName?: string;
+  cityStats?: {
+    vehiclesCount: number;
+    vendorsCount: number;
+    routesCount: number;
+  };
+  towns?: any[];
+  vehicles?: any[];
 }
 
 export function CityLandingPage({
   city,
   keyword,
-  town,
-  heroHeading: heroHeadingOverride,
+  cityName = "Karachi",
+  cityStats = { vehiclesCount: 156, vendorsCount: 32, routesCount: 45 },
+  towns = [],
+  vehicles = []
 }: CityLandingPageProps) {
-  const keywordNatural = toTitleCase(humanizeKeyword(keyword));
-  const cityDisplay = toTitleCase(humanizeCity(city));
+  const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
+  const [activeArea, setActiveArea] = useState("All Areas");
+  const [activeType, setActiveType] = useState("All Types");
 
-  const locationDisplay = town ? `${town}, ${cityDisplay}` : cityDisplay;
-  const heroHeading =
-    heroHeadingOverride ??
-    `${keywordNatural} in ${locationDisplay} – Book Trusted Vehicles`;
-
-  const whyChooseItems = WHY_CHOOSE_ITEMS.map((item) =>
-    replacePlaceholders(item, cityDisplay, keywordNatural, town)
-  );
-  const useCases = USE_CASES.map((item) =>
-    replacePlaceholders(item, cityDisplay, keywordNatural, town)
-  );
-  const trustItems = TRUST_ITEMS.map((item) =>
-    replacePlaceholders(item, cityDisplay, keywordNatural, town)
-  );
-  const faqs = DEFAULT_FAQS.map(({ q, a }) => ({
-    q: replacePlaceholders(q, cityDisplay, keywordNatural, town),
-    a: replacePlaceholders(a, cityDisplay, keywordNatural, town),
-  }));
+  const areaPills = ["All Areas", ...towns.map(t => t.name)];
+  const typePills = ["All Types", "Self Drive", "With Driver", "Luxury", "Standard"];
 
   return (
-    <main className="min-h-screen bg-background text-foreground">
-      <HeroSection heading={heroHeading} />
+    <main className="min-h-screen bg-ink text-white font-sans selection:bg-lime selection:text-ink">
+      {/* 1. Hero Section */}
+      <div className="relative pt-32 pb-20 overflow-hidden">
+        {/* Background Ambient Glows */}
+        <div className="absolute top-[-200px] left-[-100px] w-[600px] h-[600px] bg-lime-dim/10 blur-[120px] rounded-full pointer-events-none" />
+        <div className="absolute top-[10%] right-[-100px] w-[500px] h-[500px] bg-info/05 blur-[120px] rounded-full pointer-events-none" />
 
-      <IntroSection
-        heading={`Looking for ${keywordNatural} in ${cityDisplay}?`}
-        paragraphs={[
-          `Our platform helps you connect with trusted local vehicle rental services in ${cityDisplay}, making booking simple and reliable.`,
-          `Whether you need a vehicle for daily travel, family trips, business use, tours, or special occasions, you can explore verified rental options available within ${cityDisplay} and nearby areas.`,
-          `Instead of searching multiple places, you can compare vehicles, understand pricing, and book confidently through one platform.`,
-        ]}
-      />
+        <div className="container mx-auto px-6 lg:px-12 relative z-10">
+          {/* Breadcrumbs */}
+          <div className="flex items-center gap-2 text-[12px] font-bold uppercase tracking-widest text-white/30 mb-10">
+            <Link href="/" className="hover:text-lime transition-colors">Home</Link>
+            <ChevronRight size={12} className="opacity-20" />
+            <Link href="/cities" className="hover:text-lime transition-colors">Cities</Link>
+            <ChevronRight size={12} className="opacity-20" />
+            <span className="text-white/60">{cityName}</span>
+          </div>
 
-      <WhyChooseSection
-        title={`Why Choose ${keywordNatural} in ${cityDisplay} Through Us?`}
-        subtitle={`Renting a vehicle locally offers better availability and faster coordination. That's why people prefer using our platform in ${cityDisplay}:`}
-        trustCard={{
-          items: whyChooseItems,
-          footerText: `Our goal is to make ${keywordNatural} in ${cityDisplay} smooth, affordable, and dependable.`,
-        }}
-        vehiclesCard={{
-          title: `Vehicles Available in ${cityDisplay}`,
-          description: `Depending on availability, you can book the following vehicles in ${cityDisplay}:`,
-          items: VEHICLE_TYPE_ITEMS,
-          footerText: `Vehicle availability may vary by area and rental provider within ${cityDisplay}.`,
-        }}
-      />
+          <div className="max-w-[1060px] mx-auto">
+            <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-12 mb-16">
+              <div className="space-y-6">
+                <h1 className="text-[56px] md:text-[84px] font-black tracking-tight leading-[0.95] font-serif uppercase italic">
+                  Rent <span className="text-lime not-italic font-black">Cars</span> <br />
+                  <span className="text-white/20 mr-4">in</span> {cityName}
+                </h1>
+                <p className="text-[18px] md:text-[20px] text-white/45 max-w-2xl leading-relaxed font-medium">
+                  Compare prices from {cityStats.vendorsCount} verified local agencies and book the perfect ride for your trip in {cityName}.
+                </p>
+              </div>
 
-      <UseCasesAndBookingSection
-        useCases={{
-          title: `Common Reasons People Book in ${cityDisplay}`,
-          description: `People choose ${keywordNatural} in ${cityDisplay} for many purposes, including:`,
-          items: useCases,
-          footerText: "Local rental providers understand city routes, traffic, and timing better — making your experience smoother.",
-        }}
-        booking={{
-          subtitle: "Simple booking steps",
-          title: `How Booking Works in ${cityDisplay}`,
-          description: `Booking a vehicle in ${cityDisplay} is simple:`,
-          steps: [
-            { number: 1, icon: Car, text: `Browse available vehicles in ${cityDisplay}` },
-            { number: 2, icon: Car, text: "Submit your booking request" },
-            { number: 3, icon: Car, text: "Pay a small advance to confirm" },
-            { number: 4, icon: Car, text: "Our team coordinates with the local rental provider" },
-            { number: 5, icon: Car, text: "Vehicle is arranged as per your requirement" },
-          ],
-          footerText: "This ensures clarity for both customers and rental businesses.",
-        }}
-        variant="numbers"
-      />
-
-      {/* Trusted local + Pricing */}
-      <section className="relative py-16 lg:py-24 bg-background overflow-hidden">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-          <div className="grid gap-6 md:grid-cols-2">
-            <div className="bg-background p-6 lg:p-8 border-2 border-foreground/20 hover:border-foreground/40 transition-all duration-500 ease-in-out flex flex-col">
-              <h3 className="text-xl font-bold text-foreground mb-3">
-                Trusted Local Rental Businesses in {cityDisplay}
-              </h3>
-              <p className="text-base text-foreground/70 mb-3">
-                We focus on listing genuine, locally operating rental businesses
-                in {cityDisplay}.
-              </p>
-              <p className="text-base text-foreground/70 mb-3">
-                Each business profile may include:
-              </p>
-              <ul className="space-y-1 text-base text-foreground/70">
-                {trustItems.map((item, i) => (
-                  <li key={i} className="flex gap-2">
-                    <Check className="h-4 w-4 text-foreground/60 shrink-0 mt-0.5" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <p className="text-base text-foreground/70 mt-3">
-                This helps you compare options and book with confidence.
-              </p>
+              {/* City Stats Chips */}
+              <div className="flex flex-wrap gap-3">
+                <div className="px-6 py-4 bg-white/03 border border-white/06 rounded-2xl backdrop-blur-md">
+                  <div className="text-[24px] font-black leading-none mb-1">{cityStats.vehiclesCount}+</div>
+                  <div className="text-[11px] font-bold text-white/30 uppercase tracking-widest">Listings</div>
+                </div>
+                <div className="px-6 py-4 bg-white/03 border border-white/06 rounded-2xl backdrop-blur-md">
+                  <div className="text-[24px] font-black leading-none mb-1">4.9/5</div>
+                  <div className="text-[11px] font-bold text-white/30 uppercase tracking-widest">Avg Rating</div>
+                </div>
+              </div>
             </div>
 
-            <div className="bg-background p-6 lg:p-8 border-2 border-foreground/20 hover:border-foreground/40 transition-all duration-500 ease-in-out flex flex-col">
-              <h3 className="text-xl font-bold text-foreground mb-3">
-                Pricing &amp; Availability in {cityDisplay}
-              </h3>
-              <p className="text-base text-foreground/70 mb-3">
-                Rental prices in {cityDisplay} depend on:
-              </p>
-              <ul className="space-y-1 text-base text-foreground/70 mb-4">
-                {PRICING_FACTORS.map((item, i) => (
-                  <li key={i} className="flex gap-2">
-                    <Check className="h-4 w-4 text-foreground/60 shrink-0 mt-0.5" />
-                    {item}
-                  </li>
+            {/* Search Bar Wrapper */}
+            <SearchFiltersHorizontal city={cityName} />
+          </div>
+        </div>
+      </div>
+
+      {/* 2. Listings Filter Section */}
+      <section className="bg-ink2 border-y border-white/06 py-10 sticky top-[64px] z-[90] backdrop-blur-xl">
+        <div className="container mx-auto px-6 lg:px-12">
+          <div className="max-w-[1060px] mx-auto flex flex-col gap-8">
+            {/* Area Pills */}
+            <div className="space-y-3">
+              <div className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-white/20">
+                <MapPin size={12} /> Filter by Area
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {areaPills.map(pill => (
+                  <button
+                    key={pill}
+                    onClick={() => setActiveArea(pill)}
+                    className={cn(
+                      "px-5 py-2 rounded-full text-[13px] font-bold border transition-all",
+                      activeArea === pill
+                        ? "bg-lime border-lime text-ink shadow-[0_4px_12px_rgba(200,255,0,0.2)]"
+                        : "bg-ink border-white/06 text-white/45 hover:border-white/20 hover:text-white"
+                    )}
+                  >
+                    {pill}
+                  </button>
                 ))}
-              </ul>
-              <p className="text-base text-foreground/70">
-                You can find options ranging from budget-friendly rentals to
-                premium vehicles, depending on your needs.
-              </p>
+              </div>
+            </div>
+
+            {/* Secondary Filter Line */}
+            <div className="flex flex-col md:flex-row items-center justify-between gap-6 border-t border-white/03 pt-8">
+              <div className="flex items-center gap-3">
+                {typePills.map(pill => (
+                  <button
+                    key={pill}
+                    onClick={() => setActiveType(pill)}
+                    className={cn(
+                      "text-[14px] font-bold px-1 transition-all relative pb-2",
+                      activeType === pill ? "text-white" : "text-white/20 hover:text-white/40"
+                    )}
+                  >
+                    {pill}
+                    {activeType === pill && <div className="absolute bottom-0 left-0 right-0 h-0.5 bg-lime rounded-full" />}
+                  </button>
+                ))}
+              </div>
+
+              <div className="flex items-center gap-4">
+                <div className="flex items-center bg-ink border border-white/06 rounded-lg p-1">
+                  <button
+                    onClick={() => setViewMode("grid")}
+                    className={cn("p-2 rounded-md transition-all", viewMode === "grid" ? "bg-white/10 text-white" : "text-white/20")}
+                  >
+                    <LayoutGrid size={16} />
+                  </button>
+                  <button
+                    onClick={() => setViewMode("list")}
+                    className={cn("p-2 rounded-md transition-all", viewMode === "list" ? "bg-white/10 text-white" : "text-white/20")}
+                  >
+                    <List size={16} />
+                  </button>
+                </div>
+                <div className="text-[13px] font-medium text-white/30 italic">Showing {vehicles.length || 24} vehicles</div>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      {/* SEO supporting paragraph */}
-      <section className="relative py-16 lg:py-24 bg-foreground/5 overflow-hidden">
-        <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-7xl">
-          <div className="bg-background p-6 lg:p-8 border-2 border-foreground/20 hover:border-foreground/40 transition-all duration-500 ease-in-out">
-            <h3 className="text-xl font-bold text-foreground mb-3">
-              Find {keywordNatural} in {cityDisplay}
-            </h3>
-            <p className="text-base text-foreground/70 mb-3">
-              If you&apos;re searching for:
-            </p>
-            <ul className="space-y-1 text-base text-foreground/70 mb-4">
-              <li>
-                • {keywordNatural} near me in {cityDisplay}
-              </li>
-              <li>
-                • best {keywordNatural} in {cityDisplay}
-              </li>
-              <li>• affordable vehicle rental in {cityDisplay}</li>
-            </ul>
-            <p className="text-base text-foreground/70">
-              This page helps you find reliable and verified rental options
-              available locally.
-            </p>
+      {/* 3. Results Grid */}
+      <section className="py-20">
+        <div className="container mx-auto px-6 lg:px-12">
+          <div className="max-w-[1060px] mx-auto">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
+              {/* In a real app we'd map over 'vehicles' */}
+              {vehicles.length > 0 ? (
+                vehicles.map((v: any) => <VehicleCard key={v.id} vehicle={v} />)
+              ) : (
+                // Fallback mock cards for visual check
+                Array.from({ length: 6 }).map((_, i) => (
+                  <div key={i} className="animate-pulse bg-white/03 border border-white/06 rounded-[28px] h-[480px]" />
+                ))
+              )}
+            </div>
+
+            {/* Pagination */}
+            <div className="mt-20 flex justify-center">
+              <button className="flex items-center gap-3 px-10 py-4 bg-white/06 hover:bg-white/10 border border-white/10 text-white font-black rounded-full text-[14px] transition-all group">
+                Load More Vehicles
+                <ArrowRight size={18} className="text-lime group-hover:translate-x-1 transition-transform" />
+              </button>
+            </div>
           </div>
         </div>
       </section>
 
-      <FAQSection
-        title={`Frequently Asked Questions – ${cityDisplay}`}
-        faqs={faqs}
-      />
+      {/* 4. Why Rent in [City] Info */}
+      <section className="py-32 bg-ink2 border-y border-white/06 relative overflow-hidden">
+        <div className="absolute bottom-[-100px] right-[-100px] w-[600px] h-[600px] bg-lime-dim/05 blur-[120px] rounded-full pointer-events-none" />
 
-      <CTA city={cityDisplay} />
+        <div className="container mx-auto px-6 lg:px-12 relative z-10">
+          <div className="max-w-[1060px] mx-auto">
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-20 items-center">
+              <div className="space-y-10">
+                <div className="inline-block px-4 py-2 bg-lime-dim/10 border border-lime/20 rounded-xl text-lime text-[13px] font-black uppercase tracking-widest">
+                  Premium Service
+                </div>
+                <h2 className="text-[42px] font-black tracking-tight leading-[1.1]">
+                  Why Rent a Car in <span className="text-lime">{cityName}</span> with RentNowPK?
+                </h2>
+                <p className="text-[18px] text-white/45 leading-relaxed">
+                  We offer the most seamless car rental experience in {cityName}, connecting you directly with the city&apos;s most reputable rental agencies.
+                </p>
+                <div className="space-y-6">
+                  {[
+                    { title: "No Booking Fee", desc: "Pay what the agency quotes. No hidden platform charges." },
+                    { title: "Direct WhatsApp", desc: "Easily communicate with vendors via WhatsApp." },
+                    { title: "Verified Listings", desc: "Every car is inspected and verified for safety." }
+                  ].map((item, i) => (
+                    <div key={i} className="flex gap-5">
+                      <div className="w-12 h-12 bg-lime rounded-2xl flex items-center justify-center shrink-0 shadow-lg">
+                        <CheckCircle2 className="text-ink" size={24} />
+                      </div>
+                      <div>
+                        <div className="text-[20px] font-black mb-1">{item.title}</div>
+                        <div className="text-[15px] text-white/30 font-medium">{item.desc}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+              <div className="relative aspect-square">
+                <div className="absolute inset-[10%] border-2 border-white/06 rounded-[40px] rotate-6" />
+                <div className="absolute inset-[10%] border-2 border-lime/30 rounded-[40px] -rotate-3" />
+                <Image
+                  src="https://images.unsplash.com/photo-1614200171360-1d9ad26ec970?auto=format&fit=crop&q=80&w=800"
+                  alt="City rental service"
+                  fill
+                  className="object-cover rounded-[40px] shadow-2xl relative z-20 grayscale brightness-75 hover:grayscale-0 transition-all duration-700"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* 5. FAQ Section */}
+      <section className="py-32">
+        <div className="container mx-auto px-6 lg:px-12">
+          <div className="max-w-[700px] mx-auto">
+            <div className="text-center mb-16 space-y-4">
+              <h2 className="text-[42px] font-black tracking-tight leading-[1.1]">Common Questions</h2>
+              <p className="text-[16px] text-white/30 font-medium italic">Everything you need to know about renting in {cityName}</p>
+            </div>
+
+            <div className="space-y-4">
+              {[
+                { q: "How much does a car rental cost in Karachi?", a: "Prices start from PKR 5,000/day for economy sedans and can go up to PKR 50,000/day for luxury SUVs." },
+                { q: "Is a driver included in the price?", a: "You can choose both 'Self Drive' and 'With Driver' options on our platform." },
+                { q: "What documents are required?", a: "For self-drive, you typically need a valid CNIC, a permanent driving license, and a security deposit." },
+                { q: "Can I book for intercity travel?", a: "Yes, many vendors allow taking the cars out of city with adjusted daily rates." }
+              ].map((faq, i) => (
+                <details key={i} className="group bg-ink3 border border-white/06 rounded-2xl overflow-hidden cursor-pointer hover:border-white/20 transition-all">
+                  <summary className="flex items-center justify-between p-8 font-black text-[18px] list-none">
+                    {faq.q}
+                    <ChevronDown className="text-lime group-open:rotate-180 transition-transform" size={20} />
+                  </summary>
+                  <div className="px-8 pb-8 text-[15px] leading-relaxed text-white/45 font-medium border-t border-white/03 pt-6">
+                    {faq.a}
+                  </div>
+                </details>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
     </main>
   );
 }

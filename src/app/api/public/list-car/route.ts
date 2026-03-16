@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { prisma } from "@/lib/prisma";
+import { sendAdminVehicleNotification } from "@/lib/email";
 
 export async function POST(req: Request) {
   try {
@@ -305,15 +306,22 @@ export async function POST(req: Request) {
           slug: vSlug,
           vehicleTypeId: vehicleTypeId, // Use resolved safe ID
           images: v.images, // Stored as Json array
-          priceWithinCity: parseInt(v.priceWithinCity) || 0,
-          priceOutOfCity: parseInt(v.priceOutOfCity) || 0,
+          priceWithinCity: v.priceWithinCity ? parseInt(v.priceWithinCity) : null,
+          priceOutOfCity: v.priceOutOfCity ? parseInt(v.priceOutOfCity) : null,
           features: v.features,
-          isAvailable: true,
-          status: "PUBLISHED", // Show on listing immediately per request context implies
+          isAvailable: false,
+          status: "DRAFT", // New listings are always drafts until approved
           metadata: vehicleBrandId ? { brandId: vehicleBrandId } : undefined, // Store normalized brand ID for reference
         },
       });
       createdVehicles.push(vehicle);
+
+      // Send email notification to admin
+      await sendAdminVehicleNotification({
+        vendorName: targetVendor.name,
+        vehicleTitle: vehicle.title,
+        vehicleId: vehicle.id,
+      });
     }
 
     revalidatePath("/");

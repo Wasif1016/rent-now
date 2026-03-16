@@ -1,510 +1,264 @@
 "use client";
 
-import { Suspense, useEffect, useMemo, useState } from "react";
-import { useSearchParams, useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/contexts/auth-context";
 import Link from "next/link";
 import Image from "next/image";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
 import {
-  Plus,
-  Pencil,
-  Trash2,
-  Search,
-  MapPin,
-  Eye,
-  Power,
-  MessageCircle,
-  Phone,
+  Plus, Car, Pencil, Calendar, Eye,
+  Trash2, MapPin, AlertCircle, ToggleLeft,
+  ToggleRight, Pause, Play, RefreshCw
 } from "lucide-react";
-import { useAuth } from "@/contexts/auth-context";
-import { getVehicleDisplayTitle } from "@/lib/vehicle-utils";
+import { cn } from "@/lib/utils";
 
-interface VehicleListItem {
+interface Vehicle {
   id: string;
   title: string;
   slug: string;
-  isAvailable: boolean | null;
-  plateNumber?: string | null;
-  status?: "DRAFT" | "PUBLISHED";
-  images?: string[] | null;
+  isActive: boolean;
+  images: string[] | null;
+  priceWithinCity?: number | null;
+  priceSelfDrive?: number | null;
+  priceOutOfCity?: number | null;
+  priceDaily?: number | null;
+  city?: { name: string };
+  vehicleType?: { name: string } | null;
+  category?: { name: string } | null;
+  status: "PUBLISHED" | "DRAFT";
+  features?: any;
+  seats?: number;
+  transmission?: string;
+  fuelType?: string;
   views?: number;
-  whatsappClicks?: number;
-  callClicks?: number;
-  city?: {
-    name: string;
-  } | null;
-  vehicleModel?: {
-    name: string;
-    vehicleBrand: { name: string };
-  } | null;
 }
 
-function VendorVehiclesPageInner() {
-  const { session, loading } = useAuth();
-  const [vehicles, setVehicles] = useState<VehicleListItem[]>([]);
-  const [loadingVehicles, setLoadingVehicles] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [actionError, setActionError] = useState<string | null>(null);
-  const [searchTerm, setSearchTerm] = useState("");
-  const [availabilityFilter, setAvailabilityFilter] = useState<
-    "all" | "active" | "inactive"
-  >("all");
-  const searchParams = useSearchParams();
-  const router = useRouter();
-  const message = searchParams.get("message");
-
-  useEffect(() => {
-    const fetchVehicles = async () => {
-      if (!session) {
-        setLoadingVehicles(false);
-        return;
-      }
-
-      try {
-        const response = await fetch("/api/vendor/vehicles", {
-          headers: {
-            ...(session.access_token
-              ? { Authorization: `Bearer ${session.access_token}` }
-              : {}),
-          },
-        });
-
-        const data = await response.json();
-
-        if (!response.ok) {
-          throw new Error(data.error || "Failed to load vehicles");
-        }
-
-        setVehicles(
-          data.map((v: any) => ({
-            id: v.id,
-            title: v.title,
-            slug: v.slug,
-            isAvailable: v.isAvailable,
-            plateNumber: v.plateNumber ?? v.registrationNumber ?? null,
-            status: v.status,
-            images: v.images && Array.isArray(v.images) ? v.images : null,
-            views: v.views || 0,
-            whatsappClicks: v.whatsappClicks || 0,
-            callClicks: v.callClicks || 0,
-            city: v.city,
-          }))
-        );
-      } catch (err: any) {
-        setError(err.message || "Failed to load vehicles");
-      } finally {
-        setLoadingVehicles(false);
-      }
-    };
-
-    fetchVehicles();
-  }, [session]);
-
-  const handleDelete = async (id: string) => {
-    if (!session) return;
-
-    const confirmed = window.confirm(
-      "Are you sure you want to delete this vehicle?"
-    );
-    if (!confirmed) return;
-
-    setActionError(null);
-
-    try {
-      const response = await fetch(`/api/vendor/vehicles/${id}`, {
-        method: "DELETE",
-        headers: {
-          ...(session.access_token
-            ? { Authorization: `Bearer ${session.access_token}` }
-            : {}),
-        },
-      });
-
-      const data = await response.json().catch(() => ({}));
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to delete vehicle");
-      }
-
-      setVehicles((prev) => prev.filter((v) => v.id !== id));
-    } catch (err: any) {
-      setActionError(err.message || "Failed to delete vehicle");
-    }
-  };
-
-  const handleToggleAvailability = async (vehicle: VehicleListItem) => {
-    if (!session) return;
-
-    setActionError(null);
-
-    try {
-      const response = await fetch(`/api/vendor/vehicles/${vehicle.id}`, {
-        method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          ...(session.access_token
-            ? { Authorization: `Bearer ${session.access_token}` }
-            : {}),
-        },
-        body: JSON.stringify({ isAvailable: !vehicle.isAvailable }),
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || "Failed to update availability");
-      }
-
-      setVehicles((prev) =>
-        prev.map((v) =>
-          v.id === vehicle.id ? { ...v, isAvailable: data.isAvailable } : v
-        )
-      );
-    } catch (err: any) {
-      setActionError(err.message || "Failed to update availability");
-    }
-  };
-
-  // Clear success message from URL after first render
-  useEffect(() => {
-    if (message) {
-      const params = new URLSearchParams(searchParams.toString());
-      params.delete("message");
-      router.replace(
-        `/vendor/vehicles${params.toString() ? `?${params.toString()}` : ""}`
-      );
-    }
-  }, [message, router, searchParams]);
-
-  const isLoading = loading || loadingVehicles;
-
-  const filteredVehicles = useMemo(() => {
-    let list = [...vehicles];
-
-    if (availabilityFilter !== "all") {
-      const shouldBeAvailable = availabilityFilter === "active";
-      list = list.filter((v) => Boolean(v.isAvailable) === shouldBeAvailable);
-    }
-
-    if (searchTerm.trim()) {
-      const q = searchTerm.toLowerCase();
-      list = list.filter(
-        (v) =>
-          v.title.toLowerCase().includes(q) ||
-          (v.plateNumber ?? "").toLowerCase().includes(q)
-      );
-    }
-
-    return list;
-  }, [availabilityFilter, searchTerm, vehicles]);
-
-  return (
-    <div className="min-h-screen bg-muted px-4 py-8">
-      <div className="mx-auto max-w-6xl">
-        <div className="mb-6 flex items-center justify-between gap-4">
-          <div>
-            <h1 className="text-2xl font-semibold tracking-tight">
-              Manage Fleet
-            </h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              Keep your vehicles up to date so customers always see what&apos;s
-              available.
-            </p>
-          </div>
-          <Link href="/vendor/vehicles/new">
-            <Button className="gap-2">
-              <Plus className="h-4 w-4" />
-              Add New Vehicle
-            </Button>
-          </Link>
-        </div>
-
-        {message && (
-          <div className="mb-4 rounded-lg border border-primary/30 bg-primary/10 px-4 py-3 text-sm text-primary">
-            {message}
-          </div>
-        )}
-
-        {error && (
-          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-            {error}
-          </div>
-        )}
-
-        {actionError && (
-          <div className="mb-4 rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm text-red-800">
-            {actionError}
-          </div>
-        )}
-
-        <Card className="border-none bg-background shadow-sm">
-          <CardHeader className="pb-4">
-            <CardTitle className="text-sm font-semibold text-muted-foreground">
-              Vehicles ({isLoading ? "..." : filteredVehicles.length})
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-6">
-            {/* Filters row */}
-            <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
-              <div className="flex flex-1 flex-col gap-3 md:flex-row">
-                <div className="flex-1 md:max-w-xs">
-                  <label className="mb-1 block text-xs font-medium text-muted-foreground">
-                    Availability
-                  </label>
-                  <select
-                    value={availabilityFilter}
-                    onChange={(e) =>
-                      setAvailabilityFilter(
-                        e.target.value as "all" | "active" | "inactive"
-                      )
-                    }
-                    className="w-full rounded-lg border bg-background px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                  >
-                    <option value="all">All status</option>
-                    <option value="active">Active only</option>
-                    <option value="inactive">Inactive only</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="relative w-full md:w-64">
-                <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-                <input
-                  type="text"
-                  value={searchTerm}
-                  onChange={(e) => setSearchTerm(e.target.value)}
-                  placeholder="Search by plate or name"
-                  className="w-full rounded-lg border bg-background py-2 pl-9 pr-3 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
-                />
-              </div>
-            </div>
-
-            {isLoading ? (
-              <div className="py-12 text-center text-sm text-muted-foreground">
-                Loading vehicles...
-              </div>
-            ) : vehicles.length === 0 ? (
-              <div className="py-12 text-center">
-                <p className="mb-4 text-sm text-muted-foreground">
-                  No vehicles added yet.
-                </p>
-                <Link href="/vendor/vehicles/new">
-                  <Button>Add your first vehicle</Button>
-                </Link>
-              </div>
-            ) : filteredVehicles.length === 0 ? (
-              <div className="py-12 text-center text-sm text-muted-foreground">
-                No vehicles match your filters.
-              </div>
-            ) : (
-              <div className="grid grid-cols-1 gap-6 md:grid-cols-2 xl:grid-cols-3">
-                {filteredVehicles.map((vehicle) => {
-                  const imageUrl =
-                    vehicle.images &&
-                    Array.isArray(vehicle.images) &&
-                    vehicle.images.length > 0
-                      ? vehicle.images[0]
-                      : "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&h=600&fit=crop";
-                  const displayTitle = getVehicleDisplayTitle(vehicle);
-
-                  return (
-                    <div
-                      key={vehicle.id}
-                      className="flex h-full flex-col overflow-hidden rounded-2xl border bg-card shadow-[0_8px_24px_rgba(15,23,42,0.06)]"
-                    >
-                      {/* Vehicle Image */}
-                      <div className="relative h-40 w-full overflow-hidden bg-slate-100">
-                        <Image
-                          src={imageUrl}
-                          alt={displayTitle}
-                          fill
-                          className="object-cover"
-                          sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-                        />
-                        {vehicle.status === "DRAFT" ? (
-                          <span className="absolute right-4 top-4 rounded-full bg-amber-500 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
-                            Draft
-                          </span>
-                        ) : vehicle.isAvailable ? (
-                          <span className="absolute right-4 top-4 rounded-full bg-primary px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-black">
-                            Active
-                          </span>
-                        ) : (
-                          <span className="absolute right-4 top-4 rounded-full bg-slate-500 px-3 py-1 text-[11px] font-semibold uppercase tracking-wide text-white">
-                            Inactive
-                          </span>
-                        )}
-                      </div>
-
-                      {/* Content */}
-                      <div className="flex flex-1 flex-col gap-3 p-4">
-                        <div className="flex items-start justify-between gap-2">
-                          <div className="flex-1">
-                            <h2 className="text-sm font-semibold leading-snug">
-                              {displayTitle}
-                            </h2>
-                            <div className="mt-2 space-y-1.5">
-                              {vehicle.plateNumber ? (
-                                <div className="flex items-center gap-2">
-                                  <span className="text-[10px] font-medium text-muted-foreground uppercase">
-                                    Plate:
-                                  </span>
-                                  <span className="rounded bg-primary/10 px-2 py-0.5 font-mono text-xs font-semibold text-primary">
-                                    {vehicle.plateNumber}
-                                  </span>
-                                </div>
-                              ) : (
-                                <div className="flex items-center gap-2">
-                                  <span className="text-[10px] font-medium text-muted-foreground uppercase">
-                                    Plate:
-                                  </span>
-                                  <span className="text-[11px] text-muted-foreground italic">
-                                    No plate
-                                  </span>
-                                </div>
-                              )}
-                              {vehicle.city?.name && (
-                                <div className="inline-flex items-center gap-1 text-[11px] text-muted-foreground">
-                                  <MapPin className="h-3 w-3" />
-                                  {vehicle.city.name}
-                                </div>
-                              )}
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Engagement Stats */}
-                        <div className="grid grid-cols-3 gap-2 rounded-lg border bg-muted/30 p-3">
-                          <div className="text-center">
-                            <div className="flex items-center justify-center gap-1 text-muted-foreground mb-1">
-                              <Eye className="h-3 w-3" />
-                            </div>
-                            <div className="text-lg font-bold text-foreground">
-                              {vehicle.views || 0}
-                            </div>
-                            <div className="text-[10px] text-muted-foreground">
-                              Views
-                            </div>
-                          </div>
-                          <div className="text-center border-x">
-                            <div className="flex items-center justify-center gap-1 text-green-600 mb-1">
-                              <MessageCircle className="h-3 w-3" />
-                            </div>
-                            <div className="text-lg font-bold text-foreground">
-                              {vehicle.whatsappClicks || 0}
-                            </div>
-                            <div className="text-[10px] text-muted-foreground">
-                              WhatsApp
-                            </div>
-                          </div>
-                          <div className="text-center">
-                            <div className="flex items-center justify-center gap-1 text-blue-600 mb-1">
-                              <Phone className="h-3 w-3" />
-                            </div>
-                            <div className="text-lg font-bold text-foreground">
-                              {vehicle.callClicks || 0}
-                            </div>
-                            <div className="text-[10px] text-muted-foreground">
-                              Calls
-                            </div>
-                          </div>
-                        </div>
-
-                        {/* Availability Toggle - Prominent */}
-                        {vehicle.status !== "DRAFT" && (
-                          <div className="mt-2 flex items-center justify-between rounded-lg border bg-muted/30 p-3">
-                            <div className="flex items-center gap-2">
-                              <Power
-                                className={`h-4 w-4 ${
-                                  vehicle.isAvailable
-                                    ? "text-primary"
-                                    : "text-slate-400"
-                                }`}
-                              />
-                              <span className="text-xs font-medium text-foreground">
-                                Available for Rent
-                              </span>
-                            </div>
-                            <button
-                              type="button"
-                              onClick={() => handleToggleAvailability(vehicle)}
-                              className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 ${
-                                vehicle.isAvailable
-                                  ? "bg-primary"
-                                  : "bg-slate-300"
-                              }`}
-                            >
-                              <span
-                                className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
-                                  vehicle.isAvailable
-                                    ? "translate-x-6"
-                                    : "translate-x-1"
-                                }`}
-                              />
-                            </button>
-                          </div>
-                        )}
-
-                        {/* Action Buttons */}
-                        <div className="mt-auto flex items-center gap-2 pt-2 border-t">
-                          <Link href={`/vendor/vehicles/${vehicle.id}/edit`}>
-                            <Button
-                              variant="outline"
-                              size="sm"
-                              className="flex-1 text-[11px]"
-                            >
-                              <Pencil className="mr-1 h-3 w-3" />
-                              Edit
-                            </Button>
-                          </Link>
-                          <Button
-                            variant="outline"
-                            size="sm"
-                            className="flex-1 text-[11px]"
-                            onClick={() =>
-                              window.open(`/listings/${vehicle.slug}`, "_blank")
-                            }
-                          >
-                            <Eye className="mr-1 h-3 w-3" />
-                            Preview
-                          </Button>
-                          <Button
-                            variant="destructive"
-                            size="sm"
-                            className="text-[11px]"
-                            onClick={() => handleDelete(vehicle.id)}
-                          >
-                            <Trash2 className="h-3 w-3" />
-                          </Button>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            )}
-          </CardContent>
-        </Card>
-      </div>
-    </div>
-  );
-}
+const FILTERS = ["ALL", "ACTIVE", "PENDING", "PAUSED"] as const;
+type Filter = typeof FILTERS[number];
 
 export default function VendorVehiclesPage() {
-  return (
-    <Suspense
-      fallback={
-        <div className="min-h-screen bg-background p-8">
-          <div className="container mx-auto">
-            <div className="text-center text-muted-foreground">
-              Loading your vehicles...
-            </div>
-          </div>
-        </div>
+  const { session, loading: authLoading } = useAuth();
+  const [vehicles, setVehicles] = useState<Vehicle[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [filter, setFilter] = useState<Filter>("ALL");
+  const [togglingId, setTogglingId] = useState<string | null>(null);
+
+  const fetchVehicles = async () => {
+    if (!session) return;
+    setLoading(true);
+    try {
+      const headers = { Authorization: `Bearer ${session.access_token}` };
+      const res = await fetch("/api/vendor/vehicles", { headers });
+      if (res.ok) {
+        const data = await res.json();
+        setVehicles(data.vehicles || []);
+      } else {
+        setError("Failed to load your fleet.");
       }
-    >
-      <VendorVehiclesPageInner />
-    </Suspense>
+    } catch {
+      setError("An error occurred while fetching vehicles.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (!authLoading) fetchVehicles();
+  }, [session, authLoading]);
+
+  const toggleActive = async (id: string, current: boolean) => {
+    setTogglingId(id);
+    try {
+      const headers = {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${session?.access_token}`,
+      };
+      const res = await fetch(`/api/vendor/vehicles/${id}`, {
+        method: "PATCH",
+        headers,
+        body: JSON.stringify({ isActive: !current }),
+      });
+      if (res.ok) {
+        setVehicles(vs => vs.map(v => v.id === id ? { ...v, isActive: !current } : v));
+      }
+    } finally {
+      setTogglingId(null);
+    }
+  };
+
+  // Filter logic for UI (Mocking "PENDING" for units without specific status if needed)
+  const filteredVehicles = vehicles.filter(v => {
+    if (filter === "ALL") return true;
+    if (filter === "ACTIVE") return v.isActive && v.status === "PUBLISHED";
+    if (filter === "PAUSED") return !v.isActive;
+    if (filter === "PENDING") return v.status === "DRAFT"; // Assuming DRAFT is used for pending review/incomplete
+    return true;
+  });
+
+  const counts = {
+    ALL: vehicles.length,
+    ACTIVE: vehicles.filter(v => v.isActive && v.status === "PUBLISHED").length,
+    PENDING: vehicles.filter(v => v.status === "DRAFT").length,
+    PAUSED: vehicles.filter(v => !v.isActive).length,
+  };
+
+  return (
+    <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-500">
+
+      {/* Header */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div>
+          <h1 className="text-[28px] font-black tracking-tight text-white leading-tight">My Vehicles</h1>
+          <p className="text-[14px] text-white/45 mt-1 font-medium">
+            {counts.ACTIVE} active · {counts.PENDING} pending review · {counts.PAUSED} paused
+          </p>
+        </div>
+        <div className="flex items-center gap-3">
+          <Link href="/vendor/vehicles/new" className="px-5 py-2.5 rounded-full bg-lime text-ink text-[13px] font-bold hover:bg-[#d4ff1a] hover:shadow-[0_6px_20px_rgba(200,255,0,0.28)] transition-all flex items-center gap-2">
+            <Plus className="h-4 w-4" />
+            Add Vehicle
+          </Link>
+          <button onClick={fetchVehicles} className="w-10 h-10 rounded-full bg-white/04 border border-white/08 flex items-center justify-center text-white/40 hover:text-white transition-all">
+            <RefreshCw className={cn("h-4 w-4", loading && "animate-spin")} />
+          </button>
+        </div>
+      </div>
+
+      {/* Tabs */}
+      <div className="flex gap-[2px] bg-[#1e2012] rounded-[10px] p-[4px] w-fit">
+        {FILTERS.map(f => (
+          <button
+            key={f}
+            onClick={() => setFilter(f)}
+            className={cn(
+              "px-5 py-2 rounded-[8px] text-[13px] font-semibold transition-all capitalize",
+              filter === f ? "bg-[#111209] text-white shadow-lg" : "text-white/45 hover:text-white"
+            )}
+          >
+            {f === "ALL" ? "All" : f}
+            <span className="ml-2 opacity-30 text-[11px]">({counts[f]})</span>
+          </button>
+        ))}
+      </div>
+
+      {/* Grid */}
+      {loading ? (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {[...Array(6)].map((_, i) => <div key={i} className="h-80 bg-white/06 rounded-[18px] animate-pulse" />)}
+        </div>
+      ) : error ? (
+        <div className="bg-red-500/05 border border-red-500/10 rounded-[18px] p-8 text-center">
+          <AlertCircle className="h-10 w-10 text-red-500 mx-auto mb-4" />
+          <p className="text-red-500 font-bold">{error}</p>
+        </div>
+      ) : (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+          {filteredVehicles.map((v) => {
+            const image = v.images?.[0] || null;
+            const price = v.priceDaily || v.priceSelfDrive || v.priceWithinCity || 0;
+
+            return (
+              <div key={v.id} className="bg-[#17190e] border border-white/06 rounded-[18px] overflow-hidden hover:border-white/10 transition-all group flex flex-col">
+                {/* Vehicle Image */}
+                <div className="h-[150px] bg-[#1e2012] relative overflow-hidden flex items-center justify-center">
+                  {image ? (
+                    <Image src={image} alt={v.title} fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
+                  ) : (
+                    <Car className="h-12 w-12 text-white/10" />
+                  )}
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#17190e] to-transparent opacity-60" />
+
+                  <div className="absolute top-3 left-3">
+                    <span className={cn(
+                      "text-[10px] font-bold px-3 py-1 rounded-full uppercase tracking-wider flex items-center gap-1.5 backdrop-blur-md border border-white/10",
+                      v.isActive ? "bg-green-500/20 text-green-500" : "bg-white/10 text-white/40"
+                    )}>
+                      <div className={cn("w-1.5 h-1.5 rounded-full", v.isActive ? "bg-green-500" : "bg-white/40")} />
+                      {v.isActive ? "Active" : "Paused"}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Vehicle Body */}
+                <div className="p-4 pt-3 flex-1 flex flex-col">
+                  <div className="text-[10px] font-bold text-lime uppercase tracking-[0.1em] mb-1">
+                    {v.category?.name || "Unit"}
+                  </div>
+                  <h3 className="text-[15px] font-extrabold text-white tracking-tight truncate mb-1">
+                    {v.title}
+                  </h3>
+                  <div className="flex items-center gap-1 text-[12px] text-white/45 mb-4">
+                    <MapPin className="h-3 w-3" />
+                    {v.city?.name || "Location N/A"}
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5 mb-4">
+                    {v.seats && <span className="bg-white/06 text-[11px] text-white/45 px-[9px] py-[3px] rounded-[5px] font-medium">{v.seats} Seats</span>}
+                    {v.transmission && <span className="bg-white/06 text-[11px] text-white/45 px-[9px] py-[3px] rounded-[5px] font-medium capitalize">{v.transmission}</span>}
+                    {v.fuelType && <span className="bg-white/06 text-[11px] text-white/45 px-[9px] py-[3px] rounded-[5px] font-medium capitalize">{v.fuelType}</span>}
+                  </div>
+
+                  <div className="flex items-center justify-between mb-4">
+                    <div className="flex items-center gap-1.5 text-[11px] text-white/45">
+                      <Eye className="h-3.5 w-3.5" />
+                      {v.views || 0} views today
+                    </div>
+                  </div>
+
+                  <div className="mt-auto pt-4 border-t border-white/06 flex items-center justify-between">
+                    <div>
+                      <div className="text-[18px] font-black tracking-tight text-white flex items-baseline">
+                        <span className="text-[10px] text-lime uppercase mr-1">PKR</span>
+                        {price.toLocaleString()}
+                      </div>
+                      <div className="text-[11px] text-white/20">per day</div>
+                    </div>
+
+                    <div className="flex items-center gap-1.5">
+                      <Link
+                        href={`/vendor/vehicles/${v.id}/edit`}
+                        className="w-9 h-9 rounded-[10px] bg-white/04 border border-white/10 flex items-center justify-center text-white/40 hover:text-white transition-all shadow-sm"
+                        title="Edit"
+                      >
+                        <Pencil className="h-4 w-4" />
+                      </Link>
+                      <Link
+                        href={`/vendor/vehicles/calendar?vehicleId=${v.id}`}
+                        className="w-9 h-9 rounded-[10px] bg-white/04 border border-white/10 flex items-center justify-center text-white/40 hover:text-white transition-all shadow-sm"
+                        title="Availability"
+                      >
+                        <Calendar className="h-4 w-4" />
+                      </Link>
+                      <button
+                        onClick={() => toggleActive(v.id, v.isActive)}
+                        disabled={togglingId === v.id}
+                        className={cn(
+                          "w-9 h-9 rounded-[10px] border flex items-center justify-center transition-all shadow-sm",
+                          v.isActive
+                            ? "bg-white/04 border-white/10 text-white/40 hover:text-red-400"
+                            : "bg-lime/10 border-lime/20 text-lime"
+                        )}
+                        title={v.isActive ? "Pause" : "Activate"}
+                      >
+                        {v.isActive ? <Pause className="h-4 w-4" /> : <Play className="h-4 w-4" />}
+                      </button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            );
+          })}
+
+          {/* Add New CTA Card */}
+          <Link href="/vendor/vehicles/new" className="bg-[#17190e] border-2 border-dashed border-white/10 rounded-[18px] flex flex-col items-center justify-center min-h-[280px] group hover:border-lime/40 hover:bg-lime/[0.03] transition-all">
+            <div className="w-12 h-12 rounded-full bg-white/04 border border-white/10 flex items-center justify-center text-white/20 group-hover:text-lime group-hover:border-lime/30 transition-all mb-4">
+              <Plus className="h-6 w-6" />
+            </div>
+            <div className="text-[14px] font-bold text-white/45 group-hover:text-white transition-colors">Add Another Vehicle</div>
+            <div className="text-[12px] text-white/20 mt-1">No limit on listings</div>
+          </Link>
+        </div>
+      )}
+    </div>
   );
 }

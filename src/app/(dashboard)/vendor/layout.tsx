@@ -12,75 +12,61 @@ import {
   Settings,
   LogOut,
   Menu,
-  X,
-  ChevronRight,
+  Bell,
+  Wallet,
+  MessageSquare,
 } from "lucide-react";
 import { useAuth } from "@/contexts/auth-context";
 import { cn } from "@/lib/utils";
 import { VendorProtectedRoute } from "@/components/vendor/vendor-protected-route";
+import { NotificationBell } from "@/components/notification-bell";
 
-const navItems = [
-  { href: "/vendor", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/vendor/bookings", label: "Bookings", icon: CalendarCheck },
-  { href: "/vendor/vehicles", label: "Fleet", icon: Car },
-  { href: "/vendor/routes", label: "Routes", icon: Map },
+const NAV_MAIN = [
+  { href: "/vendor", label: "Overview", icon: LayoutDashboard },
+  { href: "/vendor/bookings", label: "Bookings", icon: CalendarCheck, badge: 2 },
+  { href: "/vendor/messages", label: "Messages", icon: MessageSquare },
+  { href: "/vendor/vehicles", label: "Vehicles", icon: Car },
+  { href: "/vendor/vehicles/calendar", label: "Availability", icon: Map },
 ];
 
-export default function VendorLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+const NAV_ACCOUNT = [
+  { href: "/vendor/earnings", label: "Earnings", icon: Wallet },
+  { href: "/vendor/notifications", label: "Notifications", icon: Bell, badge: 5 },
+  { href: "/vendor/settings", label: "Settings", icon: Settings },
+];
+
+export default function VendorLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { user, signOut, session, loading } = useAuth();
+  const { user, signOut, session } = useAuth();
+
   const [vendorLogo, setVendorLogo] = useState<string | null>(null);
-  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+  const [vendorName, setVendorName] = useState<string | null>(null);
+  const [vendorCity, setVendorCity] = useState<string | null>("Lahore, PK");
+  const [mobileOpen, setMobileOpen] = useState(false);
 
+  // Fetch vendor profile
   useEffect(() => {
-    const fetchVendorLogo = async () => {
+    const load = async () => {
       if (!user || !session) return;
-
-      // Don't fetch if user is admin
-      const role = user.user_metadata?.role;
-      if (role === "admin") return;
-
       try {
         const res = await fetch("/api/vendor/profile", {
-          headers: {
-            ...(session?.access_token
-              ? { Authorization: `Bearer ${session.access_token}` }
-              : {}),
-          },
+          headers: session.access_token
+            ? { Authorization: `Bearer ${session.access_token}` } as HeadersInit
+            : {} as HeadersInit,
         });
         if (res.ok) {
-          const data = await res.json();
-          if (data.logo) {
-            setVendorLogo(data.logo);
-          }
+          const d = await res.json();
+          if (d.logo) setVendorLogo(d.logo);
+          if (d.name) setVendorName(d.name);
+          if (d.city?.name) setVendorCity(`${d.city.name}, PK`);
         }
-      } catch (error) {
-        // Ignore errors
-      }
+      } catch { /* silent */ }
     };
-
-    if (user) {
-      fetchVendorLogo();
-    }
+    if (user) load();
   }, [user, session]);
 
-  // Get current nav item label for mobile header
-  const currentItem = navItems.find(
-    (item) =>
-      pathname === item.href ||
-      (item.href !== "/vendor" && pathname.startsWith(item.href))
-  );
-
-  // Close mobile menu when pathname changes
-  useEffect(() => {
-    // eslint-disable-next-line react-hooks/set-state-in-effect
-    setIsMobileMenuOpen(false);
-  }, [pathname]);
+  useEffect(() => { setMobileOpen(false); }, [pathname]);
 
   const handleLogout = async () => {
     await signOut();
@@ -88,222 +74,160 @@ export default function VendorLayout({
     router.refresh();
   };
 
-  // Format user display - convert dummy email to phone number format
   const getUserDisplay = () => {
-    if (!user?.email) return "Your vendor account";
-
-    // Check if it's a dummy email (phone-XXXXXXXXXX@rentnow.local)
-    if (
-      user.email.includes("@rentnow.local") &&
-      user.email.startsWith("phone-")
-    ) {
-      // Extract phone number from dummy email
-      const phoneMatch = user.email.match(/^phone-(\d+)@rentnow\.local$/);
-      if (phoneMatch && phoneMatch[1]) {
-        const phone = phoneMatch[1];
-        // Convert 923059991234 to 03059991234
-        if (phone.startsWith("92") && phone.length === 12) {
-          return "0" + phone.substring(2);
-        }
-        return phone;
-      }
+    if (!user?.email) return "Agency";
+    if (user.email.includes("@rentnow.local") && user.email.startsWith("phone-")) {
+      const m = user.email.match(/^phone-(\d+)@rentnow\.local$/);
+      if (m?.[1]) return "0" + m[1].slice(2);
     }
-
-    // Return actual email if not a dummy
-    return user.email;
+    return user.email.split("@")[0];
   };
+
+  const initials = (vendorName ?? getUserDisplay()).charAt(0).toUpperCase();
+
+  const getPageTitle = () => {
+    if (pathname === "/vendor") return "Dashboard Overview";
+    if (pathname === "/vendor/bookings") return "Reservations";
+    if (pathname === "/vendor/vehicles") return "Fleet Management";
+    if (pathname === "/vendor/vehicles/calendar") return "Availability Calendar";
+    if (pathname === "/vendor/earnings") return "Financial Analytics";
+    if (pathname === "/vendor/notifications") return "Notification Center";
+    if (pathname === "/vendor/settings") return "Agency Settings";
+    return "Vendor Portal";
+  };
+
+  const NavItem = ({ href, label, icon: Icon, badge }: any) => {
+    const active = pathname === href || (href !== "/vendor" && pathname.startsWith(href));
+    return (
+      <Link href={href}
+        className={cn(
+          "flex items-center gap-[11px] px-[10px] py-[10px] rounded-[10px] text-[13px] font-medium transition-all relative",
+          active
+            ? "bg-lime/10 text-lime"
+            : "text-white/45 hover:text-white hover:bg-white/06"
+        )}
+      >
+        {active && (
+          <div className="absolute left-0 top-1/2 -translate-y-1/2 w-[3px] h-5 bg-lime rounded-r-[3px]" />
+        )}
+        <Icon className={cn("h-4 w-4", active ? "text-lime" : "text-white/30")} />
+        {label}
+        {badge && (
+          <span className={cn(
+            "ml-auto text-[10px] font-bold px-[7px] py-[2px] rounded-full",
+            label === "Notifications" ? "bg-red-500 text-white" : "bg-lime text-ink"
+          )}>
+            {badge}
+          </span>
+        )}
+      </Link>
+    );
+  };
+
+  const SidebarContent = () => (
+    <div className="flex flex-col h-full">
+      {/* Sidebar Header */}
+      <div className="p-5 pb-0">
+        <Link href="/" className="font-black text-[18px] tracking-tighter text-white">
+          Rent<em className="text-lime not-italic">Now</em>PK
+        </Link>
+        <div className="text-[10px] font-bold text-white/20 uppercase tracking-[0.1em] mt-0.5 pb-5 border-b border-white/06">
+          Agency Dashboard
+        </div>
+      </div>
+
+      {/* Main Nav */}
+      <div className="px-3 py-4 flex flex-col gap-1">
+        <div className="text-[10px] font-bold text-white/20 uppercase tracking-[0.12em] px-2 mb-1.5">MAIN</div>
+        {NAV_MAIN.map(item => <NavItem key={item.href} {...item} />)}
+      </div>
+
+      <div className="h-px bg-white/06 mx-4 my-2" />
+
+      {/* Account Nav */}
+      <div className="px-3 py-2 flex flex-col gap-1">
+        <div className="text-[10px] font-bold text-white/20 uppercase tracking-[0.12em] px-2 mb-1.5">ACCOUNT</div>
+        {NAV_ACCOUNT.map(item => <NavItem key={item.href} {...item} />)}
+      </div>
+
+      {/* Sidebar Bottom */}
+      <div className="mt-auto p-3">
+        <div className="bg-[#17190e] border border-white/06 rounded-[18px] p-[14px]">
+          <div className="w-9 h-9 rounded-full bg-lime/10 border-[1.5px] border-lime/30 flex items-center justify-center text-lime font-bold text-base mb-2.5 overflow-hidden relative">
+            {vendorLogo ? (
+              <Image src={vendorLogo} alt="Logo" fill className="object-cover" />
+            ) : initials}
+          </div>
+          <div className="text-[13px] font-bold text-white mb-0.5 truncate">{vendorName ?? "Your Agency"}</div>
+          <div className="text-[11px] text-white/45 truncate">{vendorCity ?? "Lahore, PK"}</div>
+          <div className="flex items-center gap-1.5 text-[11px] font-semibold text-green-500 mt-1.5">
+            <div className="w-1.5 h-1.5 rounded-full bg-green-500" />
+            Active Agency
+          </div>
+        </div>
+
+        <button onClick={handleLogout} className="w-full flex items-center gap-2 px-[10px] py-[9px] text-[13px] text-white/20 hover:text-red-400 hover:bg-red-500/10 rounded-[10px] mt-2.5 transition-all group">
+          <LogOut className="h-4 w-4 group-hover:translate-x-0.5 transition-transform" />
+          Sign Out
+        </button>
+      </div>
+    </div>
+  );
 
   return (
     <VendorProtectedRoute>
-      <div className="flex bg-slate-50 mt-16 flex-col md:flex-row md:h-[calc(100vh-64px)] md:overflow-hidden">
-        {/* Mobile Header */}
-        <header className="fixed top-0 left-0 right-0 z-50 flex h-14 items-center justify-between border-b bg-black px-4 md:hidden">
-          <Link href="/" className="flex items-center gap-2">
-            <Image
-              src="/logo.svg"
-              alt="RentNow"
-              width={32}
-              height={32}
-              className="h-8 w-auto"
-            />
-            <span className="text-xl font-bold tracking-tight text-white">
-              RentNow
-            </span>
-          </Link>
-          <div className="flex items-center gap-2">
-            {currentItem && (
-              <span className="text-xs font-medium text-slate-400 bg-slate-800 px-2 py-0.5 rounded">
-                {currentItem.label}
-              </span>
-            )}
-            <button
-              type="button"
-              className="rounded-md p-2 text-white hover:bg-slate-800"
-              onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
-            >
-              {isMobileMenuOpen ? (
-                <X className="h-6 w-6" />
-              ) : (
-                <Menu className="h-6 w-6" />
-              )}
+      <div className="flex min-h-screen bg-[#0b0c08] text-white font-sans selection:bg-lime selection:text-ink">
+
+        {/* Desktop Sidebar */}
+        <aside className="fixed inset-y-0 left-0 w-[240px] bg-[#111209] border-r border-white/06 z-50 hidden md:block">
+          <SidebarContent />
+        </aside>
+
+        {/* Topbar */}
+        <header className="fixed top-0 left-0 md:left-[240px] right-0 h-[60px] bg-[#0b0c08]/92 backdrop-blur-[20px] border-b border-white/06 flex items-center justify-between px-8 z-40">
+          <div className="flex items-center gap-4">
+            <button onClick={() => setMobileOpen(true)} className="md:hidden w-10 h-10 flex items-center justify-center rounded-xl bg-white/04 border border-white/08 text-white/60 hover:text-white transition-all">
+              <Menu className="h-4 w-4" />
             </button>
+            <h1 className="text-[17px] font-extrabold tracking-tight text-white">{getPageTitle()}</h1>
+          </div>
+
+          <div className="flex items-center gap-3">
+            <NotificationBell />
+            
+            <Link 
+              href="/list-a-car" 
+              className="hidden sm:flex items-center gap-2 bg-lime text-ink px-[18px] py-[9px] rounded-full text-[13px] font-bold hover:bg-[#d4ff1a] transition-all shadow-lg shadow-lime/10"
+            >
+              List a Car
+            </Link>
+
+            <Link 
+              href="/customer/bookings"
+              className="hidden md:flex items-center gap-2 bg-white/05 border border-white/10 px-4 py-2 rounded-full text-[12px] font-bold hover:bg-white/10 transition-all text-white/70"
+            >
+              Switch to Customer
+            </Link>
+
+            <div className="w-9 h-9 rounded-full bg-lime/10 border-[1.5px] border-lime/30 flex items-center justify-center text-lime font-bold text-[15px] cursor-pointer relative overflow-hidden active:scale-95 transition-transform">
+              {vendorLogo ? (
+                <Image src={vendorLogo} alt="Avatar" fill className="object-cover" />
+              ) : initials}
+            </div>
           </div>
         </header>
 
-        {/* Mobile Drawer Backdrop */}
-        {isMobileMenuOpen && (
-          <div
-            className="fixed inset-0 top-0 z-[60] bg-black/50 backdrop-blur-sm md:hidden"
-            onClick={() => setIsMobileMenuOpen(false)}
-          />
+        {/* Mobile Sidebar Overlay */}
+        {mobileOpen && (
+          <div className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[60] md:hidden" onClick={() => setMobileOpen(false)}>
+            <div className="w-[240px] h-full bg-[#111209] border-r border-white/06 shadow-2xl" onClick={e => e.stopPropagation()}>
+              <SidebarContent />
+            </div>
+          </div>
         )}
 
-        {/* Mobile Drawer / Desktop Sidebar */}
-        <aside
-          className={cn(
-            "fixed inset-y-0 left-0 top-0 z-[70] w-full transform bg-white transition-transform duration-300 ease-in-out md:static md:z-30 md:flex md:w-60 md:translate-x-0 md:flex-col md:border-r md:bg-white md:shadow-sm md:px-4 md:py-6",
-            isMobileMenuOpen
-              ? "translate-x-0"
-              : "-translate-x-full md:translate-x-0"
-          )}
-        >
-          {/* Mobile Drawer Header Section */}
-          <div className="flex h-20 items-center justify-between bg-black px-6 md:hidden">
-            <Link
-              href="/"
-              className="flex items-center gap-2"
-              onClick={() => setIsMobileMenuOpen(false)}
-            >
-              <Image
-                src="/logo.svg"
-                alt="RentNow"
-                width={40}
-                height={40}
-                className="h-10 w-auto"
-              />
-              <span className="text-2xl font-bold tracking-tight text-white font-oranienbaum">
-                RentNow
-              </span>
-            </Link>
-            <button
-              onClick={() => setIsMobileMenuOpen(false)}
-              className="rounded-full p-2 text-white hover:bg-slate-800 transition-colors"
-            >
-              <X className="h-6 w-6" />
-            </button>
-          </div>
-
-          <div className="flex flex-col h-full overflow-y-auto px-6 py-4 md:p-0">
-            <div className="mb-8 flex items-center gap-3 px-2 md:mt-0 mt-4">
-              <div className="relative flex h-12 w-12 items-center justify-center rounded-full bg-primary text-sm font-semibold text-white overflow-hidden shadow-sm">
-                {vendorLogo ? (
-                  <Image
-                    src={vendorLogo}
-                    alt="Vendor logo"
-                    fill
-                    className="object-cover"
-                  />
-                ) : (
-                  getUserDisplay().charAt(0).toUpperCase()
-                )}
-              </div>
-              <div className="flex flex-col">
-                <span className="text-sm font-semibold">Vendor Admin</span>
-                <span className="text-[11px] text-muted-foreground">
-                  {getUserDisplay()}
-                </span>
-              </div>
-            </div>
-
-            <nav className="flex-1 space-y-0.5 text-base md:text-sm">
-              {navItems.map((item) => {
-                const Icon = item.icon;
-                const isActive =
-                  pathname === item.href ||
-                  (item.href !== "/vendor" && pathname.startsWith(item.href));
-
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className={cn(
-                      "flex items-center justify-between group rounded-lg px-3 py-4 md:py-2.5 transition-all md:hover:bg-slate-50 border-b border-slate-100 md:border-none",
-                      isActive
-                        ? "bg-primary/20 text-primary md:bg-primary/20"
-                        : "text-slate-600 hover:text-foreground"
-                    )}
-                  >
-                    <div className="flex items-center gap-3">
-                      <Icon
-                        className={cn(
-                          "h-5 w-5 md:h-4 md:w-4",
-                          isActive && "text-primary"
-                        )}
-                      />
-                      <span className="font-medium">{item.label}</span>
-                    </div>
-                    <ChevronRight
-                      className={cn(
-                        "h-4 w-4 text-slate-300 transition-transform group-hover:translate-x-0.5 md:hidden",
-                        isActive && "text-primary/60"
-                      )}
-                    />
-                  </Link>
-                );
-              })}
-            </nav>
-
-            {/* Settings and Logout at bottom */}
-            <div className="mt-auto space-y-0.5 border-t pt-4">
-              <Link
-                href="/vendor/settings"
-                className={cn(
-                  "flex items-center justify-between group rounded-lg px-3 py-4 md:py-2.5 md:text-sm transition-all md:hover:bg-slate-50 border-b border-slate-100 md:border-none",
-                  pathname === "/vendor/settings"
-                    ? "bg-primary/20 text-primary"
-                    : "text-slate-600 hover:text-foreground"
-                )}
-              >
-                <div className="flex items-center gap-3">
-                  <Settings
-                    className={cn(
-                      "h-5 w-5 md:h-4 md:w-4",
-                      pathname === "/vendor/settings" && "text-primary"
-                    )}
-                  />
-                  <span className="font-medium">Settings</span>
-                </div>
-                <ChevronRight className="h-4 w-4 text-slate-300 md:hidden" />
-              </Link>
-              <button
-                type="button"
-                className="flex w-full items-center justify-between group rounded-lg px-3 py-4 md:py-2.5 md:text-sm text-slate-600 transition-all md:hover:bg-slate-50 border-b border-slate-100 md:border-none"
-                onClick={handleLogout}
-              >
-                <div className="flex items-center gap-3">
-                  <LogOut className="h-5 w-5 md:h-4 md:w-4" />
-                  <span className="font-medium">Logout</span>
-                </div>
-                <ChevronRight className="h-4 w-4 text-slate-300 md:hidden" />
-              </button>
-            </div>
-
-            <div className="mt-8 hidden text-[11px] text-muted-foreground md:block">
-              <p className="px-2">
-                Need help?{" "}
-                <Link
-                  href="/contact"
-                  className="font-medium text-primary hover:underline"
-                >
-                  Contact support
-                </Link>
-              </p>
-            </div>
-          </div>
-        </aside>
-
-        {/* Main content */}
-        <main className="flex-1 mt-14 md:mt-0 md:overflow-y-auto">
+        {/* Main Content Area */}
+        <main className="flex-1 md:ml-[240px] mt-[60px] p-[28px_32px] min-h-[calc(100vh-60px)] relative">
           {children}
         </main>
       </div>

@@ -11,8 +11,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu'
-import { SlidersHorizontal, X, ChevronDown } from 'lucide-react'
-import Image from 'next/image'
+import { SlidersHorizontal, X, ChevronDown, Check } from 'lucide-react'
 
 interface SearchFiltersProps {
   citySlug?: string
@@ -150,7 +149,7 @@ export function SearchFilters({
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="outline"
-                  className="w-full justify-between bg-background text-foreground"
+                  className="w-full justify-between bg-ink3 text-foreground border-w06"
                 >
                   <span className="truncate">
                     {selectedTown ? selectedTown.name : 'All towns'}
@@ -158,16 +157,14 @@ export function SearchFilters({
                   <ChevronDown className="h-4 w-4 opacity-50" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-(--radix-dropdown-menu-trigger-width) max-h-[300px] overflow-y-auto">
+              <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width] max-h-[300px] overflow-y-auto">
                 <DropdownMenuItem
                   onClick={() => setTownSlug('')}
                   className="cursor-pointer"
                 >
-                  {!townSlug ? (
-                    <Image src={'/icons/checked-checkbox.svg'} alt="All towns" width={16} height={16} className="h-4 w-4 mr-2" />
-                  ) : (
-                    <Image src={'/icons/unchecked-checkbox.svg'} alt="All towns" width={16} height={16} className="h-4 w-4 mr-2" />
-                  )}
+                  <span className={townSlug === '' ? "text-lime mr-2" : "text-w45 mr-2"}>
+                    <Check className="h-4 w-4" />
+                  </span>
                   <span>All towns</span>
                 </DropdownMenuItem>
                 {towns.map((town) => (
@@ -176,11 +173,9 @@ export function SearchFilters({
                     onClick={() => setTownSlug(town.slug)}
                     className="cursor-pointer"
                   >
-                    {townSlug === town.slug ? (
-                      <Image src={'/icons/checked-checkbox.svg'} alt={town.name} width={16} height={16} className="h-4 w-4 mr-2" />
-                    ) : (
-                      <Image src={'/icons/unchecked-checkbox.svg'} alt={town.name} width={16} height={16} className="h-4 w-4 mr-2" />
-                    )}
+                    <span className={townSlug === town.slug ? "text-lime mr-2" : "text-w45 mr-2"}>
+                      <Check className="h-4 w-4" />
+                    </span>
                     <span>{town.name}</span>
                   </DropdownMenuItem>
                 ))}
@@ -199,7 +194,7 @@ export function SearchFilters({
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="outline"
-                  className="w-full justify-between bg-background text-foreground"
+                  className="w-full justify-between bg-ink3 text-foreground border-w06"
                 >
                   <span className="truncate">
                     {selectedBrand ? selectedBrand.name : 'All brands'}
@@ -207,19 +202,17 @@ export function SearchFilters({
                   <ChevronDown className="h-4 w-4 opacity-50" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-(--radix-dropdown-menu-trigger-width) max-h-[300px] overflow-y-auto">
+              <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width] max-h-[300px] overflow-y-auto">
                 <DropdownMenuItem
                   onClick={() => {
                     setBrandSlug('')
-                    setVehicleSlug('') // Reset vehicle when brand changes
+                    setVehicleSlug('')
                   }}
                   className="cursor-pointer"
                 >
-                  {!brandSlug ? (
-                    <Image src={'/icons/checked-checkbox.svg'} alt="All brands" width={16} height={16} className="h-4 w-4 mr-2" />
-                  ) : (
-                    <Image src={'/icons/unchecked-checkbox.svg'} alt="All brands" width={16} height={16} className="h-4 w-4 mr-2" />
-                  )}
+                  <span className={brandSlug === '' ? "text-lime mr-2" : "text-w45 mr-2"}>
+                    <Check className="h-4 w-4" />
+                  </span>
                   <span>All brands</span>
                 </DropdownMenuItem>
                 {brands.map((brand) => (
@@ -227,15 +220,13 @@ export function SearchFilters({
                     key={brand.id}
                     onClick={() => {
                       setBrandSlug(brand.slug)
-                      setVehicleSlug('') // Reset vehicle when brand changes
+                      setVehicleSlug('')
                     }}
                     className="cursor-pointer"
                   >
-                    {brandSlug === brand.slug ? (
-                      <Image src={'/icons/checked-checkbox.svg'} alt={brand.name} width={16} height={16} className="h-4 w-4 mr-2" />
-                    ) : (
-                      <Image src={'/icons/unchecked-checkbox.svg'} alt={brand.name} width={16} height={16} className="h-4 w-4 mr-2" />
-                    )}
+                    <span className={brandSlug === brand.slug ? "text-lime mr-2" : "text-w45 mr-2"}>
+                      <Check className="h-4 w-4" />
+                    </span>
                     <span>{brand.name}</span>
                   </DropdownMenuItem>
                 ))}
@@ -254,7 +245,7 @@ export function SearchFilters({
               <DropdownMenuTrigger asChild>
                 <Button
                   variant="outline"
-                  className="w-full justify-between bg-background text-foreground"
+                  className="w-full justify-between bg-ink3 text-foreground border-w06"
                   disabled={!brandSlug && brands.length > 0}
                 >
                   <span className="truncate">
@@ -263,16 +254,14 @@ export function SearchFilters({
                   <ChevronDown className="h-4 w-4 opacity-50" />
                 </Button>
               </DropdownMenuTrigger>
-              <DropdownMenuContent className="w-(--radix-dropdown-menu-trigger-width) max-h-[300px] overflow-y-auto">
+              <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width] max-h-[300px] overflow-y-auto">
                 <DropdownMenuItem
                   onClick={() => setVehicleSlug('')}
                   className="cursor-pointer"
                 >
-                  {!vehicleSlug ? (
-                    <Image src={'/icons/checked-checkbox.svg'} alt="All models" width={16} height={16} className="h-4 w-4 mr-2" />
-                  ) : (
-                    <Image src={'/icons/unchecked-checkbox.svg'} alt="All models" width={16} height={16} className="h-4 w-4 mr-2" />
-                  )}
+                  <span className={vehicleSlug === '' ? "text-lime mr-2" : "text-w45 mr-2"}>
+                    <Check className="h-4 w-4" />
+                  </span>
                   <span>All models</span>
                 </DropdownMenuItem>
                 {filteredVehicleModels.map((vehicle) => (
@@ -281,11 +270,9 @@ export function SearchFilters({
                     onClick={() => setVehicleSlug(vehicle.slug)}
                     className="cursor-pointer"
                   >
-                    {vehicleSlug === vehicle.slug ? (
-                      <Image src={'/icons/checked-checkbox.svg'} alt={vehicle.name} width={16} height={16} className="h-4 w-4 mr-2" />
-                    ) : (
-                      <Image src={'/icons/unchecked-checkbox.svg'} alt={vehicle.name} width={16} height={16} className="h-4 w-4 mr-2" />
-                    )}
+                    <span className={vehicleSlug === vehicle.slug ? "text-lime mr-2" : "text-w45 mr-2"}>
+                      <Check className="h-4 w-4" />
+                    </span>
                     <span>{vehicle.name}</span>
                   </DropdownMenuItem>
                 ))}
@@ -301,7 +288,7 @@ export function SearchFilters({
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
-                className="w-full justify-between bg-background text-foreground"
+                className="w-full justify-between bg-ink3 text-foreground border-w06"
               >
                 <span className="truncate">
                   {fuelType || 'All fuel types'}
@@ -309,16 +296,14 @@ export function SearchFilters({
                 <ChevronDown className="h-4 w-4 opacity-50" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-(--radix-dropdown-menu-trigger-width)">
+            <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width]">
               <DropdownMenuItem
                 onClick={() => setFuelType('')}
                 className="cursor-pointer"
               >
-                {!fuelType ? (
-                  <Image src={'/icons/checked-checkbox.svg'} alt="All fuel types" width={16} height={16} className="h-4 w-4 mr-2" />
-                ) : (
-                  <Image src={'/icons/unchecked-checkbox.svg'} alt="All fuel types" width={16} height={16} className="h-4 w-4 mr-2" />
-                )}
+                <span className={fuelType === '' ? "text-lime mr-2" : "text-w45 mr-2"}>
+                  <Check className="h-4 w-4" />
+                </span>
                 <span>All fuel types</span>
               </DropdownMenuItem>
               {['PETROL', 'DIESEL', 'ELECTRIC', 'HYBRID', 'CNG'].map((type) => (
@@ -327,11 +312,9 @@ export function SearchFilters({
                   onClick={() => setFuelType(type)}
                   className="cursor-pointer"
                 >
-                  {fuelType === type ? (
-                    <Image src={'/icons/checked-checkbox.svg'} alt={type} width={16} height={16} className="h-4 w-4 mr-2" />
-                  ) : (
-                    <Image src={'/icons/unchecked-checkbox.svg'} alt={type} width={16} height={16} className="h-4 w-4 mr-2" />
-                  )}
+                  <span className={fuelType === type ? "text-lime mr-2" : "text-w45 mr-2"}>
+                    <Check className="h-4 w-4" />
+                  </span>
                   <span>{type}</span>
                 </DropdownMenuItem>
               ))}
@@ -346,7 +329,7 @@ export function SearchFilters({
             <DropdownMenuTrigger asChild>
               <Button
                 variant="outline"
-                className="w-full justify-between bg-background text-foreground"
+                className="w-full justify-between bg-ink3 text-foreground border-w06"
               >
                 <span className="truncate">
                   {transmission || 'All transmissions'}
@@ -354,16 +337,14 @@ export function SearchFilters({
                 <ChevronDown className="h-4 w-4 opacity-50" />
               </Button>
             </DropdownMenuTrigger>
-            <DropdownMenuContent className="w-(--radix-dropdown-menu-trigger-width)">
+            <DropdownMenuContent className="w-[--radix-dropdown-menu-trigger-width]">
               <DropdownMenuItem
                 onClick={() => setTransmission('')}
                 className="cursor-pointer"
               >
-                {!transmission ? (
-                  <Image src={'/icons/checked-checkbox.svg'} alt="All transmissions" width={16} height={16} className="h-4 w-4 mr-2" />
-                ) : (
-                  <Image src={'/icons/unchecked-checkbox.svg'} alt="All transmissions" width={16} height={16} className="h-4 w-4 mr-2" />
-                )}
+                <span className={transmission === '' ? "text-lime mr-2" : "text-w45 mr-2"}>
+                  <Check className="h-4 w-4" />
+                </span>
                 <span>All transmissions</span>
               </DropdownMenuItem>
               {['MANUAL', 'AUTOMATIC'].map((type) => (
@@ -372,11 +353,9 @@ export function SearchFilters({
                   onClick={() => setTransmission(type)}
                   className="cursor-pointer"
                 >
-                  {transmission === type ? (
-                    <Image src={'/icons/checked-checkbox.svg'} alt={type} width={16} height={16} className="h-4 w-4 mr-2" />
-                  ) : (
-                    <Image src={'/icons/unchecked-checkbox.svg'} alt={type} width={16} height={16} className="h-4 w-4 mr-2" />
-                  )}
+                  <span className={transmission === type ? "text-lime mr-2" : "text-w45 mr-2"}>
+                    <Check className="h-4 w-4" />
+                  </span>
                   <span>{type}</span>
                 </DropdownMenuItem>
               ))}

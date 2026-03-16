@@ -62,10 +62,21 @@ export default async function DynamicKeywordPage({ params }: PageProps) {
     resolved.keyword &&
     resolved.city
   ) {
+    // NEW: Fetch all data needed for the premium city landing page
+    const [cityStats, towns, searchResult] = await Promise.all([
+      import("@/lib/data").then(m => m.getCityStatsBySlug(resolved.city!.slug)),
+      import("@/lib/data").then(m => m.getTownsByCity(resolved.city!.id)),
+      import("@/lib/data").then(m => m.searchVehicles({ citySlug: resolved.city!.slug, limit: 12 }))
+    ]);
+
     content = (
       <CityLandingPage
         city={resolved.city.slug}
+        cityName={resolved.city.name}
         keyword={resolved.keyword.slug}
+        cityStats={cityStats || undefined}
+        towns={towns}
+        vehicles={searchResult.vehicles}
       />
     );
   } else if (

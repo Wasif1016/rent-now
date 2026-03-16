@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { logActivity } from "@/lib/services/activity-log.service";
+import { createNotification } from "@/lib/services/notification.service";
+import { NotificationType } from "@prisma/client";
 
 export async function GET(
   request: NextRequest,
@@ -83,6 +85,7 @@ export async function PATCH(
       "priceOutOfCity",
       "isAvailable",
       "status",
+      "rejectionReason",
     ];
 
     allowedFields.forEach((field) => {
@@ -105,6 +108,28 @@ export async function PATCH(
         updatedFields: Object.keys(updateData),
       },
     });
+
+    // Handle notifications based on status change
+    if (updateData.status === 'PUBLISHED') {
+      await createNotification({
+        vendorId: vehicle.vendorId,
+        type: NotificationType.VEHICLE_APPROVED,
+        title: "Vehicle Approved",
+        message: `Your vehicle "${vehicle.title}" has been approved and is now live on the platform.`,
+        vehicleId: vehicle.id,
+      });
+    } else if (updateData.status === 'REJECTED') {
+      await createNotification({
+        vendorId: vehicle.vendorId,
+        type: NotificationType.VEHICLE_REJECTED,
+        title: "Vehicle Rejected",
+        message: `Your vehicle "${vehicle.title}" was rejected. Reason: ${updateData.rejectionReason || "Please review our guidelines and resubmit."}`,
+        vehicleId: vehicle.id,
+        metadata: {
+          rejectionReason: updateData.rejectionReason
+        }
+      });
+    }
 
     return NextResponse.json(vehicle);
   } catch (error: any) {

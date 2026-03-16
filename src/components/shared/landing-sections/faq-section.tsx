@@ -1,39 +1,44 @@
-import { HelpCircle } from "lucide-react";
+"use client";
 
-interface FAQ {
-  q: string;
-  a: string;
-}
+import { useState } from "react";
+import { ChevronDown } from "lucide-react";
 
-interface FAQSectionProps {
-  title: string;
-  subtitle?: string;
-  faqs: FAQ[];
-}
+interface FAQ { q: string; a: string }
+interface FAQSectionProps { title: string; subtitle?: string; faqs: FAQ[] }
 
 export function FAQSection({ title, subtitle, faqs }: FAQSectionProps) {
+  const [open, setOpen] = useState<number | null>(0);
+
   return (
-    <section className="relative py-16 lg:py-24 bg-foreground/5 overflow-hidden">
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
-        <div className="text-center mb-12">
-          <h2 className="text-3xl lg:text-4xl xl:text-5xl font-extrabold text-foreground mb-4">
-            {title}
-          </h2>
-          {subtitle && <p className="text-foreground/80">{subtitle}</p>}
+    <section className="relative bg-ink py-16 lg:py-24 overflow-hidden">
+      <div className="max-w-3xl mx-auto px-5 sm:px-8">
+        <div className="text-center mb-10 lg:mb-12">
+          <p className="text-lime text-xs font-bold uppercase tracking-[0.15em] mb-3">FAQ</p>
+          <h2 className="text-3xl lg:text-4xl font-black tracking-tight text-white mb-3">{title}</h2>
+          {subtitle && <p className="text-white/50 text-base leading-relaxed">{subtitle}</p>}
         </div>
-        <div className="grid gap-4">
-          {faqs.map((faq, i) => (
-            <div
-              key={i}
-              className="group bg-background p-6 border-2 border-foreground/20 hover:border-foreground/40 transition-all duration-500 ease-in-out"
-            >
-              <h3 className="flex items-start gap-3 text-lg font-semibold text-foreground mb-2">
-                <HelpCircle className="h-5 w-5 text-foreground/60 shrink-0 mt-0.5" />
-                {faq.q}
-              </h3>
-              <p className="text-base text-foreground/70 pl-8 leading-relaxed">{faq.a}</p>
-            </div>
-          ))}
+
+        <div className="flex flex-col gap-2">
+          {faqs.map((faq, i) => {
+            const isOpen = open === i;
+            return (
+              <div key={i}
+                className={`border rounded-xl overflow-hidden transition-colors duration-200 ${isOpen ? "border-lime/25 bg-ink3" : "border-white/06 bg-ink2 hover:border-white/12"}`}>
+                <button
+                  onClick={() => setOpen(isOpen ? null : i)}
+                  className="w-full flex items-center justify-between gap-4 px-5 py-4 text-left"
+                  aria-expanded={isOpen}>
+                  <span className={`text-sm font-semibold leading-snug transition-colors ${isOpen ? "text-white" : "text-white/70"}`}>{faq.q}</span>
+                  <ChevronDown className={`h-4 w-4 shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180 text-lime" : "text-white/30"}`} />
+                </button>
+                {isOpen && (
+                  <div className="px-5 pb-5 border-t border-lime/10">
+                    <p className="text-sm text-white/55 leading-relaxed pt-4">{faq.a}</p>
+                  </div>
+                )}
+              </div>
+            );
+          })}
         </div>
       </div>
     </section>

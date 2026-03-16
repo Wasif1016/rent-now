@@ -3,6 +3,9 @@ import { prisma } from "@/lib/prisma";
 import { Prisma, VehicleStatus } from "@prisma/client";
 import { getServerSession } from "@/lib/auth";
 import { getOrCreateVendor } from "@/lib/vendor";
+import { sendAdminVehicleNotification } from "@/lib/email";
+import { createNotification } from "@/lib/services/notification.service";
+import { NotificationType } from "@prisma/client";
 
 export async function GET(request: NextRequest) {
   try {
@@ -47,7 +50,7 @@ export async function GET(request: NextRequest) {
       },
     });
 
-    return NextResponse.json(vehicles, { status: 200 });
+    return NextResponse.json({ vehicles }, { status: 200 });
   } catch (error) {
     console.error("Error fetching vehicles:", error);
     return NextResponse.json(
@@ -168,9 +171,16 @@ export async function POST(request: NextRequest) {
         priceMonthly: priceMonthly ? Number(priceMonthly) : null,
         priceWithinCity: priceWithinCity ? Number(priceWithinCity) : null,
         priceOutOfCity: priceOutOfCity ? Number(priceOutOfCity) : null,
-        isAvailable: vehicleStatus === "PUBLISHED" ? true : false,
-        status: vehicleStatus,
+        isAvailable: false, // New vehicles are pending approval
+        status: "DRAFT", // Start as draft/pending
       },
+    });
+
+    // Send email to admin
+    await sendAdminVehicleNotification({
+      vendorName: vendor.name,
+      vehicleTitle: vehicle.title,
+      vehicleId: vehicle.id,
     });
 
     return NextResponse.json(vehicle, { status: 201 });

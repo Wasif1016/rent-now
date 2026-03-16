@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from "next/server";
-import { supabaseAdmin } from "@/lib/supabase-admin";
+import { createAdminSupabase } from "@/lib/supabase/server";
 
 export async function POST(request: NextRequest) {
   try {
@@ -13,13 +13,15 @@ export async function POST(request: NextRequest) {
     }
 
     // Create user with auto-confirmed email
+    const supabaseAdmin = createAdminSupabase();
     const { data, error } = await supabaseAdmin.auth.admin.createUser({
       email,
       password,
       email_confirm: true, // Auto-verify email to bypass SMTP errors/limits
       user_metadata: {
         ...metadata,
-        user_type: "vendor",
+        user_type: metadata.role || "vendor", // Fallback to vendor if no role provided
+        role: metadata.role || "vendor",
       },
     });
 
@@ -33,7 +35,7 @@ export async function POST(request: NextRequest) {
       user: data.user,
       message: "Account created and verified successfully",
     });
-  } catch (error: any) {
+  } catch (error: unknown) {
     console.error("Signup API Route Error:", error);
     return NextResponse.json(
       { error: "Internal server error during signup" },

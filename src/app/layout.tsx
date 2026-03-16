@@ -1,6 +1,6 @@
 import "./globals.css";
 import type { Metadata } from "next";
-import { Oranienbaum, Schibsted_Grotesk } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif } from "next/font/google";
 import { MainHeader } from "@/components/layout/main-header";
 import { AuthProvider } from "@/contexts/auth-context";
 import { FooterWrapper } from "@/components/layout/footer-wrapper";
@@ -8,17 +8,23 @@ import { FloatingWhatsApp } from "@/components/whatsapp-float";
 import { Analytics } from "@vercel/analytics/next";
 import Script from "next/script";
 import { SiteSchema } from "@/components/seo/site-schema";
+import { Providers } from "@/components/providers";
 
-const oranienbaum = Oranienbaum({
-  variable: "--font-oranienbaum",
+const geist = Geist({
+  variable: "--font-geist",
   subsets: ["latin"],
-  weight: ["400"],
 });
 
-const schibsted_grotesk = Schibsted_Grotesk({
-  variable: "--font-schibsted_grotesk",
+const geistMono = Geist_Mono({
+  variable: "--font-geist-mono",
   subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800", "900"],
+});
+
+const instrumentSerif = Instrument_Serif({
+  variable: "--font-instrument-serif",
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.rentnowpk.com";
@@ -26,30 +32,27 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://www.rentnowpk.com";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "RentNowPK | Rent a Car in Pakistan",
+    default: "RentNowPK — Car Rental Pakistan",
     template: "%s | RentNowPK",
   },
   description:
-    "Rent a car in Pakistan with RentNowPK. Comparative prices, verified vendors, and reliable service for self-drive and with-driver rentals.",
+    "Pakistan's most transparent car rental platform. Compare daily & monthly rates from verified agencies in Karachi, Lahore, Islamabad and 300+ cities.",
   keywords: [
-    "rent a car",
-    "car rental pakistan",
-    "rent now pk",
-    "cheap car rental",
-    "luxury car rental",
+    "rent a car pakistan",
+    "car rental karachi",
+    "car rental lahore",
+    "self drive car rental",
+    "with driver car rental",
+    "monthly car rental pakistan",
   ],
   authors: [{ name: "RentNowPK" }],
   creator: "RentNowPK",
   publisher: "RentNowPK",
-  formatDetection: {
-    email: false,
-    address: false,
-    telephone: false,
-  },
+  formatDetection: { email: false, address: false, telephone: false },
   openGraph: {
-    title: "RentNowPK | Rent a Car in Pakistan",
+    title: "RentNowPK — Car Rental Pakistan",
     description:
-      "Rent a car in Pakistan with RentNowPK. Comparative prices, verified vendors, and reliable service.",
+      "Compare daily & monthly rates from verified agencies across Pakistan.",
     url: siteUrl,
     siteName: "RentNowPK",
     locale: "en_US",
@@ -58,9 +61,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "RentNowPK | Rent a Car in Pakistan",
-    description:
-      "Rent a car in Pakistan with RentNowPK. Comparative prices, verified vendors, and reliable service.",
+    title: "RentNowPK — Car Rental Pakistan",
+    description: "Compare rates from verified agencies across Pakistan.",
     creator: "@rentnowpk",
     images: ["/hero-desktop.webp"],
   },
@@ -75,9 +77,7 @@ export const metadata: Metadata = {
       "max-snippet": -1,
     },
   },
-  alternates: {
-    canonical: "./",
-  },
+  alternates: { canonical: "./" },
   icons: {
     icon: "/favicon.ico",
     shortcut: "/favicon.ico",
@@ -87,36 +87,35 @@ export const metadata: Metadata = {
 
 export default function RootLayout({
   children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" suppressHydrationWarning>
       <body
-        className={`${schibsted_grotesk.variable} ${oranienbaum.variable} antialiased font-sans`}
+        className={`${geist.variable} ${geistMono.variable} ${instrumentSerif.variable} antialiased font-sans`}
         suppressHydrationWarning
       >
-        <AuthProvider>
-          <MainHeader />
-          {children}
-          <FooterWrapper />
-          <FloatingWhatsApp />
-        </AuthProvider>
-        <Analytics />
-        <Script
-          src="https://www.googletagmanager.com/gtag/js?id=G-S8T1R71NDE"
-          strategy="afterInteractive"
-        />
-        <SiteSchema />
-        <Script id="google-analytics" strategy="afterInteractive">
-          {`
-            window.dataLayer = window.dataLayer || [];
-            function gtag(){dataLayer.push(arguments);}
-            gtag('js', new Date());
-
-            gtag('config', 'G-S8T1R71NDE');
-          `}
-        </Script>
+        <Providers>
+          <AuthProvider>
+            <MainHeader />
+            {children}
+            <FooterWrapper />
+            <FloatingWhatsApp />
+            <Analytics />
+            <SiteSchema />
+          </AuthProvider>
+          <Script
+            src="https://www.googletagmanager.com/gtag/js?id=G-S8T1R71NDE"
+            strategy="afterInteractive"
+          />
+          <Script id="google-analytics" strategy="afterInteractive">
+            {`
+              window.dataLayer = window.dataLayer || [];
+              function gtag(){dataLayer.push(arguments);}
+              gtag('js', new Date());
+              gtag('config', 'G-S8T1R71NDE');
+            `}
+          </Script>
+        </Providers>
       </body>
     </html>
   );

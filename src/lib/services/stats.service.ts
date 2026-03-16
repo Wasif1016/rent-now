@@ -5,6 +5,7 @@ export async function getAdminStats() {
   const [
     totalBusinesses,
     notRegisteredCount,
+    formSubmittedCount,
     accountCreatedCount,
     emailSentCount,
     activeCount,
@@ -16,6 +17,9 @@ export async function getAdminStats() {
     citiesCovered,
     vendorsWithoutVehicles,
     recentBusinesses,
+    pendingVehiclesCount,
+    recentBookings,
+    revenueByMonth,
   ] = await Promise.all([
     // Total businesses
     prisma.vendor.count(),
@@ -23,6 +27,9 @@ export async function getAdminStats() {
     // Businesses by status - using individual counts instead of groupBy
     prisma.vendor.count({
       where: { registrationStatus: 'NOT_REGISTERED' },
+    }),
+    prisma.vendor.count({
+      where: { registrationStatus: 'FORM_SUBMITTED' },
     }),
     prisma.vendor.count({
       where: { registrationStatus: 'ACCOUNT_CREATED' },
@@ -123,6 +130,38 @@ export async function getAdminStats() {
         createdAt: true,
       },
     }),
+
+    // Pending vehicles count
+    prisma.vehicle.count({
+      where: {
+        status: 'DRAFT',
+      },
+    }),
+
+    // Recent bookings
+    (prisma as any).booking?.findMany({
+      take: 5,
+      orderBy: { createdAt: 'desc' },
+      include: {
+        vehicle: { select: { title: true } },
+        vendor: { select: { name: true } },
+      }
+    }) || Promise.resolve([]),
+
+    // Revenue by month (last 6 months)
+    (prisma as any).booking?.groupBy({
+      by: ['createdAt'],
+      where: {
+        status: 'COMPLETED',
+        createdAt: {
+          gte: new Date(new Date().setMonth(new Date().getMonth() - 6))
+        }
+      },
+      _sum: {
+        totalAmount: true,
+        platformFee: true,
+      }
+    }) || Promise.resolve([]),
   ])
 
   // Get city names for vehicles by city
@@ -181,6 +220,7 @@ export async function getAdminStats() {
   // Format businesses by status
   const statusBreakdown: Record<string, number> = {
     NOT_REGISTERED: notRegisteredCount,
+    FORM_SUBMITTED: formSubmittedCount,
     ACCOUNT_CREATED: accountCreatedCount,
     EMAIL_SENT: emailSentCount,
     ACTIVE: activeCount,
@@ -198,6 +238,114 @@ export async function getAdminStats() {
     vendorsWithoutVehicles,
     lowSupplyCities: lowSupply,
     recentBusinesses,
+    pendingVehiclesCount,
+    recentBookings,
+    revenueByMonth,
+  }
+}
+
+export async function getRevenueStats(period: 'year' | 'month' | 'all' = 'year') {
+  const now = new Date()
+  const currentYear = now.getFullYear()
+  
+  const startOfYear = new Date(currentYear, 0, 1)
+  const startOfLastYear = new Date(currentYear - 1, 0, 1)
+
+  const [
+    totalGmv,
+    totalCommission,
+    currentYearBookings,
+    lastYearBookings,
+    topAgencies,
+  ] = await Promise.all([
+    // Total GMV (all time confirmed/completed)
+    prisma.booking.aggregate({
+      where: { status: { in: ['CONFIRMED', 'COMPLETED'] } },
+      _sum: { totalAmount: true }
+    }),
+    
+    // Total Commission (all time)
+    prisma.booking.aggregate({
+      where: { status: { in: ['CONFIRMED', 'COMPLETED'] } },
+      _sum: { commissionAmount: true }
+    }),
+
+    // Monthly GMV for current year
+    prisma.booking.findMany({
+      where: {
+        status: { in: ['CONFIRMED', 'COMPLETED'] },
+        createdAt: { gte: startOfYear }
+      },
+      select: {
+        totalAmount: true,
+        commissionAmount: true,
+        createdAt: true,
+      }
+    }),
+
+    // Monthly GMV for last year (for comparison)
+    prisma.booking.findMany({
+      where: {
+        status: { in: ['CONFIRMED', 'COMPLETED'] },
+        createdAt: { gte: startOfLastYear, lt: startOfYear }
+      },
+      select: {
+        totalAmount: true,
+        createdAt: true,
+      }
+    }),
+
+    // Top Agencies by commission
+    prisma.booking.groupBy({
+      by: ['vendorId'],
+      where: { status: { in: ['CONFIRMED', 'COMPLETED'] } },
+      _sum: {
+        totalAmount: true,
+        commissionAmount: true,
+      },
+      orderBy: {
+        _sum: {
+          commissionAmount: 'desc'
+        }
+      },
+      take: 5
+    })
+  ])
+
+  // Process top agencies to include names
+  const topAgenciesWithDetails = await Promise.all(
+    topAgencies.map(async (a) => {
+      const vendor = await prisma.vendor.findUnique({
+        where: { id: a.vendorId },
+        select: { name: true }
+      })
+      return {
+        name: vendor?.name || 'Unknown',
+        totalAmount: a._sum.totalAmount || 0,
+        commissionAmount: a._sum.commissionAmount || 0,
+      }
+    })
+  )
+
+  // Format monthly data for chart
+  const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+  const monthlyData = months.map((m, i) => {
+    const monthBookings = currentYearBookings.filter(b => b.createdAt && b.createdAt.getMonth() === i)
+    const gmv = monthBookings.reduce((sum, b) => sum + (b.totalAmount || 0), 0)
+    const commission = monthBookings.reduce((sum, b) => sum + (b.commissionAmount || 0), 0)
+    return { month: m, gmv, commission }
+  })
+
+  const currentYearGmv = currentYearBookings.reduce((sum, b) => sum + (b.totalAmount || 0), 0)
+  const lastYearGmv = lastYearBookings.reduce((sum, b) => sum + (b.totalAmount || 0), 0)
+  const growth = lastYearGmv > 0 ? ((currentYearGmv - lastYearGmv) / lastYearGmv) * 100 : 0
+
+  return {
+    totalGmv: totalGmv._sum.totalAmount || 0,
+    totalCommission: totalCommission._sum.commissionAmount || 0,
+    growth: growth.toFixed(1),
+    monthlyData,
+    topAgencies: topAgenciesWithDetails,
   }
 }
 

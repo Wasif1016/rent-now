@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RentNowPK — Customer Portal · Phase 3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --lime:#C8FF00;--lime-dim:rgba(200,255,0,.10);--lime-glow:rgba(200,255,0,.28);
+  --ink:#0B0C08;--ink2:#111209;--ink3:#17190E;--ink4:#1E2012;--ink5:#252818;
+  --w:#FFF;--w90:rgba(255,255,255,.90);--w70:rgba(255,255,255,.70);
+  --w45:rgba(255,255,255,.45);--w20:rgba(255,255,255,.20);
+  --w10:rgba(255,255,255,.10);--w06:rgba(255,255,255,.06);--w03:rgba(255,255,255,.03);
+  --green:#22c55e;--gdim:rgba(34,197,94,.12);
+  --amber:#f59e0b;--adim:rgba(245,158,11,.12);
+  --red:#ef4444;--rdim:rgba(239,68,68,.10);
+  --r:10px;--rl:18px;--rx:26px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:'Geist',sans-serif;background:var(--ink);color:var(--w);overflow-x:hidden;-webkit-font-smoothing:antialiased;line-height:1.5}
+::-webkit-scrollbar{width:3px}::-webkit-scrollbar-track{background:var(--ink2)}::-webkit-scrollbar-thumb{background:var(--lime);border-radius:2px}
+a{text-decoration:none;color:inherit}button{font-family:inherit;cursor:pointer;border:none;outline:none}input,select,textarea{font-family:inherit;outline:none}
+
+/* PAGE SYSTEM */
+.pg{display:none}.pg.on{display:block;animation:pin .3s ease}
+@keyframes pin{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.overlay{display:none;position:fixed;inset:0;z-index:900;background:rgba(0,0,0,.8);backdrop-filter:blur(10px);align-items:center;justify-content:center;padding:16px}
+.overlay.on{display:flex;animation:fin .2s ease}
+@keyframes fin{from{opacity:0}to{opacity:1}}
+.reveal{opacity:0;transform:translateY(18px);transition:opacity .5s,transform .5s}
+.reveal.in{opacity:1;transform:translateY(0)}
+
+/* NAV */
+.nav{position:fixed;top:0;left:0;right:0;z-index:800;height:64px;display:flex;align-items:center;justify-content:space-between;padding:0 48px;background:rgba(11,12,8,.92);backdrop-filter:blur(24px);border-bottom:1px solid var(--w06)}
+.logo{font-family:'Geist',sans-serif;font-size:20px;font-weight:900;letter-spacing:-.03em;cursor:pointer}
+.logo em{font-style:normal;color:var(--lime)}
+.navlinks{display:flex;gap:28px}
+.navlinks a{font-size:14px;font-weight:500;color:var(--w45);cursor:pointer;transition:color .18s}
+.navlinks a:hover{color:var(--w)}
+.navr{display:flex;gap:10px;align-items:center}
+.n-saved{display:flex;align-items:center;gap:6px;background:var(--w06);border:1px solid var(--w10);color:var(--w70);padding:7px 15px;border-radius:50px;font-size:13px;font-weight:600;cursor:pointer;transition:all .18s}
+.n-saved:hover{border-color:var(--w20);color:var(--w)}
+.n-cnt{background:var(--lime);color:var(--ink);font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;padding:0 3px}
+.nav-av{width:36px;height:36px;border-radius:50%;background:var(--lime-dim);border:1.5px solid rgba(200,255,0,.3);display:flex;align-items:center;justify-content:center;font-size:15px;cursor:pointer;position:relative}
+.nav-av .dot{position:absolute;bottom:0;right:0;width:10px;height:10px;border-radius:50%;background:var(--green);border:2px solid var(--ink)}
+.ng{background:transparent;border:1px solid var(--w20);color:var(--w70);padding:8px 18px;border-radius:50px;font-size:13px;font-weight:500;transition:all .18s}
+.ng:hover{border-color:var(--w45);color:var(--w)}
+.nl{background:var(--lime);color:var(--ink);padding:8px 20px;border-radius:50px;font-size:13px;font-weight:700;transition:all .2s}
+.nl:hover{background:#d4ff1a;box-shadow:0 6px 20px var(--lime-glow)}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;gap:7px;padding:11px 22px;border-radius:50px;font-size:14px;font-weight:700;transition:all .2s;cursor:pointer;white-space:nowrap}
+.bl{background:var(--lime);color:var(--ink)}.bl:hover{background:#d4ff1a;box-shadow:0 8px 28px var(--lime-glow);transform:translateY(-1px)}
+.bo{background:transparent;border:1.5px solid var(--w20);color:var(--w70)}.bo:hover{border-color:var(--w45);color:var(--w)}
+.bw{background:#22c55e;color:#fff}.bw:hover{background:#16a34a}
+.bd{background:var(--rdim);color:var(--red);border:1px solid rgba(239,68,68,.2)}.bd:hover{background:rgba(239,68,68,.2)}
+.bs{padding:8px 16px;font-size:13px}.bxs{padding:6px 12px;font-size:12px;border-radius:8px}
+
+/* FORMS */
+.fg{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.fl{font-size:12px;font-weight:600;color:var(--w45)}.fl .r{color:var(--lime)}
+.fi,.fs,.ft{background:var(--ink3);border:1.5px solid var(--w06);color:var(--w);padding:11px 14px;border-radius:var(--r);font-family:'Geist',sans-serif;font-size:14px;width:100%;transition:border-color .18s}
+.fi::placeholder{color:var(--w20)}.fi:focus,.fs:focus,.ft:focus{border-color:var(--lime)}
+.fs{-webkit-appearance:none}.fs option{background:var(--ink3)}.ft{resize:vertical;min-height:80px;line-height:1.65}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+
+/* BADGES */
+.sb{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:700;padding:3px 10px;border-radius:50px;text-transform:uppercase;letter-spacing:.05em}
+.sb::before{content:'';width:5px;height:5px;border-radius:50%}
+.sb-p{background:var(--adim);color:var(--amber)}.sb-p::before{background:var(--amber)}
+.sb-c{background:var(--gdim);color:var(--green)}.sb-c::before{background:var(--green)}
+.sb-u{background:var(--lime-dim);color:var(--lime)}.sb-u::before{background:var(--lime)}
+.sb-d{background:var(--w06);color:var(--w45)}.sb-d::before{background:var(--w45)}
+.sb-x{background:var(--rdim);color:var(--red)}.sb-x::before{background:var(--red)}
+
+/* =====================================================
+   PAGE: LOGIN
+===================================================== */
+.auth-wrap{min-height:100vh;display:grid;grid-template-columns:1fr 480px;padding-top:64px}
+.auth-L{display:flex;flex-direction:column;justify-content:center;padding:72px;position:relative;overflow:hidden;background:var(--ink)}
+.auth-glow{position:absolute;width:500px;height:500px;border-radius:50%;background:radial-gradient(circle,rgba(200,255,0,.07) 0%,transparent 70%);top:-80px;left:-80px;pointer-events:none}
+.auth-noise{position:absolute;inset:0;opacity:.018;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:180px}
+.auth-tag{display:inline-flex;align-items:center;gap:8px;background:var(--lime-dim);border:1px solid rgba(200,255,0,.25);color:var(--lime);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;padding:5px 14px;border-radius:50px;margin-bottom:28px;width:fit-content}
+.auth-tag span{width:6px;height:6px;border-radius:50%;background:var(--lime);display:inline-block;animation:blink 2s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+.auth-h1{font-family:'Geist',sans-serif;font-size:clamp(44px,5vw,72px);font-weight:900;letter-spacing:-.05em;line-height:.9;margin-bottom:20px;position:relative;z-index:1}
+.auth-h1 .ser{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;color:var(--lime)}
+.auth-desc{font-size:16px;color:var(--w45);line-height:1.75;max-width:380px;margin-bottom:36px;position:relative;z-index:1}
+.auth-perks{display:flex;flex-direction:column;gap:13px;position:relative;z-index:1}
+.auth-perk{display:flex;align-items:center;gap:13px;font-size:14px;color:var(--w70)}
+.ap-ico{width:33px;height:33px;border-radius:9px;background:var(--lime-dim);border:1px solid rgba(200,255,0,.2);display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0}
+.auth-R{background:var(--ink2);border-left:1px solid var(--w06);display:flex;align-items:center;justify-content:center;padding:60px 48px}
+.auth-fc{width:100%;max-width:360px}
+.auth-ft{font-family:'Geist',sans-serif;font-size:24px;font-weight:900;letter-spacing:-.04em;margin-bottom:4px}
+.auth-fs{font-size:14px;color:var(--w45);margin-bottom:26px}
+.auth-btn{width:100%;padding:13px;background:var(--lime);color:var(--ink);border-radius:var(--r);font-size:15px;font-weight:800;transition:all .2s;margin-top:4px}
+.auth-btn:hover{background:#d4ff1a;box-shadow:0 8px 24px var(--lime-glow)}
+.auth-or{text-align:center;font-size:13px;color:var(--w20);margin:16px 0;display:flex;align-items:center;gap:10px}
+.auth-or::before,.auth-or::after{content:'';flex:1;height:1px;background:var(--w06)}
+.auth-wa{width:100%;padding:11px;background:var(--ink4);border:1.5px solid var(--w10);color:var(--w70);border-radius:var(--r);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center;gap:8px;transition:all .18s}
+.auth-wa:hover{border-color:#22c55e;color:#22c55e}
+.auth-sw{text-align:center;font-size:13px;color:var(--w45);margin-top:16px}
+.auth-sw a{color:var(--lime);cursor:pointer}
+.auth-terms{font-size:12px;color:var(--w20);line-height:1.6;margin-top:12px;text-align:center}
+.auth-terms a{color:var(--w45)}
+.forgot{text-align:right;font-size:12px;color:var(--lime);cursor:pointer;margin-bottom:16px;display:block}
+
+/* =====================================================
+   CUSTOMER SHELL (My Bookings / Saved / Profile)
+===================================================== */
+.cshell{min-height:100vh;padding-top:64px}
+.pbar{background:var(--ink2);border-bottom:1px solid var(--w06);padding:0 48px;display:flex;align-items:center;overflow-x:auto}
+.pbar-user{display:flex;align-items:center;gap:16px;padding:18px 0;padding-right:32px;margin-right:24px;border-right:1px solid var(--w06);flex-shrink:0}
+.pbar-av{width:50px;height:50px;border-radius:50%;background:var(--lime-dim);border:2px solid rgba(200,255,0,.3);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.pbar-name{font-family:'Geist',sans-serif;font-size:17px;font-weight:900;letter-spacing:-.03em}
+.pbar-since{font-size:12px;color:var(--w45);margin-top:2px}
+.ptabs{display:flex;flex-shrink:0}
+.ptab{padding:20px 18px;font-size:13px;font-weight:600;color:var(--w45);cursor:pointer;border-bottom:2px solid transparent;transition:all .18s;white-space:nowrap;display:flex;align-items:center;gap:7px}
+.ptab:hover{color:var(--w)}.ptab.on{color:var(--lime);border-bottom-color:var(--lime)}
+.ptab-n{background:var(--lime);color:var(--ink);font-size:10px;font-weight:800;min-width:18px;height:18px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;padding:0 4px}
+.ptab-n.am{background:var(--amber)}
+.ccontent{max-width:1060px;margin:0 auto;padding:36px 48px 80px}
+
+/* =====================================================
+   MY BOOKINGS
+===================================================== */
+.bktabs{display:flex;gap:2px;background:var(--ink3);border:1px solid var(--w06);border-radius:var(--rl);padding:4px;width:fit-content;margin-bottom:24px}
+.bktab{padding:8px 20px;border-radius:var(--r);font-size:13px;font-weight:600;color:var(--w45);cursor:pointer;transition:all .2s;white-space:nowrap}
+.bktab.on{background:var(--ink);color:var(--w);box-shadow:0 1px 8px rgba(0,0,0,.3)}
+
+/* Booking card */
+.bkcard{background:var(--ink3);border:1px solid var(--w06);border-radius:var(--rx);overflow:hidden;margin-bottom:16px;transition:border-color .2s}
+.bkcard:hover{border-color:var(--w10)}
+.bkcard.up{border-left:3px solid var(--lime)}
+.bkcard.pend{border-left:3px solid var(--amber)}
+.bkcard-top{display:flex;align-items:center;justify-content:space-between;padding:12px 20px;background:var(--ink4);border-bottom:1px solid var(--w06);gap:12px;flex-wrap:wrap}
+.bkcard-id{font-size:12px;font-weight:700;color:var(--w20);letter-spacing:.06em}
+.bkcard-date{font-size:12px;color:var(--w20)}
+.bkcard-body{display:grid;grid-template-columns:140px 1fr auto}
+.bk-img{height:130px;background:var(--ink5);display:flex;align-items:center;justify-content:center;font-size:52px;border-right:1px solid var(--w06)}
+.bk-mid{padding:18px 22px}
+.bk-name{font-family:'Geist',sans-serif;font-size:18px;font-weight:900;letter-spacing:-.03em;margin-bottom:4px}
+.bk-agency{font-size:13px;color:var(--w45);margin-bottom:13px}
+.bk-metas{display:flex;gap:22px;flex-wrap:wrap}
+.bk-meta{display:flex;flex-direction:column;gap:2px}
+.bk-mlbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--w20);font-weight:700}
+.bk-mval{font-size:13px;font-weight:600}
+.bk-side{padding:18px 20px;border-left:1px solid var(--w06);display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;min-width:180px}
+.bk-price{font-family:'Geist',sans-serif;font-size:22px;font-weight:900;letter-spacing:-.04em;color:var(--lime)}
+.bk-pnote{font-size:11px;color:var(--w20);text-align:right;margin-top:2px}
+.bk-btns{display:flex;flex-direction:column;gap:6px;width:100%}
+.bk-btns .btn{width:100%;justify-content:center;border-radius:var(--r)}
+
+/* Booking timeline */
+.bk-timeline{padding:14px 20px;border-top:1px solid var(--w06);display:flex;align-items:center}
+.bt-step{flex:1;display:flex;flex-direction:column;align-items:center;gap:5px;position:relative}
+.bt-step::after{content:'';position:absolute;top:13px;left:50%;width:100%;height:2px;background:var(--w06);z-index:0}
+.bt-step:last-child::after{display:none}
+.bt-step.done::after{background:rgba(200,255,0,.3)}
+.bt-dot{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;position:relative;z-index:1;border:2px solid var(--w10);background:var(--ink4);color:var(--w20)}
+.bt-step.done .bt-dot{background:var(--lime-dim);border-color:var(--lime);color:var(--lime)}
+.bt-step.cur .bt-dot{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.bt-lbl{font-size:10px;color:var(--w20);text-align:center;white-space:nowrap}
+.bt-step.done .bt-lbl{color:var(--w70)}
+.bt-step.cur .bt-lbl{color:var(--lime);font-weight:700}
+
+/* Empty state */
+.empty{text-align:center;padding:72px 24px;background:var(--ink3);border:1px solid var(--w06);border-radius:var(--rx)}
+.empty-ico{font-size:50px;margin-bottom:14px;opacity:.3}
+.empty-title{font-family:'Geist',sans-serif;font-size:20px;font-weight:900;letter-spacing:-.03em;margin-bottom:8px}
+.empty-sub{font-size:14px;color:var(--w45);margin-bottom:24px;line-height:1.7;max-width:320px;margin-left:auto;margin-right:auto}
+
+/* =====================================================
+   SAVED VEHICLES
+===================================================== */
+.sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px}
+.vcard{background:var(--ink3);border:1px solid var(--w06);border-radius:var(--rx);overflow:hidden;cursor:pointer;transition:all .3s;position:relative}
+.vcard:hover{border-color:rgba(200,255,0,.3);transform:translateY(-4px);box-shadow:0 16px 48px rgba(0,0,0,.45)}
+.vcard-img{height:175px;position:relative;background:var(--ink4);display:flex;align-items:center;justify-content:center;font-size:62px;overflow:hidden}
+.vcard-img::after{content:'';position:absolute;bottom:0;left:0;right:0;height:65px;background:linear-gradient(transparent,var(--ink3));pointer-events:none}
+.badge-row{position:absolute;top:12px;left:12px;right:12px;display:flex;justify-content:space-between;z-index:2}
+.badge{display:inline-flex;align-items:center;gap:4px;background:rgba(11,12,8,.75);backdrop-filter:blur(8px);border:1px solid var(--w10);border-radius:50px;font-size:11px;font-weight:600;padding:4px 10px;color:var(--w70)}
+.badge.lm{border-color:rgba(200,255,0,.35);color:var(--lime)}
+.badge.vf::before{content:'✓ ';color:#4ade80}
+.unsave{position:absolute;bottom:12px;right:12px;z-index:3;width:30px;height:30px;border-radius:50%;background:rgba(239,68,68,.15);border:1px solid rgba(239,68,68,.25);color:var(--red);display:flex;align-items:center;justify-content:center;font-size:13px;cursor:pointer;transition:all .2s}
+.unsave:hover{background:rgba(239,68,68,.3);transform:scale(1.1)}
+.vcard-body{padding:15px 17px 17px}
+.vcard-brand{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.1em;color:var(--lime);margin-bottom:3px}
+.vcard-title{font-family:'Geist',sans-serif;font-size:16px;font-weight:800;letter-spacing:-.02em;margin-bottom:4px}
+.vcard-loc{font-size:13px;color:var(--w45);margin-bottom:11px}
+.vtags{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:13px}
+.vtag{background:var(--w06);color:var(--w45);font-size:11px;padding:4px 9px;border-radius:6px}
+.vcard-foot{display:flex;align-items:center;justify-content:space-between;padding-top:11px;border-top:1px solid var(--w06)}
+.vp-from{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--w20);margin-bottom:2px}
+.vp{font-family:'Geist',sans-serif;font-size:20px;font-weight:900;letter-spacing:-.04em}
+.vp sup{font-size:10px;color:var(--lime);vertical-align:super}
+.vp-per{font-size:11px;color:var(--w20)}
+
+/* =====================================================
+   PROFILE / SETTINGS
+===================================================== */
+.sblock{background:var(--ink3);border:1px solid var(--w06);border-radius:var(--rl);margin-bottom:16px;overflow:hidden}
+.sblock-hd{padding:18px 22px;border-bottom:1px solid var(--w06);font-size:15px;font-weight:700;letter-spacing:-.02em}
+.sblock-body{padding:22px}
+.srow{display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--w06)}
+.srow:last-child{border-bottom:none}
+.srow-lbl{font-size:14px;font-weight:600;margin-bottom:2px}
+.srow-sub{font-size:12px;color:var(--w45)}
+.sw{width:44px;height:24px;border-radius:12px;background:var(--ink5);border:1px solid var(--w10);position:relative;cursor:pointer;transition:background .2s;flex-shrink:0}
+.sw.on{background:var(--lime)}
+.sw::after{content:'';position:absolute;width:18px;height:18px;border-radius:50%;background:var(--w);top:2px;left:2px;transition:transform .2s}
+.sw.on::after{transform:translateX(20px);background:var(--ink)}
+
+/* =====================================================
+   BOOKING REQUEST MODAL
+===================================================== */
+.modal{background:var(--ink3);border:1px solid var(--w10);border-radius:var(--rx);width:100%;max-width:570px;max-height:92vh;overflow-y:auto;box-shadow:0 40px 100px rgba(0,0,0,.7);animation:mIn .3s cubic-bezier(.34,1.4,.64,1)}
+@keyframes mIn{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+.modal-hd{display:flex;align-items:flex-start;justify-content:space-between;padding:24px 26px 0;margin-bottom:22px}
+.modal-title{font-family:'Geist',sans-serif;font-size:22px;font-weight:900;letter-spacing:-.04em}
+.modal-sub{font-size:13px;color:var(--w45);margin-top:4px}
+.modal-x{width:32px;height:32px;border-radius:50%;background:var(--w06);border:1px solid var(--w10);color:var(--w45);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;transition:all .18s;flex-shrink:0;line-height:1}
+.modal-x:hover{background:var(--rdim);color:var(--red)}
+.modal-body{padding:0 26px 26px}
+
+/* Vehicle pill */
+.modal-v{background:var(--ink4);border:1px solid var(--w06);border-radius:var(--rl);padding:14px;display:flex;gap:14px;align-items:center;margin-bottom:22px}
+.mv-img{width:58px;height:48px;border-radius:var(--r);background:var(--ink5);display:flex;align-items:center;justify-content:center;font-size:26px;flex-shrink:0}
+.mv-name{font-size:15px;font-weight:800;letter-spacing:-.02em;margin-bottom:2px}
+.mv-loc{font-size:12px;color:var(--w45)}
+.mv-price{margin-left:auto;text-align:right;flex-shrink:0}
+.mv-pm{font-family:'Geist',sans-serif;font-size:20px;font-weight:900;color:var(--lime)}
+.mv-pp{font-size:11px;color:var(--w20)}
+
+/* Step progress bar */
+.spbar{display:flex;align-items:center;margin-bottom:24px}
+.sps{display:flex;align-items:center;gap:8px}
+.spc{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:800;flex-shrink:0;transition:all .25s;border:1.5px solid var(--w10);color:var(--w20);background:var(--ink4)}
+.spc.done{background:var(--lime-dim);border-color:var(--lime);color:var(--lime)}
+.spc.cur{background:var(--lime);border-color:var(--lime);color:var(--ink)}
+.sp-lbl{font-size:12px;font-weight:600;color:var(--w20);white-space:nowrap}
+.sps.done .sp-lbl{color:var(--lime)}.sps.cur .sp-lbl{color:var(--w)}
+.spline{flex:1;height:1px;background:var(--w06);margin:0 8px}
+.spline.done{background:rgba(200,255,0,.3)}
+.step{display:none}.step.on{display:block;animation:pin .25s ease}
+
+/* Date boxes */
+.drow{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:16px}
+.dbox{background:var(--ink4);border:1.5px solid var(--w06);border-radius:var(--r);padding:12px 14px;transition:border-color .18s}
+.dbox:focus-within{border-color:var(--lime)}
+.dlbl{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--w20);margin-bottom:4px;font-weight:700}
+.dbox input[type=date]{background:transparent;border:none;color:var(--w);font-family:'Geist',sans-serif;font-size:14px;font-weight:600;width:100%;cursor:pointer}
+.dbox input[type=date]::-webkit-calendar-picker-indicator{filter:invert(.4)}
+
+/* Toggle options */
+.topts{display:flex;gap:8px;margin-bottom:16px}
+.topt{flex:1;padding:11px;border-radius:var(--r);background:var(--ink4);border:1.5px solid var(--w06);text-align:center;cursor:pointer;transition:all .18s;font-size:13px;font-weight:600;color:var(--w45)}
+.topt:hover{border-color:var(--w20);color:var(--w)}
+.topt.on{background:var(--lime-dim);border-color:rgba(200,255,0,.4);color:var(--lime)}
+
+/* Review rows */
+.rblock{background:var(--ink4);border:1px solid var(--w06);border-radius:var(--rl);padding:17px;margin-bottom:14px}
+.rblock-title{font-size:11px;font-weight:700;color:var(--w20);text-transform:uppercase;letter-spacing:.08em;margin-bottom:11px}
+.rrow{display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--w06);font-size:14px}
+.rrow:last-child{border-bottom:none}
+.rrow-lbl{color:var(--w45)}.rrow-val{font-weight:600}.rrow-val.lm{color:var(--lime)}
+.rtotal{display:flex;justify-content:space-between;align-items:center;padding:13px 0 0;border-top:2px solid var(--w10);margin-top:4px}
+.rtotal-lbl{font-size:15px;font-weight:700}
+.rtotal-val{font-family:'Geist',sans-serif;font-size:26px;font-weight:900;color:var(--lime)}
+
+/* WA preview */
+.wa-preview{background:var(--ink5);border:1px solid var(--w06);border-radius:var(--rl);padding:14px;margin-bottom:14px;font-size:13px;line-height:1.75;color:var(--w70)}
+.wa-preview-hd{font-size:11px;font-weight:700;color:var(--lime);text-transform:uppercase;letter-spacing:.08em;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.fuel-notice{background:var(--ink4);border:1px solid var(--w06);border-radius:var(--r);padding:12px 14px;margin-bottom:14px;font-size:13px;color:var(--w70);line-height:1.6}
+.fuel-notice strong{color:var(--w)}
+
+/* Success */
+.success{text-align:center;padding:20px 8px}
+.success-ico{font-size:60px;display:block;margin-bottom:18px;animation:popIn .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes popIn{from{transform:scale(0)}to{transform:scale(1)}}
+.success-title{font-family:'Geist',sans-serif;font-size:26px;font-weight:900;letter-spacing:-.04em;margin-bottom:8px}
+.success-sub{font-size:14px;color:var(--w45);line-height:1.72;margin-bottom:24px}
+.success-ref{background:var(--ink4);border:1px solid var(--w06);border-radius:var(--r);padding:11px 18px;display:inline-flex;align-items:center;gap:10px;font-size:13px;margin-bottom:22px}
+.success-ref span:first-child{color:var(--w20)}
+.success-ref strong{color:var(--lime);font-family:'Geist',sans-serif;font-weight:800}
+.success-acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+
+/* =====================================================
+   CITY LANDING PAGE
+===================================================== */
+.city-hero{min-height:68vh;padding-top:64px;display:flex;flex-direction:column;justify-content:center;position:relative;overflow:hidden}
+.ch-grad{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse 80% 60% at 50% 0%,rgba(200,255,0,.08) 0%,transparent 65%)}
+.ch-noise{position:absolute;inset:0;opacity:.018;pointer-events:none;background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");background-size:180px}
+.ch-inner{position:relative;z-index:2;padding:72px 48px 56px;max-width:1200px;margin:0 auto;width:100%}
+.breadcrumb{display:flex;align-items:center;gap:8px;font-size:13px;color:var(--w45);margin-bottom:22px}
+.breadcrumb a{cursor:pointer;transition:color .18s}.breadcrumb a:hover{color:var(--w)}
+.breadcrumb sep{color:var(--w20)}
+.city-eyebrow{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.14em;color:var(--lime);margin-bottom:12px}
+.city-h1{font-family:'Geist',sans-serif;font-size:clamp(50px,7vw,90px);font-weight:900;letter-spacing:-.05em;line-height:.9;margin-bottom:18px}
+.city-h1 .ser{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400}
+.city-sub{font-size:17px;color:var(--w45);max-width:460px;line-height:1.72;margin-bottom:30px}
+.city-stats{display:flex;gap:44px;padding-top:28px;border-top:1px solid var(--w06);flex-wrap:wrap}
+.cs-n{font-family:'Geist',sans-serif;font-size:34px;font-weight:900;letter-spacing:-.04em;line-height:1}
+.cs-n em{font-style:normal;color:var(--lime)}
+.cs-l{font-size:12px;color:var(--w45);margin-top:4px}
+
+/* Search bar */
+.csbar{background:var(--ink3);border:1px solid var(--w10);border-radius:var(--rl);padding:6px;display:flex;gap:4px;flex-wrap:wrap;max-width:860px;box-shadow:0 20px 60px rgba(0,0,0,.5);margin-bottom:26px}
+.csf{flex:1;min-width:130px;background:var(--ink4);border:1px solid transparent;border-radius:var(--r);padding:11px 14px;transition:border-color .18s}
+.csf:focus-within{border-color:var(--lime)}
+.csf-l{font-size:10px;font-weight:700;color:var(--w20);text-transform:uppercase;letter-spacing:1px;margin-bottom:3px}
+.csf select,.csf input{background:transparent;border:none;color:var(--w);font-family:'Geist',sans-serif;font-size:14px;font-weight:500;width:100%}
+.csf select option{background:var(--ink4)}.csf input::placeholder{color:var(--w20)}
+.cs-btn{background:var(--lime);color:var(--ink);padding:11px 24px;border-radius:var(--r);font-size:14px;font-weight:700;display:flex;align-items:center;gap:8px;transition:all .2s;white-space:nowrap;min-width:120px;justify-content:center}
+.cs-btn:hover{background:#d4ff1a;box-shadow:0 6px 20px var(--lime-glow)}
+
+/* Area pills */
+.area-bar{background:var(--ink2);border-bottom:1px solid var(--w06);padding:14px 48px;display:flex;gap:7px;flex-wrap:wrap}
+.apill{background:var(--ink4);border:1px solid var(--w06);color:var(--w45);font-size:12px;font-weight:500;padding:7px 14px;border-radius:50px;cursor:pointer;transition:all .18s}
+.apill:hover{border-color:var(--w20);color:var(--w)}
+.apill.on{background:var(--lime-dim);border-color:rgba(200,255,0,.4);color:var(--lime)}
+
+/* Type pills */
+.type-bar{padding:14px 48px 0;display:flex;gap:7px;flex-wrap:wrap}
+.tpill{background:var(--ink4);border:1px solid var(--w06);color:var(--w45);font-size:12px;font-weight:500;padding:7px 14px;border-radius:50px;cursor:pointer;transition:all .18s;display:flex;align-items:center;gap:6px}
+.tpill:hover{border-color:var(--w20);color:var(--w)}
+.tpill.on{background:var(--lime-dim);border-color:rgba(200,255,0,.4);color:var(--lime)}
+
+/* Results grid */
+.cgrid-wrap{padding:28px 48px 72px;max-width:1200px;margin:0 auto}
+.cgrid-hd{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px}
+.cgrid-count{font-size:14px;color:var(--w45)}
+.cgrid-sort{background:var(--ink3);border:1px solid var(--w10);color:var(--w);padding:7px 12px;border-radius:var(--r);font-family:'Geist',sans-serif;font-size:13px}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(295px,1fr));gap:18px}
+
+/* City info block */
+.city-info{background:var(--ink2);border-top:1px solid var(--w06);border-bottom:1px solid var(--w06);padding:52px 48px}
+.ci-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:40px;max-width:1200px;margin:0 auto}
+.ci-h3{font-family:'Geist',sans-serif;font-size:18px;font-weight:800;letter-spacing:-.03em;margin-bottom:10px}
+.ci-p{font-size:14px;color:var(--w45);line-height:1.72}
+
+/* FAQ */
+.faq{padding:64px 48px 80px;max-width:1060px;margin:0 auto}
+.faq-h2{font-family:'Geist',sans-serif;font-size:clamp(26px,3vw,38px);font-weight:900;letter-spacing:-.04em;margin-bottom:32px}
+.faq-item{border-bottom:1px solid var(--w06)}
+.faq-q{display:flex;align-items:center;justify-content:space-between;padding:18px 0;font-size:15px;font-weight:700;cursor:pointer;transition:color .18s}
+.faq-q:hover{color:var(--lime)}
+.faq-chev{font-size:18px;color:var(--w20);transition:transform .2s}
+.faq-item.open .faq-chev{transform:rotate(180deg)}
+.faq-a{font-size:14px;color:var(--w45);line-height:1.75;padding:0 0 18px;display:none}
+.faq-item.open .faq-a{display:block}
+
+/* Other cities strip */
+.other-cities{background:var(--ink2);border-top:1px solid var(--w06);padding:40px 48px}
+.oc-inner{max-width:1200px;margin:0 auto}
+.oc-title{font-size:14px;font-weight:700;color:var(--w45);text-transform:uppercase;letter-spacing:.1em;margin-bottom:16px}
+.oc-pills{display:flex;gap:8px;flex-wrap:wrap}
+.oc-pill{background:var(--ink3);border:1px solid var(--w06);color:var(--w70);font-size:13px;font-weight:500;padding:8px 16px;border-radius:50px;cursor:pointer;transition:all .18s}
+.oc-pill:hover{border-color:rgba(200,255,0,.35);color:var(--lime)}
+
+/* FOOTER */
+.footer{background:var(--ink2);border-top:1px solid var(--w06);padding:56px 48px 36px}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:48px;margin-bottom:44px}
+.footer-logo{font-family:'Geist',sans-serif;font-size:18px;font-weight:900;letter-spacing:-.03em}
+.footer-logo em{font-style:normal;color:var(--lime)}
+.footer-desc{font-size:14px;color:var(--w20);line-height:1.7;margin-top:10px;max-width:240px}
+.footer-col h5{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.12em;color:var(--w45);margin-bottom:14px}
+.footer-col a{display:block;font-size:14px;color:var(--w20);margin-bottom:10px;transition:color .18s;cursor:pointer}
+.footer-col a:hover{color:var(--w)}
+.footer-bottom{border-top:1px solid var(--w06);padding-top:20px;display:flex;justify-content:space-between;font-size:13px;color:var(--w20);flex-wrap:wrap;gap:8px}
+.footer-bottom strong{color:var(--lime)}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .nav{padding:0 20px}.navlinks{display:none}
+  .auth-wrap{grid-template-columns:1fr}.auth-L{display:none}.auth-R{padding:40px 24px}
+  .ch-inner,.cgrid-wrap,.faq{padding-left:20px;padding-right:20px}
+  .area-bar,.type-bar{padding-left:20px;padding-right:20px}
+  .city-info{padding:36px 20px}.ci-grid{grid-template-columns:1fr}
+  .other-cities{padding:28px 20px}
+  .pbar{padding:0 20px}.ccontent{padding:24px 20px 60px}
+  .bkcard-body{grid-template-columns:1fr}.bk-img{width:100%;height:90px}.bk-side{border-left:none;border-top:1px solid var(--w06);flex-direction:row;align-items:center;gap:12px}
+  .footer-grid{grid-template-columns:1fr 1fr;gap:28px}
+  .footer{padding:36px 20px 28px}
+  .city-stats{gap:20px}
+  .csbar{flex-direction:column}
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="logo" onclick="go('city')">Rent<em>Now</em>PK</div>
+  <div class="navlinks">
+    <a onclick="go('city')" class="active">Browse Cars</a>
+    <a>Cities</a>
+    <a>How It Works</a>
+  </div>
+  <div class="navr">
+    <button class="n-saved" onclick="showTab('saved')">♥ Saved <span class="n-cnt">4</span></button>
+    <button class="ng" onclick="go('login')">Sign In</button>
+    <button class="nl" onclick="go('register')">Register</button>
+  </div>
+</nav>
+
+<!-- ═══════════════ PAGE: LOGIN ═══════════════ -->
+<div id="pg-login" class="pg">
+  <div class="auth-wrap">
+    <div class="auth-L">
+      <div class="auth-glow"></div><div class="auth-noise"></div>
+      <div style="position:relative;z-index:1">
+        <div class="auth-tag"><span></span>Customer Portal</div>
+        <h1 class="auth-h1">Your next ride<br>is one <span class="ser">tap</span> away.</h1>
+        <p class="auth-desc">Track bookings, save favourite vehicles and request rentals across 300+ cities in Pakistan.</p>
+        <div class="auth-perks">
+          <div class="auth-perk"><div class="ap-ico">📋</div>Track all bookings in one place</div>
+          <div class="auth-perk"><div class="ap-ico">♥</div>Save vehicles you love for later</div>
+          <div class="auth-perk"><div class="ap-ico">💬</div>One-tap WhatsApp booking with pre-filled details</div>
+          <div class="auth-perk"><div class="ap-ico">🔒</div>Your number only shared after agency confirms</div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-R">
+      <div class="auth-fc">
+        <div class="auth-ft">Sign in</div>
+        <div class="auth-fs">Welcome back — let's find your next car.</div>
+        <div class="fg"><label class="fl">Phone or Email <span class="r">*</span></label><input class="fi" type="text" placeholder="+92 300 0000000"></div>
+        <div class="fg"><label class="fl">Password <span class="r">*</span></label><input class="fi" type="password" placeholder="••••••••"></div>
+        <a class="forgot">Forgot password?</a>
+        <button class="auth-btn" onclick="go('dash')">Sign In →</button>
+        <div class="auth-or">or continue with</div>
+        <button class="auth-wa">💬 WhatsApp OTP</button>
+        <div class="auth-sw">New here? <a onclick="go('register')">Create account →</a></div>
+        <div class="auth-terms">By signing in you agree to our <a>Terms</a> &amp; <a>Privacy Policy</a>.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PAGE: REGISTER ═══════════════ -->
+<div id="pg-register" class="pg">
+  <div class="auth-wrap">
+    <div class="auth-L">
+      <div class="auth-glow"></div><div class="auth-noise"></div>
+      <div style="position:relative;z-index:1">
+        <div class="auth-tag"><span></span>Join RentNowPK</div>
+        <h1 class="auth-h1">Book smarter.<br><span class="ser">Drive better.</span></h1>
+        <p class="auth-desc">Create a free account and access Pakistan's most trusted car rental network instantly.</p>
+        <div class="auth-perks">
+          <div class="auth-perk"><div class="ap-ico">⚡</div>Register in under 60 seconds</div>
+          <div class="auth-perk"><div class="ap-ico">🚗</div>Browse 3,200+ verified vehicles</div>
+          <div class="auth-perk"><div class="ap-ico">📅</div>All bookings in one dashboard</div>
+        </div>
+      </div>
+    </div>
+    <div class="auth-R">
+      <div class="auth-fc">
+        <div class="auth-ft">Create account</div>
+        <div class="auth-fs">Free — takes under a minute.</div>
+        <div class="fg2" style="margin-bottom:0">
+          <div class="fg"><label class="fl">First Name <span class="r">*</span></label><input class="fi" placeholder="Ali"></div>
+          <div class="fg"><label class="fl">Last Name <span class="r">*</span></label><input class="fi" placeholder="Hassan"></div>
+        </div>
+        <div class="fg"><label class="fl">Phone Number <span class="r">*</span></label><input class="fi" type="tel" placeholder="+92 300 0000000"></div>
+        <div class="fg"><label class="fl">Email <span style="color:var(--w20);font-weight:400">optional</span></label><input class="fi" type="email" placeholder="ali@email.com"></div>
+        <div class="fg"><label class="fl">Password <span class="r">*</span></label><input class="fi" type="password" placeholder="Min 8 characters"></div>
+        <div class="fg"><label class="fl">Confirm Password <span class="r">*</span></label><input class="fi" type="password" placeholder="Repeat"></div>
+        <button class="auth-btn" onclick="go('dash')">Create Account →</button>
+        <div class="auth-or">or</div>
+        <button class="auth-wa">💬 Sign up with WhatsApp OTP</button>
+        <div class="auth-sw">Have an account? <a onclick="go('login')">Sign in →</a></div>
+        <div class="auth-terms">By registering you agree to our <a>Terms</a> &amp; <a>Privacy Policy</a>.</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PAGE: DASHBOARD (Bookings/Saved/Profile tabs) ═══════════════ -->
+<div id="pg-dash" class="pg">
+  <div class="cshell">
+    <!-- Profile bar -->
+    <div class="pbar">
+      <div class="pbar-user">
+        <div class="pbar-av">👤</div>
+        <div>
+          <div class="pbar-name">Ali Hassan</div>
+          <div class="pbar-since">Member since March 2026</div>
+        </div>
+      </div>
+      <div class="ptabs">
+        <div class="ptab on" id="ptab-bookings" onclick="showTab('bookings')">📋 My Bookings <span class="ptab-n am">2</span></div>
+        <div class="ptab" id="ptab-saved" onclick="showTab('saved')">♥ Saved <span class="ptab-n">4</span></div>
+        <div class="ptab" id="ptab-profile" onclick="showTab('profile')">⚙️ Profile</div>
+      </div>
+    </div>
+
+    <!-- TAB: BOOKINGS -->
+    <div id="tab-bookings" class="ccontent">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+        <h2 style="font-family:'Geist',sans-serif;font-size:26px;font-weight:900;letter-spacing:-.04em">My Bookings</h2>
+        <button class="btn bl bs" onclick="go('city')">Browse Cars →</button>
+      </div>
+      <div class="bktabs">
+        <div class="bktab on" onclick="bktab(this)">All (4)</div>
+        <div class="bktab" onclick="bktab(this)">Pending (1)</div>
+        <div class="bktab" onclick="bktab(this)">Upcoming (1)</div>
+        <div class="bktab" onclick="bktab(this)">Completed (2)</div>
+      </div>
+
+      <!-- Booking 1: Upcoming confirmed -->
+      <div class="bkcard up">
+        <div class="bkcard-top">
+          <span class="bkcard-id">#RNP-2026-0341</span>
+          <span class="sb sb-u">Upcoming</span>
+          <span class="bkcard-date">Booked Mar 6, 2026</span>
+        </div>
+        <div class="bkcard-body">
+          <div class="bk-img">🚗</div>
+          <div class="bk-mid">
+            <div class="bk-name">Toyota Corolla GLi 2022</div>
+            <div class="bk-agency">DHA Premium Cars · Karachi</div>
+            <div class="bk-metas">
+              <div class="bk-meta"><div class="bk-mlbl">Pick-up</div><div class="bk-mval">Mar 10, 2026</div></div>
+              <div class="bk-meta"><div class="bk-mlbl">Return</div><div class="bk-mval">Mar 13, 2026</div></div>
+              <div class="bk-meta"><div class="bk-mlbl">Duration</div><div class="bk-mval">3 Days</div></div>
+              <div class="bk-meta"><div class="bk-mlbl">Driver</div><div class="bk-mval">With Driver</div></div>
+            </div>
+          </div>
+          <div class="bk-side">
+            <div><div class="bk-price">PKR 15,000</div><div class="bk-pnote">Rental · Fuel separate</div></div>
+            <div class="bk-btns">
+              <button class="btn bw bs">💬 WhatsApp Agency</button>
+              <button class="btn bo bs">📞 Call Agency</button>
+              <button class="btn bd bs">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <div class="bk-timeline">
+          <div class="bt-step done"><div class="bt-dot">✓</div><div class="bt-lbl">Requested</div></div>
+          <div class="bt-step done"><div class="bt-dot">✓</div><div class="bt-lbl">Confirmed</div></div>
+          <div class="bt-step cur"><div class="bt-dot">→</div><div class="bt-lbl">Pick-up</div></div>
+          <div class="bt-step"><div class="bt-dot">4</div><div class="bt-lbl">In Progress</div></div>
+          <div class="bt-step"><div class="bt-dot">5</div><div class="bt-lbl">Completed</div></div>
+        </div>
+      </div>
+
+      <!-- Booking 2: Pending -->
+      <div class="bkcard pend">
+        <div class="bkcard-top">
+          <span class="bkcard-id">#RNP-2026-0344</span>
+          <span class="sb sb-p">Awaiting Agency</span>
+          <span class="bkcard-date">Sent 2 hours ago</span>
+        </div>
+        <div class="bkcard-body">
+          <div class="bk-img" style="background:linear-gradient(135deg,var(--ink4),#1a1f0a)">🚙</div>
+          <div class="bk-mid">
+            <div class="bk-name">Honda HR-V 2021</div>
+            <div class="bk-agency">Clifton Cars · Karachi</div>
+            <div class="bk-metas">
+              <div class="bk-meta"><div class="bk-mlbl">Pick-up</div><div class="bk-mval">Mar 14, 2026</div></div>
+              <div class="bk-meta"><div class="bk-mlbl">Duration</div><div class="bk-mval">1 Day</div></div>
+              <div class="bk-meta"><div class="bk-mlbl">Driver</div><div class="bk-mval">Self Drive</div></div>
+            </div>
+            <div style="margin-top:10px;font-size:13px;color:var(--amber)">⏳ Agency typically responds within 2 hours</div>
+          </div>
+          <div class="bk-side">
+            <div><div class="bk-price">PKR 7,500</div><div class="bk-pnote">Rental only</div></div>
+            <div class="bk-btns">
+              <button class="btn bo bs">💬 Follow Up</button>
+              <button class="btn bd bs">Cancel</button>
+            </div>
+          </div>
+        </div>
+        <div class="bk-timeline">
+          <div class="bt-step done"><div class="bt-dot">✓</div><div class="bt-lbl">Requested</div></div>
+          <div class="bt-step cur"><div class="bt-dot">→</div><div class="bt-lbl">Awaiting Confirm</div></div>
+          <div class="bt-step"><div class="bt-dot">3</div><div class="bt-lbl">Pick-up</div></div>
+          <div class="bt-step"><div class="bt-dot">4</div><div class="bt-lbl">In Progress</div></div>
+          <div class="bt-step"><div class="bt-dot">5</div><div class="bt-lbl">Completed</div></div>
+        </div>
+      </div>
+
+      <!-- Booking 3: Completed -->
+      <div class="bkcard">
+        <div class="bkcard-top">
+          <span class="bkcard-id">#RNP-2026-0330</span>
+          <span class="sb sb-d">Completed</span>
+          <span class="bkcard-date">Feb 26 – Feb 28, 2026</span>
+        </div>
+        <div class="bkcard-body">
+          <div class="bk-img" style="background:linear-gradient(135deg,#111408,#1d200c)">🚐</div>
+          <div class="bk-mid">
+            <div class="bk-name">Toyota Hiace Grand Cabin</div>
+            <div class="bk-agency">Gulshan Fleet · Karachi</div>
+            <div class="bk-metas">
+              <div class="bk-meta"><div class="bk-mlbl">Pick-up</div><div class="bk-mval">Feb 26</div></div>
+              <div class="bk-meta"><div class="bk-mlbl">Returned</div><div class="bk-mval">Feb 28</div></div>
+              <div class="bk-meta"><div class="bk-mlbl">Duration</div><div class="bk-mval">2 Days</div></div>
+              <div class="bk-meta"><div class="bk-mlbl">Driver</div><div class="bk-mval">With Driver</div></div>
+            </div>
+          </div>
+          <div class="bk-side">
+            <div><div class="bk-price">PKR 24,000</div><div class="bk-pnote">Rental paid</div></div>
+            <div class="bk-btns">
+              <button class="btn bl bs" onclick="openModal()">Book Again</button>
+              <button class="btn bo bs">⭐ Leave Review</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Booking 4: Cancelled -->
+      <div class="bkcard">
+        <div class="bkcard-top">
+          <span class="bkcard-id">#RNP-2026-0318</span>
+          <span class="sb sb-x">Cancelled</span>
+          <span class="bkcard-date">Feb 10, 2026</span>
+        </div>
+        <div class="bkcard-body">
+          <div class="bk-img" style="background:linear-gradient(135deg,#0e1008,#1a1d0a)">🛻</div>
+          <div class="bk-mid">
+            <div class="bk-name">Toyota Hilux Revo 2022</div>
+            <div class="bk-agency">SITE Auto Rentals · Karachi</div>
+            <div class="bk-metas">
+              <div class="bk-meta"><div class="bk-mlbl">Requested</div><div class="bk-mval">Feb 15</div></div>
+              <div class="bk-meta"><div class="bk-mlbl">Cancelled by</div><div class="bk-mval">You</div></div>
+            </div>
+          </div>
+          <div class="bk-side">
+            <div><div class="bk-price" style="color:var(--w20)">PKR 15,000</div><div class="bk-pnote">Not charged</div></div>
+            <div class="bk-btns"><button class="btn bo bs" onclick="go('city')">Find Similar</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: SAVED -->
+    <div id="tab-saved" class="ccontent" style="display:none">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:24px">
+        <h2 style="font-family:'Geist',sans-serif;font-size:26px;font-weight:900;letter-spacing:-.04em">Saved Vehicles <span style="font-size:18px;color:var(--w20);font-weight:500">(4)</span></h2>
+        <button class="btn bl bs" onclick="go('city')">Browse More →</button>
+      </div>
+      <div class="sgrid">
+        <div class="vcard" onclick="openModal()">
+          <div class="vcard-img">🚗
+            <div class="badge-row"><span class="badge vf">Verified</span><span class="badge lm">With Driver</span></div>
+            <button class="unsave" onclick="event.stopPropagation();this.closest('.vcard').remove()" title="Remove">♥</button>
+          </div>
+          <div class="vcard-body">
+            <div class="vcard-brand">Toyota</div>
+            <div class="vcard-title">Corolla GLi 2022</div>
+            <div class="vcard-loc">📍 DHA Phase 5, Karachi</div>
+            <div class="vtags"><span class="vtag">❄️ AC</span><span class="vtag">5 Seats</span><span class="vtag">Auto</span></div>
+            <div class="vcard-foot"><div><div class="vp-from">From</div><div class="vp"><sup>PKR </sup>5,000</div><div class="vp-per">per day</div></div><button class="btn bw bxs" onclick="event.stopPropagation();openModal()">💬 Book</button></div>
+          </div>
+        </div>
+        <div class="vcard" onclick="openModal()">
+          <div class="vcard-img" style="background:linear-gradient(135deg,var(--ink4),#1a1f0a)">🚙
+            <div class="badge-row"><span class="badge vf">Verified</span><span class="badge">Self Drive</span></div>
+            <button class="unsave" onclick="event.stopPropagation();this.closest('.vcard').remove()">♥</button>
+          </div>
+          <div class="vcard-body">
+            <div class="vcard-brand">Honda</div>
+            <div class="vcard-title">HR-V 2021</div>
+            <div class="vcard-loc">📍 Clifton, Karachi</div>
+            <div class="vtags"><span class="vtag">❄️ AC</span><span class="vtag">5 Seats</span><span class="vtag">📍 GPS</span></div>
+            <div class="vcard-foot"><div><div class="vp-from">From</div><div class="vp"><sup>PKR </sup>7,500</div><div class="vp-per">per day</div></div><button class="btn bw bxs" onclick="event.stopPropagation();openModal()">💬 Book</button></div>
+          </div>
+        </div>
+        <div class="vcard" onclick="openModal()">
+          <div class="vcard-img" style="background:linear-gradient(135deg,#0e1008,#1a1d0a)">💎
+            <div class="badge-row"><span class="badge vf">Verified</span><span class="badge lm">With Driver</span></div>
+            <button class="unsave" onclick="event.stopPropagation();this.closest('.vcard').remove()">♥</button>
+          </div>
+          <div class="vcard-body">
+            <div class="vcard-brand">Toyota</div>
+            <div class="vcard-title">Land Cruiser V8 2023</div>
+            <div class="vcard-loc">📍 Bahria Town, Karachi</div>
+            <div class="vtags"><span class="vtag">❄️ AC</span><span class="vtag">7 Seats</span><span class="vtag">4×4</span></div>
+            <div class="vcard-foot"><div><div class="vp-from">From</div><div class="vp"><sup>PKR </sup>35,000</div><div class="vp-per">per day</div></div><button class="btn bw bxs" onclick="event.stopPropagation();openModal()">💬 Book</button></div>
+          </div>
+        </div>
+        <div class="vcard" onclick="openModal()">
+          <div class="vcard-img" style="background:linear-gradient(135deg,#111408,#1d200c)">🚌
+            <div class="badge-row"><span class="badge vf">Verified</span><span class="badge lm">With Driver</span></div>
+            <button class="unsave" onclick="event.stopPropagation();this.closest('.vcard').remove()">♥</button>
+          </div>
+          <div class="vcard-body">
+            <div class="vcard-brand">Toyota</div>
+            <div class="vcard-title">Coaster 30-Seater</div>
+            <div class="vcard-loc">📍 North Nazimabad, Karachi</div>
+            <div class="vtags"><span class="vtag">❄️ AC</span><span class="vtag">30 Seats</span></div>
+            <div class="vcard-foot"><div><div class="vp-from">From</div><div class="vp"><sup>PKR </sup>18,000</div><div class="vp-per">per day</div></div><button class="btn bw bxs" onclick="event.stopPropagation();openModal()">💬 Book</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- TAB: PROFILE -->
+    <div id="tab-profile" class="ccontent" style="display:none">
+      <h2 style="font-family:'Geist',sans-serif;font-size:26px;font-weight:900;letter-spacing:-.04em;margin-bottom:24px">Profile &amp; Settings</h2>
+      <div class="sblock">
+        <div class="sblock-hd">Personal Information</div>
+        <div class="sblock-body">
+          <div class="fg2" style="margin-bottom:14px">
+            <div class="fg"><label class="fl">First Name</label><input class="fi" value="Ali"></div>
+            <div class="fg"><label class="fl">Last Name</label><input class="fi" value="Hassan"></div>
+          </div>
+          <div class="fg"><label class="fl">Phone Number</label><input class="fi" type="tel" value="+92 300 1234567"></div>
+          <div class="fg"><label class="fl">Email Address</label><input class="fi" type="email" placeholder="Add email (optional)"></div>
+          <button class="btn bl bs">Save Changes</button>
+        </div>
+      </div>
+      <div class="sblock">
+        <div class="sblock-hd">Notifications</div>
+        <div class="sblock-body">
+          <div class="srow"><div><div class="srow-lbl">Booking Confirmations</div><div class="srow-sub">When agency accepts or declines</div></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="srow"><div><div class="srow-lbl">WhatsApp Reminders</div><div class="srow-sub">24h before your rental starts</div></div><div class="sw on" onclick="this.classList.toggle('on')"></div></div>
+          <div class="srow"><div><div class="srow-lbl">New Vehicles in Karachi</div><div class="srow-sub">Alerts for new listings in your city</div></div><div class="sw" onclick="this.classList.toggle('on')"></div></div>
+          <div class="srow"><div><div class="srow-lbl">Promotional Offers</div><div class="srow-sub">Deals and discounts from agencies</div></div><div class="sw" onclick="this.classList.toggle('on')"></div></div>
+        </div>
+      </div>
+      <div class="sblock">
+        <div class="sblock-hd">Security</div>
+        <div class="sblock-body">
+          <div class="fg2" style="margin-bottom:14px">
+            <div class="fg"><label class="fl">New Password</label><input class="fi" type="password" placeholder="Min 8 characters"></div>
+            <div class="fg"><label class="fl">Confirm Password</label><input class="fi" type="password" placeholder="Repeat"></div>
+          </div>
+          <button class="btn bo bs">Update Password</button>
+        </div>
+      </div>
+      <div class="sblock" style="border-color:rgba(239,68,68,.2)">
+        <div class="sblock-hd" style="color:var(--red)">Account Actions</div>
+        <div class="sblock-body">
+          <div class="srow"><div><div class="srow-lbl">Sign Out</div><div class="srow-sub">Sign out of this device</div></div><button class="btn bo bs" onclick="go('login')">Sign Out</button></div>
+          <div class="srow"><div><div class="srow-lbl">Delete Account</div><div class="srow-sub">Permanently remove all your data</div></div><button class="btn bd bs">Delete</button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ BOOKING REQUEST MODAL ═══════════════ -->
+<div class="overlay" id="bk-modal">
+  <div class="modal">
+    <div class="modal-hd">
+      <div><div class="modal-title">Request Booking</div><div class="modal-sub">Agency confirms within 2 hours via WhatsApp</div></div>
+      <button class="modal-x" onclick="closeModal()">×</button>
+    </div>
+    <div class="modal-body">
+      <!-- Vehicle pill -->
+      <div class="modal-v">
+        <div class="mv-img">🚗</div>
+        <div style="flex:1"><div class="mv-name">Toyota Corolla GLi 2022</div><div class="mv-loc">📍 DHA Phase 5 · DHA Premium Cars</div></div>
+        <div class="mv-price"><div class="mv-pm">PKR 5,000</div><div class="mv-pp">per day</div></div>
+      </div>
+      <!-- Steps -->
+      <div class="spbar">
+        <div class="sps cur" id="sps1"><div class="spc cur">1</div><span class="sp-lbl">Dates</span></div>
+        <div class="spline" id="sl1"></div>
+        <div class="sps" id="sps2"><div class="spc">2</div><span class="sp-lbl">Details</span></div>
+        <div class="spline" id="sl2"></div>
+        <div class="sps" id="sps3"><div class="spc">3</div><span class="sp-lbl">Review</span></div>
+        <div class="spline" id="sl3"></div>
+        <div class="sps" id="sps4"><div class="spc">4</div><span class="sp-lbl">Confirm</span></div>
+      </div>
+
+      <!-- Step 1 -->
+      <div class="step on" id="step-1">
+        <div class="drow">
+          <div class="dbox"><div class="dlbl">Pick-up Date</div><input type="date" value="2026-03-10"></div>
+          <div class="dbox"><div class="dlbl">Return Date</div><input type="date" value="2026-03-13"></div>
+        </div>
+        <div style="margin-bottom:14px">
+          <div style="font-size:12px;font-weight:700;color:var(--w20);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Rental Type</div>
+          <div class="topts">
+            <div class="topt on" onclick="selOpt(this)">📅 Daily Rental<br><span style="font-size:11px;color:var(--w20);font-weight:400">Pay per day</span></div>
+            <div class="topt" onclick="selOpt(this)">📆 Monthly Rental<br><span style="font-size:11px;color:var(--w20);font-weight:400">Better for 30+ days</span></div>
+          </div>
+        </div>
+        <div style="margin-bottom:14px">
+          <div style="font-size:12px;font-weight:700;color:var(--w20);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">Driver</div>
+          <div class="topts">
+            <div class="topt on" onclick="selOpt(this)">👨‍✈️ With Driver</div>
+            <div class="topt" onclick="selOpt(this)">🚗 Self Drive</div>
+          </div>
+        </div>
+        <div class="fuel-notice">⛽ <strong>Fuel not included.</strong> You pay for fuel directly at petrol stations. The price shown is the base car rental only.</div>
+        <div style="display:flex;justify-content:flex-end;padding-top:8px">
+          <button class="btn bl" onclick="gostep(2)">Continue → Your Details</button>
+        </div>
+      </div>
+
+      <!-- Step 2 -->
+      <div class="step" id="step-2">
+        <div class="fg"><label class="fl">Full Name <span class="r">*</span></label><input class="fi" value="Ali Hassan"></div>
+        <div class="fg"><label class="fl">Phone Number <span class="r">*</span></label><input class="fi" type="tel" value="+92 300 1234567"></div>
+        <div class="fg"><label class="fl">WhatsApp Number</label><input class="fi" type="tel" placeholder="Same as phone or different"></div>
+        <div class="fg"><label class="fl">CNIC <span class="r">*</span></label><input class="fi" placeholder="For verification only"></div>
+        <div class="fg"><label class="fl">Special Requests</label><textarea class="fi ft" placeholder="Pick-up area, child seat, anything else…"></textarea></div>
+        <div style="display:flex;justify-content:space-between;padding-top:8px">
+          <button class="btn bo" onclick="gostep(1)">← Back</button>
+          <button class="btn bl" onclick="gostep(3)">Continue → Review</button>
+        </div>
+      </div>
+
+      <!-- Step 3 -->
+      <div class="step" id="step-3">
+        <div class="rblock">
+          <div class="rblock-title">Booking Summary</div>
+          <div class="rrow"><span class="rrow-lbl">Vehicle</span><span class="rrow-val">Toyota Corolla GLi 2022</span></div>
+          <div class="rrow"><span class="rrow-lbl">Agency</span><span class="rrow-val">DHA Premium Cars</span></div>
+          <div class="rrow"><span class="rrow-lbl">Pick-up</span><span class="rrow-val">Mar 10, 2026</span></div>
+          <div class="rrow"><span class="rrow-lbl">Return</span><span class="rrow-val">Mar 13, 2026</span></div>
+          <div class="rrow"><span class="rrow-lbl">Duration</span><span class="rrow-val">3 Days</span></div>
+          <div class="rrow"><span class="rrow-lbl">Driver</span><span class="rrow-val">With Driver</span></div>
+          <div class="rrow"><span class="rrow-lbl">Base Rental</span><span class="rrow-val">PKR 5,000/day × 3</span></div>
+          <div class="rrow"><span class="rrow-lbl">Platform Fee (8%)</span><span class="rrow-val">PKR 1,200</span></div>
+          <div class="rrow"><span class="rrow-lbl">Fuel</span><span class="rrow-val" style="color:var(--w45)">Paid separately by you</span></div>
+          <div class="rtotal"><span class="rtotal-lbl">Rental Total</span><span class="rtotal-val">PKR 16,200</span></div>
+        </div>
+        <div style="font-size:12px;font-weight:700;color:var(--w20);text-transform:uppercase;letter-spacing:.08em;margin-bottom:10px">WhatsApp Message Preview</div>
+        <div class="wa-preview">
+          <div class="wa-preview-hd">💬 Message to Agency</div>
+          Hi RentNowPK! I'd like to book:<br>
+          🚗 <strong style="color:var(--w90)">Toyota Corolla GLi 2022</strong><br>
+          📍 DHA Phase 5, Karachi<br>
+          📅 Mar 10 → Mar 13, 2026 (3 days)<br>
+          👨‍✈️ With Driver<br>
+          💰 PKR 16,200 total rental<br>
+          🔗 rentnowpk.com/vehicles/corolla-gli-2022<br><br>
+          Please confirm availability. Thank you!
+        </div>
+        <div style="display:flex;justify-content:space-between;padding-top:8px">
+          <button class="btn bo" onclick="gostep(2)">← Back</button>
+          <button class="btn bw" onclick="gostep(4)">💬 Send via WhatsApp →</button>
+        </div>
+      </div>
+
+      <!-- Step 4: Success -->
+      <div class="step" id="step-4">
+        <div class="success">
+          <span class="success-ico">🎉</span>
+          <div class="success-title">Booking Request Sent!</div>
+          <div class="success-sub">Your request has been sent to <strong>DHA Premium Cars</strong>.<br>They'll confirm within 2 hours via WhatsApp.<br>Track the status in <strong>My Bookings</strong>.</div>
+          <div class="success-ref"><span>Reference No.</span><strong>#RNP-2026-0345</strong></div>
+          <div class="success-acts">
+            <button class="btn bw" onclick="closeModal()">💬 Open WhatsApp</button>
+            <button class="btn bo" onclick="closeModal();showTab('bookings')">View My Bookings</button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════ PAGE: CITY LANDING — KARACHI ═══════════════ -->
+<div id="pg-city" class="pg on">
+
+  <div class="city-hero">
+    <div class="ch-grad"></div><div class="ch-noise"></div>
+    <div class="ch-inner">
+      <div class="breadcrumb">
+        <a onclick="go('city')">🏠 Home</a><sep>›</sep>
+        <a>Cities</a><sep>›</sep>
+        <span style="color:var(--w)">Karachi</span>
+      </div>
+      <div class="city-eyebrow">📍 Karachi · Sindh</div>
+      <h1 class="city-h1">Car Rental in<br><span class="ser">Karachi</span></h1>
+      <p class="city-sub">60+ verified vehicles across DHA, Clifton, Gulshan, Bahria Town — with or without driver. Clear pricing, WhatsApp booking.</p>
+
+      <div class="csbar">
+        <div class="csf"><div class="csf-l">Vehicle Type</div>
+          <select><option>All Types</option><option>Sedan</option><option>SUV</option><option>Van</option><option>Coaster</option><option>Luxury</option><option>Pickup</option><option>Hatchback</option></select>
+        </div>
+        <div class="csf" style="flex:1.4"><div class="csf-l">Brand or Model</div><input type="text" placeholder="e.g. Corolla, Fortuner, HR-V…"></div>
+        <div class="csf"><div class="csf-l">Driver</div>
+          <select><option>Any</option><option>With Driver</option><option>Self Drive</option></select>
+        </div>
+        <button class="cs-btn">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>Search
+        </button>
+      </div>
+
+      <div class="city-stats">
+        <div><div class="cs-n">60<em>+</em></div><div class="cs-l">Verified Vehicles</div></div>
+        <div><div class="cs-n">18<em>+</em></div><div class="cs-l">Registered Agencies</div></div>
+        <div><div class="cs-n">PKR 3,500</div><div class="cs-l">Starting / Day</div></div>
+        <div><div class="cs-n">2 hr</div><div class="cs-l">Average Confirmation</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Area pills -->
+  <div class="area-bar">
+    <div class="apill on" onclick="pill(this)">All Areas</div>
+    <div class="apill" onclick="pill(this)">DHA</div>
+    <div class="apill" onclick="pill(this)">Clifton</div>
+    <div class="apill" onclick="pill(this)">Gulshan</div>
+    <div class="apill" onclick="pill(this)">North Nazimabad</div>
+    <div class="apill" onclick="pill(this)">Bahria Town</div>
+    <div class="apill" onclick="pill(this)">SITE Area</div>
+    <div class="apill" onclick="pill(this)">Korangi</div>
+    <div class="apill" onclick="pill(this)">Landhi</div>
+    <div class="apill" onclick="pill(this)">Malir</div>
+  </div>
+
+  <!-- Type pills -->
+  <div class="type-bar">
+    <div class="tpill on" onclick="tpill(this)">🚗 All</div>
+    <div class="tpill" onclick="tpill(this)">🚙 Sedan</div>
+    <div class="tpill" onclick="tpill(this)">🛻 SUV</div>
+    <div class="tpill" onclick="tpill(this)">🚐 Van</div>
+    <div class="tpill" onclick="tpill(this)">🚌 Coaster</div>
+    <div class="tpill" onclick="tpill(this)">💎 Luxury</div>
+    <div class="tpill" onclick="tpill(this)">🛻 Pickup</div>
+    <div class="tpill" onclick="tpill(this)">🚗 Hatchback</div>
+  </div>
+
+  <!-- Vehicle grid -->
+  <div class="cgrid-wrap">
+    <div class="cgrid-hd">
+      <span class="cgrid-count">Showing <strong>60 vehicles</strong> in Karachi</span>
+      <select class="cgrid-sort"><option>Most Relevant</option><option>Price: Low → High</option><option>Price: High → Low</option><option>Newest</option></select>
+    </div>
+    <div class="cgrid">
+      <div class="vcard reveal" onclick="openModal()">
+        <div class="vcard-img">🚗<div class="badge-row"><span class="badge vf">Verified</span><span class="badge lm">With Driver</span></div></div>
+        <div class="vcard-body"><div class="vcard-brand">Toyota</div><div class="vcard-title">Corolla GLi 2022</div><div class="vcard-loc">📍 DHA Phase 5</div><div class="vtags"><span class="vtag">❄️ AC</span><span class="vtag">5 Seats</span><span class="vtag">Auto</span></div><div class="vcard-foot"><div><div class="vp-from">From</div><div class="vp"><sup>PKR </sup>5,000</div><div class="vp-per">per day</div></div><button class="btn bw bxs" onclick="event.stopPropagation();openModal()">💬 Book</button></div></div>
+      </div>
+      <div class="vcard reveal" onclick="openModal()">
+        <div class="vcard-img" style="background:linear-gradient(135deg,var(--ink4),#1a1f0a)">🚙<div class="badge-row"><span class="badge vf">Verified</span><span class="badge">Self Drive</span></div></div>
+        <div class="vcard-body"><div class="vcard-brand">Honda</div><div class="vcard-title">HR-V 2021</div><div class="vcard-loc">📍 Clifton</div><div class="vtags"><span class="vtag">❄️ AC</span><span class="vtag">5 Seats</span><span class="vtag">📍 GPS</span></div><div class="vcard-foot"><div><div class="vp-from">From</div><div class="vp"><sup>PKR </sup>7,500</div><div class="vp-per">per day</div></div><button class="btn bw bxs" onclick="event.stopPropagation();openModal()">💬 Book</button></div></div>
+      </div>
+      <div class="vcard reveal" onclick="openModal()">
+        <div class="vcard-img" style="background:linear-gradient(135deg,#111408,#1d200c)">🚐<div class="badge-row"><span class="badge vf">Verified</span><span class="badge lm">With Driver</span></div></div>
+        <div class="vcard-body"><div class="vcard-brand">Toyota</div><div class="vcard-title">Hiace Grand Cabin</div><div class="vcard-loc">📍 Gulshan</div><div class="vtags"><span class="vtag">❄️ AC</span><span class="vtag">14 Seats</span></div><div class="vcard-foot"><div><div class="vp-from">From</div><div class="vp"><sup>PKR </sup>12,000</div><div class="vp-per">per day</div></div><button class="btn bw bxs" onclick="event.stopPropagation();openModal()">💬 Book</button></div></div>
+      </div>
+      <div class="vcard reveal" onclick="openModal()">
+        <div class="vcard-img" style="background:linear-gradient(135deg,#0e1008,#1a1d0a)">💎<div class="badge-row"><span class="badge vf">Verified</span><span class="badge lm">With Driver</span></div></div>
+        <div class="vcard-body"><div class="vcard-brand">Toyota</div><div class="vcard-title">Land Cruiser V8 2023</div><div class="vcard-loc">📍 Bahria Town</div><div class="vtags"><span class="vtag">❄️ AC</span><span class="vtag">7 Seats</span><span class="vtag">4×4</span></div><div class="vcard-foot"><div><div class="vp-from">From</div><div class="vp"><sup>PKR </sup>35,000</div><div class="vp-per">per day</div></div><button class="btn bw bxs" onclick="event.stopPropagation();openModal()">💬 Book</button></div></div>
+      </div>
+      <div class="vcard reveal" onclick="openModal()">
+        <div class="vcard-img" style="background:linear-gradient(135deg,#131608,#1f230d)">🚌<div class="badge-row"><span class="badge vf">Verified</span><span class="badge lm">With Driver</span></div></div>
+        <div class="vcard-body"><div class="vcard-brand">Toyota</div><div class="vcard-title">Coaster 30-Seater</div><div class="vcard-loc">📍 North Nazimabad</div><div class="vtags"><span class="vtag">❄️ AC</span><span class="vtag">30 Seats</span></div><div class="vcard-foot"><div><div class="vp-from">From</div><div class="vp"><sup>PKR </sup>18,000</div><div class="vp-per">per day</div></div><button class="btn bw bxs" onclick="event.stopPropagation();openModal()">💬 Book</button></div></div>
+      </div>
+      <div class="vcard reveal" onclick="openModal()">
+        <div class="vcard-img" style="background:linear-gradient(135deg,#141708,#1c200b)">🛻<div class="badge-row"><span class="badge vf">Verified</span><span class="badge">Self Drive</span></div></div>
+        <div class="vcard-body"><div class="vcard-brand">Toyota</div><div class="vcard-title">Hilux Revo 2022</div><div class="vcard-loc">📍 SITE Area</div><div class="vtags"><span class="vtag">❄️ AC</span><span class="vtag">4×4</span><span class="vtag">5 Seats</span></div><div class="vcard-foot"><div><div class="vp-from">From</div><div class="vp"><sup>PKR </sup>15,000</div><div class="vp-per">per day</div></div><button class="btn bw bxs" onclick="event.stopPropagation();openModal()">💬 Book</button></div></div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:36px"><button class="btn bo">Load More Vehicles</button></div>
+  </div>
+
+  <!-- City info -->
+  <div class="city-info">
+    <div class="ci-grid">
+      <div><h3 class="ci-h3">Car Rental in Karachi</h3><p class="ci-p">Karachi is Pakistan's largest city and commercial hub. Whether you need a sedan for DHA meetings, a coaster for a corporate event, or a luxury vehicle for a wedding — RentNowPK connects you to verified agencies across all major areas.</p></div>
+      <div><h3 class="ci-h3">How Booking Works</h3><p class="ci-p">Select your vehicle, choose dates and driver preference, then send a pre-filled WhatsApp message to the agency. They confirm within 2 hours. Your phone number stays private until the booking is confirmed.</p></div>
+      <div><h3 class="ci-h3">Pricing &amp; Fuel Policy</h3><p class="ci-p">All listed prices are base car rental only — fuel is paid separately at petrol stations during your trip. There are no hidden charges. You see exactly what the car costs before contacting anyone.</p></div>
+    </div>
+  </div>
+
+  <!-- FAQ -->
+  <div class="faq">
+    <h2 class="faq-h2">Frequently Asked Questions — Karachi</h2>
+    <div class="faq-item">
+      <div class="faq-q" onclick="faqToggle(this)">How do I book a car in Karachi? <span class="faq-chev">▾</span></div>
+      <div class="faq-a">Browse available vehicles, select your dates and driver option, then tap "Book via WhatsApp." A pre-filled message with your vehicle name, city, dates, and price will open in WhatsApp. The agency confirms within 2 hours.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="faqToggle(this)">Is fuel included in the price? <span class="faq-chev">▾</span></div>
+      <div class="faq-a">No. All prices on RentNowPK are base car rental only. You pay for fuel at petrol stations separately throughout your trip. This keeps pricing transparent — you always know exactly what the car costs.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="faqToggle(this)">Are the agencies verified? <span class="faq-chev">▾</span></div>
+      <div class="faq-a">Yes. Every agency on RentNowPK is verified with CNIC/business documents before listing. All vehicles shown have real photos. Verified badges indicate agencies that have completed our full verification process.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="faqToggle(this)">Can I get a car with driver in Karachi? <span class="faq-chev">▾</span></div>
+      <div class="faq-a">Absolutely. Many agencies in Karachi offer vehicles with a professional driver. Filter by "With Driver" to see those listings. The listed price already includes the driver fee — no separate charges.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="faqToggle(this)">What is the cheapest car rental available in Karachi? <span class="faq-chev">▾</span></div>
+      <div class="faq-a">Rentals in Karachi start from PKR 3,500 per day for standard hatchbacks and sedans. SUVs typically start around PKR 7,500/day, coasters from PKR 10,000/day, and luxury vehicles from PKR 25,000/day.</div>
+    </div>
+  </div>
+
+  <!-- Other cities -->
+  <div class="other-cities">
+    <div class="oc-inner">
+      <div class="oc-title">Car Rental in Other Cities</div>
+      <div class="oc-pills">
+        <div class="oc-pill">Lahore</div><div class="oc-pill">Islamabad</div><div class="oc-pill">Rawalpindi</div>
+        <div class="oc-pill">Multan</div><div class="oc-pill">Faisalabad</div><div class="oc-pill">Peshawar</div>
+        <div class="oc-pill">Quetta</div><div class="oc-pill">Hyderabad</div><div class="oc-pill">Sialkot</div>
+        <div class="oc-pill">Gujranwala</div><div class="oc-pill">Abbottabad</div><div class="oc-pill">Gilgit</div>
+        <div class="oc-pill">Skardu</div><div class="oc-pill">Hunza</div><div class="oc-pill">Murree</div>
+        <div class="oc-pill">Swat</div><div class="oc-pill">Bahawalpur</div><div class="oc-pill">Sukkur</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-grid">
+      <div><div class="footer-logo">Rent<em>Now</em>PK</div><p class="footer-desc">Pakistan's most trusted car rental marketplace. Verified vehicles, transparent base pricing, WhatsApp booking — 300+ cities.</p></div>
+      <div class="footer-col"><h5>Customers</h5><a onclick="go('city')">Browse Cars</a><a>How It Works</a><a>All Cities</a><a>FAQ</a></div>
+      <div class="footer-col"><h5>Agencies</h5><a>List Your Fleet</a><a>Agency Dashboard</a><a>Pricing & Fees</a><a>Help Center</a></div>
+      <div class="footer-col"><h5>Company</h5><a>About Us</a><a>Contact</a><a>Privacy Policy</a><a>Terms of Service</a></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 RentNowPK 🇵🇰</span><span>Commission: <strong>8% per booking</strong> · Verified only</span></div>
+  </footer>
+</div>
+
+<script>
+function go(p){
+  document.querySelectorAll('.pg').forEach(x=>x.classList.remove('on'));
+  const el=document.getElementById('pg-'+p);
+  if(el){el.classList.add('on');window.scrollTo(0,0)}
+  setTimeout(initReveal,80);
+}
+function showTab(t){
+  go('dash');
+  ['bookings','saved','profile'].forEach(id=>{
+    const tab=document.getElementById('tab-'+id);
+    const ptab=document.getElementById('ptab-'+id);
+    if(tab)tab.style.display=id===t?'block':'none';
+    if(ptab)ptab.classList.toggle('on',id===t);
+  });
+}
+function bktab(el){
+  el.closest('.bktabs').querySelectorAll('.bktab').forEach(t=>t.classList.remove('on'));
+  el.classList.add('on');
+}
+function pill(el){el.closest('.area-bar').querySelectorAll('.apill').forEach(p=>p.classList.remove('on'));el.classList.add('on')}
+function tpill(el){el.closest('.type-bar').querySelectorAll('.tpill').forEach(p=>p.classList.remove('on'));el.classList.add('on')}
+function selOpt(el){el.closest('.topts').querySelectorAll('.topt').forEach(t=>t.classList.remove('on'));el.classList.add('on')}
+function openModal(){document.getElementById('bk-modal').classList.add('on');gostep(1)}
+function closeModal(){document.getElementById('bk-modal').classList.remove('on')}
+document.getElementById('bk-modal').addEventListener('click',function(e){if(e.target===this)closeModal()})
+function gostep(n){
+  [1,2,3,4].forEach(i=>{
+    document.getElementById('step-'+i).classList.toggle('on',i===n);
+    const sps=document.getElementById('sps'+i);
+    const c=sps.querySelector('.spc');
+    sps.classList.toggle('done',i<n);
+    sps.classList.toggle('cur',i===n);
+    c.classList.toggle('done',i<n);
+    c.classList.toggle('cur',i===n);
+    if(i<4){const sl=document.getElementById('sl'+i);if(sl)sl.classList.toggle('done',i<n)}
+  });
+}
+function faqToggle(el){el.closest('.faq-item').classList.toggle('open')}
+function initReveal(){
+  const obs=new IntersectionObserver((entries)=>{
+    entries.forEach((e,i)=>{if(e.isIntersecting){setTimeout(()=>e.target.classList.add('in'),i*60);obs.unobserve(e.target)}});
+  },{threshold:.07});
+  document.querySelectorAll('.reveal:not(.in)').forEach(r=>obs.observe(r));
+}
+document.addEventListener('DOMContentLoaded',initReveal);
+</script>
+</body>
+</html>

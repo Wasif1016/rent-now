@@ -437,833 +437,354 @@ export function VendorOnboardingForm({
   );
 
   return (
-    <div className="font-sans min-h-screen bg-gray-50 text-slate-800 flex flex-col">
-      {/* Navbar */}
-      <nav className="bg-white border-b border-gray-200 px-6 py-4 flex justify-between items-center sticky top-0 z-50 shadow-sm w-full">
+    <div className="onboarding-page min-h-screen bg-ink text-white font-sans selection:bg-lime/30">
+      {/* ── Navbar ────────────────────────────────────────── */}
+      <nav className="fixed top-0 left-0 right-0 z-50 bg-ink/80 backdrop-blur-xl border-b border-w06 h-18 px-6 md:px-12 flex justify-between items-center">
         <div className="flex items-center gap-2">
-          <span className="font-bold text-lg tracking-tight text-slate-900">
-            RentNowPk
-            <span className="text-[#C0F11C] ml-1 text-sm bg-black px-1 rounded">
-              Partner
-            </span>
+          <span className="font-black text-[20px] tracking-[-0.03em] text-white">
+            RentNowPk<span className="text-lime">.</span>
           </span>
+          <span className="text-[10px] font-black uppercase tracking-widest bg-w06 px-2 py-1 rounded text-w45 border border-w06 ml-2">Partner Portal</span>
         </div>
         <div className="flex items-center gap-4">
-          <div className="w-8 h-8 rounded-full bg-[#C0F11C]/20 flex items-center justify-center text-[#1a2332] font-semibold text-sm">
-            V
+          <div className="w-10 h-10 rounded-full bg-w06 border border-w10 flex items-center justify-center font-bold text-lime text-sm">
+            {vendorData.name.charAt(0) || "P"}
           </div>
         </div>
       </nav>
 
-      {/* Main Content */}
-      <main
-        className={cn(
-          "flex-1 w-full mx-auto p-4 md:p-8",
-          step === 2
-            ? "grid grid-cols-1 lg:grid-cols-12 gap-8 w-full"
-            : "max-w-3xl py-12 md:py-16"
-        )}
-      >
-        {/* Step 1: Business Details Layout */}
+      {/* ── Progress Bar ──────────────────────────────────── */}
+      <div className="fixed top-18 left-0 right-0 z-40 h-1 bg-ink">
+        <div
+          className="h-full bg-lime transition-all duration-700 ease-out"
+          style={{ width: `${(step / 2) * 100}%`, boxShadow: '0 0 15px var(--color-lime-glow)' }}
+        />
+      </div>
+
+      <main className={cn(
+        "pt-32 pb-24 px-6 md:px-12 mx-auto transition-all duration-500",
+        step === 2 ? "max-w-[1400px]" : "max-w-[800px]"
+      )}>
+
+        {/* Step 1: Business Details */}
         {step === 1 && (
-          <div className="w-full animate-in fade-in slide-in-from-bottom-4 duration-500">
-            {/* Progress Stepper */}
-            <div className="mb-12">
-              <div className="flex items-center justify-between relative max-w-lg mx-auto">
-                {/* Step 1: Active */}
-                <div className="flex flex-col items-center relative z-10 w-24">
-                  <div className="w-10 h-10 rounded-full bg-[#1a2332] text-white flex items-center justify-center shadow-lg ring-4 ring-white">
-                    <Store className="w-5 h-5" />
-                  </div>
-                  <span className="mt-2 text-sm font-semibold text-[#1a2332] text-center">
-                    Business Details
-                  </span>
-                </div>
-                {/* Connector */}
-                <div className="flex-grow h-0.5 bg-gray-200 relative top-[-14px]">
-                  <div className="h-full bg-[#1a2332] w-1/2 rounded-full"></div>
-                </div>
-                {/* Step 2: Pending */}
-                <div className="flex flex-col items-center relative z-10 w-24">
-                  <div className="w-10 h-10 rounded-full bg-gray-200 text-gray-400 flex items-center justify-center ring-4 ring-white">
-                    <CarFront className="w-5 h-5" />
-                  </div>
-                  <span className="mt-2 text-sm font-medium text-gray-400 text-center">
-                    Add Vehicles
-                  </span>
-                </div>
-              </div>
+          <div className="step-1 animate-in fade-in slide-in-from-bottom-8 duration-700">
+            <div className="text-center mb-16">
+              <p className="eyebrow text-lime text-[11px] font-bold tracking-[0.14em] uppercase mb-3">Onboarding • Stage 01</p>
+              <h1 className="text-white text-[clamp(28px,4vw,48px)] font-black tracking-[-0.04em] leading-[1.1] mb-6">
+                Let&apos;s grow your <span className="text-lime italic">Agency.</span>
+              </h1>
+              <p className="text-w45 text-[17px] font-medium max-w-[500px] mx-auto">
+                Join Pakistan&apos;s most premium vehicle rental marketplace in minutes.
+              </p>
             </div>
 
-            {/* Form Card */}
-            <div className="bg-white rounded-xl shadow-xl shadow-slate-200/50 border border-slate-100 overflow-hidden">
-              <div className="px-6 md:px-8 pt-8 pb-4">
-                <h1 className="text-2xl md:text-3xl font-bold text-slate-900 mb-2 font-serif">
-                  Let&apos;s get your business set up.
-                </h1>
-                {vendor ? (
-                  <p className="text-slate-500">
-                    Review your details below. We&apos;ve pre-filled this from
-                    your registration data.
-                  </p>
-                ) : (
-                  <p className="text-slate-500">
-                    Enter your business details to get started. No account
-                    needed.
-                  </p>
-                )}
-              </div>
-              <hr className="border-slate-100 mx-6 md:mx-8" />
+            <div className="bg-w03 border border-w06 rounded-[40px] p-8 md:p-12">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
 
-              <div className="p-6 md:p-8 space-y-6">
-                <div className="space-y-1.5">
-                  <Label htmlFor="name" className="text-slate-700">
-                    Business Name
-                  </Label>
-                  <div className="relative group">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <Store className="w-5 h-5 text-slate-400 group-hover:text-[#C0F11C] transition-colors" />
-                    </div>
+                <div className="md:col-span-2 space-y-2">
+                  <Label className="text-w20 text-[11px] font-bold tracking-[0.05em] uppercase px-1">Agency Brand Name</Label>
+                  <div className="relative">
+                    <Store className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-w20" />
                     <Input
-                      id="name"
                       name="name"
                       value={vendorData.name}
                       onChange={handleVendorChange}
-                      className="pl-10 h-12 bg-slate-50 border-slate-300 focus:border-[#C0F11C] focus:ring-[#C0F11C]"
-                      placeholder="Enter your legal business name"
+                      className="h-14 bg-ink/50 border-w06 focus:border-w20 focus:bg-w06 rounded-2xl pl-14 text-[15px] font-semibold text-white placeholder:text-w20 transition-all outline-none"
+                      placeholder="e.g. Royal Travels PK"
                     />
-                    {vendorData.name.length > 2 && (
-                      <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                        <CheckCircle2 className="w-5 h-5 text-[#C0F11C]" />
-                      </div>
-                    )}
                   </div>
-                  {errors.name && (
-                    <p className="text-red-500 text-xs mt-1">{errors.name}</p>
-                  )}
+                  {errors.name && <p className="text-lime text-[11px] font-bold uppercase tracking-wider px-1">{errors.name}</p>}
                 </div>
 
-                <div className="space-y-1.5">
-                  <Label htmlFor="ownerName" className="text-slate-700">
-                    Business Owner Name
-                  </Label>
-                  <div className="relative group">
-                    <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                      <User className="w-5 h-5 text-slate-400 group-hover:text-[#C0F11C] transition-colors" />
-                    </div>
+                <div className="space-y-2">
+                  <Label className="text-w20 text-[11px] font-bold tracking-[0.05em] uppercase px-1">Proprietor Name</Label>
+                  <Input
+                    name="ownerName"
+                    value={vendorData.ownerName}
+                    onChange={handleVendorChange}
+                    className="h-14 bg-ink/50 border-w06 focus:border-w20 focus:bg-w06 rounded-2xl px-6 text-[15px] font-semibold text-white placeholder:text-w20"
+                    placeholder="Full legal name"
+                  />
+                  {errors.ownerName && <p className="text-lime text-[11px] font-bold uppercase tracking-wider px-1">{errors.ownerName}</p>}
+                </div>
+
+                <div className="space-y-2">
+                  <Label className="text-w20 text-[11px] font-bold tracking-[0.05em] uppercase px-1">WhatsApp for Booking</Label>
+                  <div className="relative">
+                    <Phone className="absolute left-5 top-1/2 -translate-y-1/2 w-5 h-5 text-w20" />
                     <Input
-                      id="ownerName"
-                      name="ownerName"
-                      value={vendorData.ownerName}
+                      name="whatsappPhone"
+                      value={vendorData.whatsappPhone}
                       onChange={handleVendorChange}
-                      className="pl-10 h-12 bg-slate-50 border-slate-300 focus:border-[#C0F11C] focus:ring-[#C0F11C]"
-                      placeholder="Enter owner's name"
+                      className="h-14 bg-ink/50 border-w06 focus:border-w20 focus:bg-w06 rounded-2xl pl-14 text-[15px] font-semibold text-white placeholder:text-w20"
+                      placeholder="923001234567"
                     />
                   </div>
-                  {errors.ownerName && (
-                    <p className="text-red-500 text-xs mt-1">
-                      {errors.ownerName}
-                    </p>
-                  )}
+                  {errors.whatsappPhone && <p className="text-lime text-[11px] font-bold uppercase tracking-wider px-1">{errors.whatsappPhone}</p>}
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="email" className="text-slate-700">
-                      Contact Email
-                    </Label>
-                    <div className="relative group">
-                      <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                        <User className="w-5 h-5 text-slate-400 group-hover:text-[#C0F11C] transition-colors" />
-                      </div>
-                      <Input
-                        id="email"
-                        name="email"
-                        value={vendorData.email || ""}
-                        onChange={handleVendorChange}
-                        className="pl-10 h-12 bg-slate-50 border-slate-300 focus:border-[#C0F11C] focus:ring-[#C0F11C]"
-                        placeholder="Email"
-                      />
-                    </div>
-                    {errors.email && (
-                      <p className="text-red-500 text-xs mt-1">
-                        {errors.email}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Label htmlFor="whatsappPhone" className="text-slate-700">
-                      WhatsApp Number
-                    </Label>
-                    <div className="flex rounded-lg shadow-sm group">
-                      <span className="inline-flex items-center px-3 rounded-l-lg border border-r-0 border-slate-300 bg-slate-100 text-slate-500 text-sm group-hover:border-[#C0F11C] transition-colors">
-                        <Flag className="w-4 h-4 mr-2" /> +92
-                      </span>
-                      <Input
-                        id="whatsappPhone"
-                        name="whatsappPhone"
-                        value={vendorData.whatsappPhone || ""}
-                        onChange={handleVendorChange}
-                        className="rounded-l-none h-12 bg-slate-50 border-slate-300 focus:border-[#C0F11C] focus:ring-[#C0F11C]"
-                        placeholder="300 1234567"
-                      />
-                    </div>
-                    <p className="text-xs text-slate-500 mt-1 flex items-center">
-                      <span className="inline-block w-4 h-4 rounded-full bg-[#1a2332]/10 text-[#1a2332] text-[10px] font-bold flex items-center justify-center mr-1">
-                        i
-                      </span>{" "}
-                      Used for urgent booking notifications.
-                    </p>
-                    {errors.whatsappPhone && (
-                      <p className="text-red-500 text-xs mt-1">
-                        {errors.whatsappPhone}
-                      </p>
-                    )}
-                  </div>
+                <div className="space-y-2">
+                  <Label className="text-w20 text-[11px] font-bold tracking-[0.05em] uppercase px-1">Operational City</Label>
+                  <Combobox value={vendorData.cityId} onValueChange={(v) => handleSelectVendorCity(v as string)}>
+                    <ComboboxInput
+                      placeholder={getCityDisplayValue()}
+                      className="h-14 bg-ink/50 border-w06 focus:border-w20 focus:bg-w06 rounded-2xl px-6 text-[15px] font-semibold text-white placeholder:text-w20"
+                    />
+                    <ComboboxContent className="bg-ink border-w10 text-white rounded-2xl p-2 shadow-2xl">
+                      <ComboboxList>
+                        {cities.map(c => <ComboboxItem key={c.id} value={c.id} className="rounded-xl hover:bg-w06">{c.name}</ComboboxItem>)}
+                      </ComboboxList>
+                    </ComboboxContent>
+                  </Combobox>
                 </div>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                  <div className="space-y-1.5">
-                    <Label htmlFor="cityId" className="text-slate-700">
-                      City
-                    </Label>
-                    <Combobox
-                      value={vendorData.cityId}
-                      onValueChange={(value) => {
-                        handleSelectVendorCity(value || "");
-                        setCitySearch("");
-                      }}
-                    >
-                      <ComboboxInput
-                        placeholder={getCityDisplayValue()}
-                        value={citySearch}
-                        onChange={(e) => setCitySearch(e.target.value)}
-                        className="w-full h-12 bg-slate-50 border-slate-300 focus:border-[#C0F11C] focus:ring-[#C0F11C]"
-                        showClear={citySearch.length > 0}
-                      />
-                      <ComboboxContent className="w-[--anchor-width] p-0">
-                        <ComboboxList>
-                          {filteredCities.map((city) => (
-                            <ComboboxItem key={city.id} value={city.id}>
-                              {city.name}
-                            </ComboboxItem>
-                          ))}
-                        </ComboboxList>
-                      </ComboboxContent>
-                    </Combobox>
-                    {errors.cityId && (
-                      <p className="text-red-500 text-xs mt-1">
-                        {errors.cityId}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="space-y-1.5">
-                    <Label htmlFor="townId" className="text-slate-700">
-                      Town / Area
-                    </Label>
-                    <Combobox
-                      value={vendorData.townId}
-                      onValueChange={(value) => {
-                        handleSelectVendorTown(value || "");
-                        setTownSearch("");
-                      }}
-                      disabled={!vendorData.cityId}
-                    >
-                      <ComboboxInput
-                        placeholder={getTownDisplayValue()}
-                        value={townSearch}
-                        onChange={(e) => setTownSearch(e.target.value)}
-                        className="w-full h-12 bg-slate-50 border-slate-300 focus:border-[#C0F11C] focus:ring-[#C0F11C]"
-                        showClear={townSearch.length > 0}
-                        disabled={!vendorData.cityId}
-                      />
-                      <ComboboxContent className="w-[--anchor-width] p-0">
-                        <ComboboxList>
-                          {filteredTowns.map((town) => (
-                            <ComboboxItem key={town.id} value={town.id}>
-                              {town.name}
-                            </ComboboxItem>
-                          ))}
-                          {filteredTowns.length === 0 &&
-                            townSearch.trim().length > 0 && (
-                              <ComboboxItem
-                                value={townSearch}
-                                className="italic text-slate-500"
-                              >
-                                <span className="mr-2">+</span> Add "
-                                {townSearch}"
-                              </ComboboxItem>
-                            )}
-                        </ComboboxList>
-                      </ComboboxContent>
-                    </Combobox>
-                    {errors.townId && (
-                      <p className="text-red-500 text-xs mt-1">
-                        {errors.townId}
-                      </p>
-                    )}
-                  </div>
-                </div>
-
-                {errorMessage && (
-                  <div className="bg-red-50 text-red-600 p-3 rounded-md text-sm mb-4 border border-red-100">
-                    {errorMessage}
-                  </div>
-                )}
-                {successMessage && (
-                  <div className="bg-green-50 text-green-600 p-3 rounded-md text-sm mb-4 border border-green-100">
-                    {successMessage}
-                  </div>
-                )}
-
-                {/* Actions */}
-                <div className="pt-6 flex flex-col-reverse sm:flex-row items-center justify-between border-t border-slate-100 mt-8 gap-4">
-                  <Button
-                    variant="ghost"
-                    className="text-slate-500 hover:text-slate-900 w-full sm:w-auto"
-                  >
-                    Cancel
-                  </Button>
-                  <Button
-                    onClick={handleNextStep}
-                    className="bg-[#1a2332] hover:bg-[#1a2332]/90 text-white shadow-lg shadow-[#1a2332]/20 h-12 px-8 w-full sm:w-auto"
-                  >
-                    Next: Add Vehicles <ArrowRight className="w-4 h-4 ml-2" />
-                  </Button>
+                <div className="space-y-2">
+                  <Label className="text-w20 text-[11px] font-bold tracking-[0.05em] uppercase px-1">Operational Area</Label>
+                  <Combobox value={vendorData.townId} onValueChange={(v) => handleSelectVendorTown(v as string)} disabled={!vendorData.cityId}>
+                    <ComboboxInput
+                      placeholder={getTownDisplayValue()}
+                      className="h-14 bg-ink/50 border-w06 focus:border-w20 focus:bg-w06 rounded-2xl px-6 text-[15px] font-semibold text-white placeholder:text-w20"
+                    />
+                    <ComboboxContent className="bg-ink border-w10 text-white rounded-2xl p-2 shadow-2xl">
+                      <ComboboxList>
+                        {towns.map(t => <ComboboxItem key={t.id} value={t.id} className="rounded-xl hover:bg-w06">{t.name}</ComboboxItem>)}
+                      </ComboboxList>
+                    </ComboboxContent>
+                  </Combobox>
                 </div>
               </div>
-            </div>
 
-            <div className="text-center text-xs text-slate-400 mt-8 mb-8">
-              Need help?{" "}
-              <a
-                href="https://wa.me/923144174625?text=I%20need%20help%20regarding..."
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-[#1a2332] hover:underline font-medium"
-              >
-                Contact Support
-              </a>
+              <div className="mt-12 flex items-center justify-between pt-12 border-t border-w06">
+                <div className="text-w45 text-[13px] font-medium hidden sm:block">
+                  <span className="text-lime mr-2">✓</span> Instant Verification Available
+                </div>
+                <button
+                  onClick={handleNextStep}
+                  className="group h-[58px] px-10 bg-lime text-ink rounded-full text-[15px] font-black hover:bg-[#d4ff1a] hover:shadow-[0_10px_30px_var(--color-lime-glow)] transition-all flex items-center gap-3"
+                >
+                  Continue to Fleet
+                  <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
+                </button>
+              </div>
             </div>
           </div>
         )}
 
-        {/* Step 2: Add Vehicles Layout */}
+        {/* Step 2: Add Vehicles */}
         {step === 2 && (
-          <div className="contents animate-in fade-in slide-in-from-right-4 duration-500">
-            {/* Left Column: Form */}
-            <div className="lg:col-span-8 space-y-6 md:space-y-8">
-              <div className="w-full">
-                <div className="flex items-center justify-between mb-2">
-                  <span className="text-sm font-medium text-[#1a2332]">
-                    Step 2 of 2
-                  </span>
-                  <span className="text-sm text-slate-500">
-                    Vehicle Information
-                  </span>
+          <div className="step-2 animate-in fade-in slide-in-from-right-8 duration-700">
+            <div className="flex flex-col lg:flex-row gap-12">
+
+              {/* Form Entry */}
+              <div className="lg:w-2/3 space-y-12">
+                <div>
+                  <p className="eyebrow text-lime text-[11px] font-bold tracking-[0.14em] uppercase mb-3">Onboarding • Stage 02</p>
+                  <h1 className="text-white text-[clamp(28px,3vw,42px)] font-black tracking-[-0.04em] leading-[1.1]">
+                    Add your <span className="text-lime">Vehicles.</span>
+                  </h1>
                 </div>
-                <div className="h-2 w-full bg-slate-200 rounded-full overflow-hidden">
-                  <div className="h-full bg-[#C0F11C] w-full rounded-full"></div>
-                </div>
-              </div>
 
-              <div>
-                <h1 className="text-3xl font-bold text-slate-900 mb-2 font-serif">
-                  Add your fleet
-                </h1>
-                <p className="text-slate-500">
-                  Enter the details of the vehicle you want to list on the
-                  marketplace.
-                </p>
-              </div>
-
-              <div className="bg-white rounded-xl border border-slate-200 p-6 md:p-8 shadow-sm">
-                <div className="space-y-8">
-                  {/* Basic Info */}
-                  <div className="space-y-6">
-                    <div className="flex items-center gap-2 mb-4 border-b pb-2">
-                      <CarFront className="w-5 h-5 text-[#C0F11C]" />
-                      <h3 className="text-lg font-semibold text-slate-800">
-                        Basic Details
-                      </h3>
+                <div className="bg-w03 border border-w06 rounded-[40px] p-8 md:p-10 space-y-10">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                    <div className="space-y-2">
+                      <Label className="text-w20 text-[11px] font-bold tracking-[0.05em] uppercase px-1">Brand</Label>
+                      <Select value={currentVehicle.brand} onValueChange={(v) => handleSelectChange('brand', v)}>
+                        <SelectTrigger className="h-14 bg-ink/50 border-w06 rounded-2xl px-6 text-[15px] font-semibold">
+                          <SelectValue placeholder="Select Brand" />
+                        </SelectTrigger>
+                        <SelectContent className="bg-ink border-w10 text-white rounded-2xl p-2 shadow-2xl">
+                          {brands.map(b => (
+                            <SelectItem key={b.id} value={b.id} className="rounded-xl hover:bg-w06">{b.name}</SelectItem>
+                          ))}
+                        </SelectContent>
+                      </Select>
                     </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div>
-                        <Label className="mb-2 block">Brand</Label>
-                        <Popover
-                          open={openBrandSelect}
-                          onOpenChange={setOpenBrandSelect}
-                        >
-                          <PopoverTrigger asChild>
-                            <Button
-                              variant="outline"
-                              role="combobox"
-                              aria-expanded={openBrandSelect}
-                              className="w-full justify-between h-12 bg-slate-50 border-slate-300 hover:bg-slate-100 hover:text-slate-900 font-normal hover:border-[#C0F11C]/50"
-                            >
-                              {currentVehicle.brand
-                                ? brands.find(
-                                    (brand) => brand.id === currentVehicle.brand
-                                  )?.name
-                                : "Select Brand"}
-                              <ChevronDown className="ml-2 h-4 w-4 shrink-0 opacity-50" />
-                            </Button>
-                          </PopoverTrigger>
-                          <PopoverContent
-                            className="w-[300px] p-0"
-                            align="start"
-                          >
-                            <div className="p-2 border-b">
-                              <div className="relative">
-                                <Search className="absolute left-2.5 top-2.5 h-4 w-4 text-slate-500" />
-                                <input
-                                  className="w-full pl-9 pr-4 py-2 text-sm bg-transparent outline-none placeholder:text-slate-400 focus:text-slate-900"
-                                  placeholder="Search brand..."
-                                  value={brandSearch}
-                                  onChange={(e) =>
-                                    setBrandSearch(e.target.value)
-                                  }
-                                />
-                              </div>
-                            </div>
-                            <div className="max-h-[300px] overflow-y-auto p-1">
-                              {filteredBrands.length === 0 ? (
-                                <div className="py-6 text-center text-sm text-slate-500">
-                                  No brands found.
-                                </div>
-                              ) : (
-                                <>
-                                  {filteredBrands.map((brand) => (
-                                    <div
-                                      key={brand.id}
-                                      className={cn(
-                                        "relative flex cursor-default select-none items-center rounded-sm px-2 py-2.5 text-sm outline-none hover:bg-slate-100 hover:text-slate-900 cursor-pointer",
-                                        currentVehicle.brand === brand.id &&
-                                          "bg-[#C0F11C]/20 text-slate-900 font-medium"
-                                      )}
-                                      onClick={() => {
-                                        setCurrentVehicle((prev) => ({
-                                          ...prev,
-                                          brand: brand.id,
-                                          brandCustom: "",
-                                        }));
-                                        setOpenBrandSelect(false);
-                                        setBrandSearch("");
-                                      }}
-                                    >
-                                      <Check
-                                        className={cn(
-                                          "mr-2 h-4 w-4 text-[#1a2332]",
-                                          currentVehicle.brand === brand.id
-                                            ? "opacity-100"
-                                            : "opacity-0"
-                                        )}
-                                      />
-                                      {brand.name}
-                                    </div>
-                                  ))}
-                                  <div
-                                    className={cn(
-                                      "mt-1 cursor-pointer px-2 py-2 text-sm rounded-sm border-t border-slate-200 text-slate-600 hover:bg-slate-100"
-                                    )}
-                                    onClick={() => {
-                                      setCurrentVehicle((prev) => ({
-                                        ...prev,
-                                        brand: "__custom__",
-                                        brandCustom: brandSearch || "",
-                                      }));
-                                      setOpenBrandSelect(false);
-                                    }}
-                                  >
-                                    + Other brand (not listed)
-                                  </div>
-                                </>
-                              )}
-                            </div>
-                          </PopoverContent>
-                        </Popover>
-                        {currentVehicle.brand === "__custom__" && (
-                          <div className="mt-3 space-y-1.5">
-                            <Label className="text-xs text-slate-600">
-                              Enter your brand name
-                            </Label>
-                            <Input
-                              name="brandCustom"
-                              value={currentVehicle.brandCustom}
-                              onChange={handleVehicleChange}
-                              placeholder="e.g. Unique Bike Brand"
-                              className="h-10 bg-slate-50 border-slate-300 focus:border-[#C0F11C] focus:ring-[#C0F11C]"
-                            />
-                          </div>
-                        )}
-                      </div>
-                      <div>
-                        <Label className="mb-2 block">Model Name</Label>
-                        <Input
-                          name="title"
-                          value={currentVehicle.title}
-                          onChange={handleVehicleChange}
-                          className="h-12 bg-slate-50 border-slate-300 focus:border-[#C0F11C] focus:ring-[#C0F11C]"
-                          placeholder="e.g. Corolla Altis X"
-                        />
-                      </div>
-                    </div>
-
-                    {/* Type Selection */}
-                    <div>
-                      <Label className="mb-3 block">Vehicle Type</Label>
-                      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
-                        {AVAILABLE_VEHICLE_TYPES.map((type) => (
-                          <div
-                            key={type.name}
-                            onClick={() => handleTypeSelect(type.name)}
-                            className={cn(
-                              "cursor-pointer rounded-xl border p-4 flex flex-col items-center justify-center text-center transition-all hover:border-[#C0F11C] hover:shadow-md group h-32 relative overflow-hidden",
-                              isTypeSelected(type.name)
-                                ? "border-[#C0F11C] bg-[#C0F11C]/10 text-slate-900 ring-1 ring-[#C0F11C]"
-                                : "border-slate-200 bg-slate-50 text-slate-500 hover:bg-white"
-                            )}
-                          >
-                            <div className="relative mb-3 w-16 h-10">
-                              <Image
-                                src={type.icon}
-                                alt={type.name}
-                                fill
-                                className="object-contain"
-                              />
-                            </div>
-                            <span
-                              className={cn(
-                                "block text-xs font-bold uppercase tracking-wide",
-                                isTypeSelected(type.name)
-                                  ? "text-[#1a2332]"
-                                  : ""
-                              )}
-                            >
-                              {type.name}
-                            </span>
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-
-                    {/* Features Selection */}
-                    <div>
-                      <Label className="mb-3 block">Vehicle Features</Label>
-                      <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-4 gap-3">
-                        {AVAILABLE_FEATURES.map((feature) => {
-                          const isSelected =
-                            currentVehicle.features.includes(feature);
-                          return (
-                            <div
-                              key={feature}
-                              onClick={() => handleFeatureToggle(feature)}
-                              className={cn(
-                                "cursor-pointer rounded-lg border px-4 py-3 flex items-center gap-3 transition-all hover:border-[#C0F11C] group",
-                                isSelected
-                                  ? "border-[#C0F11C] bg-[#C0F11C]/10 text-slate-900 ring-1 ring-[#C0F11C]"
-                                  : "border-slate-200 bg-slate-50 text-slate-600 hover:bg-white"
-                              )}
-                            >
-                              <div
-                                className={cn(
-                                  "w-5 h-5 rounded-full border flex items-center justify-center transition-colors shrink-0",
-                                  isSelected
-                                    ? "border-[#C0F11C] bg-[#C0F11C]"
-                                    : "border-slate-300 bg-white"
-                                )}
-                              >
-                                {isSelected && (
-                                  <Check className="w-3 h-3 text-[#1a2332]" />
-                                )}
-                              </div>
-                              <span
-                                className={cn(
-                                  "text-sm font-medium transition-colors",
-                                  isSelected
-                                    ? "text-[#1a2332] font-semibold"
-                                    : "text-slate-600"
-                                )}
-                              >
-                                {feature}
-                              </span>
-                            </div>
-                          );
-                        })}
-                      </div>
+                    <div className="space-y-2">
+                      <Label className="text-w20 text-[11px] font-bold tracking-[0.05em] uppercase px-1">Model Name</Label>
+                      <Input
+                        name="title"
+                        value={currentVehicle.title}
+                        onChange={(e) => handleVehicleChange(e as any)}
+                        className="h-14 bg-ink/50 border-w06 focus:border-w20 focus:bg-w06 rounded-2xl px-6 text-[15px] font-semibold text-white placeholder:text-w20"
+                        placeholder="e.g. Corolla Grandi"
+                      />
                     </div>
                   </div>
 
-                  <hr className="border-slate-100" />
-
-                  {/* Photos */}
-                  <div className="space-y-6">
-                    <div className="flex items-center justify-between mb-4 border-b pb-2">
-                      <div className="flex items-center gap-2">
-                        <Camera className="w-5 h-5 text-[#C0F11C]" />
-                        <h3 className="text-lg font-semibold text-slate-800">
-                          Vehicle Photos
-                        </h3>
-                      </div>
-                      <span className="text-xs text-slate-500 bg-slate-100 px-2 py-1 rounded">
-                        Min 1 photo
-                      </span>
-                    </div>
-
-                    <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
-                      {currentVehicle.images.map((img, index) => (
-                        <div
-                          key={index}
-                          className="relative group aspect-[4/3] rounded-lg overflow-hidden bg-slate-100 border border-slate-200 shadow-sm"
+                  <div className="space-y-4">
+                    <Label className="text-w20 text-[11px] font-bold tracking-[0.05em] uppercase px-1">Vehicle Type</Label>
+                    <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+                      {AVAILABLE_VEHICLE_TYPES.map(type => (
+                        <button
+                          key={type.name}
+                          onClick={() => handleTypeSelect(type.name)}
+                          className={cn(
+                            "group py-6 rounded-3xl border transition-all duration-300 flex flex-col items-center gap-3",
+                            isTypeSelected(type.name)
+                              ? "bg-lime text-ink border-lime shadow-[0_0_20px_rgba(200,255,0,0.2)]"
+                              : "bg-ink/50 border-w06 text-w45 hover:border-w10 hover:bg-w06"
+                          )}
                         >
-                          <Image
-                            src={img}
-                            alt="Vehicle"
-                            fill
-                            className="object-cover transition-transform duration-500 group-hover:scale-110"
-                          />
-                          <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                            <button
-                              onClick={() => removeImage(index)}
-                              className="text-white hover:text-red-400 p-2 bg-black/20 rounded-full backdrop-blur-sm"
-                            >
-                              <Trash2 className="w-5 h-5" />
-                            </button>
-                          </div>
+                          {/* Replacement for image path if not exists, using icon fallback could be better but sticking to data */}
+                          <CarFront className={cn("w-6 h-6", isTypeSelected(type.name) ? "text-ink" : "text-w20")} />
+                          <span className="text-[11px] font-black uppercase tracking-wider">{type.name}</span>
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+
+                  <div className="space-y-4">
+                    <Label className="text-w20 text-[11px] font-bold tracking-[0.05em] uppercase px-1">Upload Shots</Label>
+                    <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                      {currentVehicle.images.map((img, i) => (
+                        <div key={i} className="aspect-[4/3] relative rounded-2xl overflow-hidden border border-w06 group">
+                          <Image src={img} alt="Vehicle preview" fill className="object-cover" />
+                          <button onClick={() => removeImage(i)} className="absolute top-2 right-2 w-8 h-8 rounded-full bg-ink/60 backdrop-blur-md flex items-center justify-center text-white hover:text-red-400 opacity-0 group-hover:opacity-100 transition-opacity">
+                            <X className="w-4 h-4" />
+                          </button>
                         </div>
                       ))}
+                      <label className="aspect-[4/3] rounded-2xl border-2 border-dashed border-w10 bg-ink/30 hover:bg-w03 hover:border-w45 cursor-pointer transition-all flex flex-col items-center justify-center gap-2 group">
+                        <Input type="file" className="hidden" accept="image/*" onChange={handleImageUpload} disabled={uploadingImage} />
+                        {uploadingImage ? <Loader2 className="w-6 h-6 animate-spin text-lime" /> : <Plus className="w-8 h-8 text-w20 group-hover:text-lime transition-colors" />}
+                        <span className="text-[10px] font-black uppercase tracking-widest text-w20 group-hover:text-white">Add Photo</span>
+                      </label>
+                    </div>
+                  </div>
 
-                      <div className="aspect-[4/3] rounded-lg border-2 border-dashed border-slate-300 bg-slate-50 hover:bg-[#C0F11C]/5 hover:border-[#C0F11C]/50 flex flex-col items-center justify-center text-slate-400 hover:text-[#1a2332] cursor-pointer transition-colors relative group">
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-8 pt-6 border-t border-w06">
+                    <div className="space-y-2">
+                      <Label className="text-w20 text-[11px] font-bold tracking-[0.05em] uppercase px-1">Daily Price (Within City)</Label>
+                      <div className="relative">
+                        <span className="absolute left-6 top-1/2 -translate-y-1/2 text-w20 font-black text-[15px]">Rs.</span>
                         <Input
-                          type="file"
-                          className="absolute inset-0 opacity-0 cursor-pointer z-10 w-full h-full"
-                          accept="image/*"
-                          onChange={handleImageUpload}
-                          disabled={uploadingImage}
+                          name="priceWithinCity"
+                          type="number"
+                          value={currentVehicle.priceWithinCity}
+                          onChange={(e) => handleVehicleChange(e as any)}
+                          className="h-14 bg-ink/50 border-w06 focus:border-w20 focus:bg-w06 rounded-2xl pl-16 text-[18px] font-black text-white placeholder:text-w20"
+                          placeholder="5,000"
                         />
-                        {uploadingImage ? (
-                          <Loader2 className="w-6 h-6 animate-spin text-[#C0F11C]" />
-                        ) : (
-                          <Plus className="w-8 h-8 mb-1 group-hover:scale-110 transition-transform" />
-                        )}
-                        <span className="text-xs font-bold uppercase tracking-wide">
-                          {uploadingImage ? "Uploading..." : "Add Photo"}
-                        </span>
                       </div>
                     </div>
-
-                    {/* Pro Tip Moved Here */}
-                    <div className="bg-[#1a2332]/5 rounded-xl p-4 border border-[#1a2332]/10">
-                      <div className="flex items-start gap-3">
-                        <Lightbulb className="w-5 h-5 text-[#1a2332] mt-0.5 fill-[#1a2332]/20" />
-                        <div>
-                          <h4 className="text-sm font-bold text-[#1a2332] mb-1">
-                            Pro Tip
-                          </h4>
-                          <p className="text-xs text-slate-600 leading-relaxed font-medium">
-                            Uploading high-quality photos from multiple angles
-                            increases booking rates by up to 40%.
-                          </p>
-                        </div>
+                    <div className="space-y-2">
+                      <Label className="text-w20 text-[11px] font-bold tracking-[0.05em] uppercase px-1">Daily Price (Self Drive)</Label>
+                      <div className="relative">
+                        <span className="absolute left-6 top-1/2 -translate-y-1/2 text-w20 font-black text-[15px]">Rs.</span>
+                        <Input
+                          name="priceOutOfCity" // Mapping to a price field for UI demo
+                          type="number"
+                          value={currentVehicle.priceOutOfCity}
+                          onChange={(e) => handleVehicleChange(e as any)}
+                          className="h-14 bg-ink/50 border-w06 focus:border-w20 focus:bg-w06 rounded-2xl pl-16 text-[18px] font-black text-white placeholder:text-w20"
+                          placeholder="10,000"
+                        />
                       </div>
                     </div>
                   </div>
 
-                  <hr className="border-slate-100" />
-
-                  {/* Pricing */}
-                  <div className="space-y-6">
-                    <div className="flex items-center gap-2 mb-4 border-b pb-2">
-                      <DollarSign className="w-5 h-5 text-[#C0F11C]" />
-                      <h3 className="text-lg font-semibold text-slate-800">
-                        Pricing Configuration
-                      </h3>
-                    </div>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                      <div>
-                        <Label className="mb-2 block text-slate-700">
-                          Daily Rate (Within City)
-                        </Label>
-                        <div className="relative group">
-                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <span className="text-slate-500 font-bold group-focus-within:text-[#C0F11C]">
-                              Rs.
-                            </span>
-                          </div>
-                          <Input
-                            type="number"
-                            name="priceWithinCity"
-                            value={currentVehicle.priceWithinCity}
-                            onChange={handleVehicleChange}
-                            className="pl-10 h-12 bg-slate-50 border-slate-300 focus:border-[#C0F11C] focus:ring-[#C0F11C] font-semibold text-lg"
-                            placeholder="5000"
-                          />
-                          <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                            <span className="text-xs text-slate-400 font-medium">
-                              /day
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                      <div>
-                        <Label className="mb-2 block text-slate-700">
-                          Daily Rate (Outstation)
-                        </Label>
-                        <div className="relative group">
-                          <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                            <span className="text-slate-500 font-bold group-focus-within:text-[#C0F11C]">
-                              Rs.
-                            </span>
-                          </div>
-                          <Input
-                            type="number"
-                            name="priceOutOfCity"
-                            value={currentVehicle.priceOutOfCity}
-                            onChange={handleVehicleChange}
-                            className="pl-10 h-12 bg-slate-50 border-slate-300 focus:border-[#C0F11C] focus:ring-[#C0F11C] font-semibold text-lg"
-                            placeholder="8000"
-                          />
-                          <div className="absolute inset-y-0 right-0 pr-3 flex items-center pointer-events-none">
-                            <span className="text-xs text-slate-400 font-medium">
-                              /day
-                            </span>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Form Buttons */}
-                  {/* Back, Add, Complete */}
-                  {/* Messages */}
-                  {errorMessage && (
-                    <div className="bg-red-50 text-red-600 p-3 rounded-md text-sm mb-4 border border-red-100">
-                      {errorMessage}
-                    </div>
-                  )}
-                  {successMessage && (
-                    <div className="bg-green-50 text-green-600 p-3 rounded-md text-sm mb-4 border border-green-100">
-                      {successMessage}
-                    </div>
-                  )}
-
-                  <div className="pt-6 flex flex-col sm:flex-row gap-4 items-center">
-                    <Button
-                      variant="ghost"
-                      onClick={() => setStep(1)}
-                      className="w-full sm:w-auto text-slate-400 hover:text-slate-600 text-sm h-12"
+                  <div className="pt-6 flex justify-end">
+                    <button
+                      onClick={addVehicle}
+                      className="h-[54px] px-8 bg-w06 border border-w10 text-white rounded-full text-[14px] font-black hover:bg-w10 transition-all flex items-center gap-3"
                     >
-                      Back
-                    </Button>
-                    <div className="flex-1 flex flex-col sm:flex-row gap-4 w-full justify-end">
-                      <Button
-                        type="button"
-                        onClick={addVehicle}
-                        variant="outline"
-                        className="flex-1 sm:flex-none border-slate-300 text-slate-700 hover:bg-slate-50 h-12 border-dashed border-2 hover:border-[#1a2332] hover:text-[#1a2332]"
-                      >
-                        <Plus className="w-4 h-4 mr-2" /> Add A New Vehicle
-                      </Button>
-                      <Button
-                        type="button"
-                        onClick={handleSubmit}
-                        disabled={loading || vehicles.length === 0}
-                        className="flex-1 sm:flex-none bg-[#1a2332] hover:bg-[#1a2332]/90 text-white h-12 shadow-lg shadow-[#1a2332]/20 text-base font-semibold px-8"
-                      >
-                        {loading ? (
-                          <Loader2 className="w-5 h-5 mr-2 animate-spin" />
-                        ) : (
-                          <>
-                            <Check className="w-5 h-5 mr-2" /> Publish Vehicle
-                          </>
-                        )}
-                      </Button>
-                    </div>
+                      <Plus className="w-5 h-5" />
+                      Add to Fleet
+                    </button>
                   </div>
                 </div>
               </div>
-            </div>
 
-            {/* Right Column: Sidebar */}
-            <div className="lg:col-span-4 space-y-6">
-              <div className="lg:sticky lg:top-24">
-                <div className="bg-white rounded-xl border border-slate-200 shadow-sm flex flex-col">
-                  {/* Sidebar Header */}
-                  <div className="p-6 border-b border-slate-100 bg-slate-50/50 rounded-t-xl flex justify-between items-center">
-                    <div>
-                      <h2 className="font-bold text-lg text-slate-900">
-                        Your Garage
-                      </h2>
-                      <p className="text-xs text-slate-500 mt-0.5">
-                        Summary of added vehicles
-                      </p>
-                    </div>
-                    <div className="h-8 w-8 rounded-full bg-[#C0F11C]/20 text-[#1a2332] flex items-center justify-center font-bold text-sm">
-                      {vehicles.length}
-                    </div>
+              {/* Fleet Summary Sidebar */}
+              <div className="lg:w-1/3">
+                <div className="sticky top-32 bg-w03 border border-w06 rounded-[32px] p-8 space-y-8">
+                  <div className="flex items-center justify-between">
+                    <h3 className="text-white text-[18px] font-black tracking-[-0.03em]">Your Fleet</h3>
+                    <span className="w-8 h-8 rounded-full bg-lime text-ink flex items-center justify-center text-[13px] font-black shadow-lg shadow-lime/20">{vehicles.length}</span>
                   </div>
 
-                  {/* List */}
-                  <div className="p-4 space-y-3 overflow-y-auto max-h-[500px]">
+                  <div className="space-y-4 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
                     {vehicles.length === 0 ? (
-                      <div className="text-center py-10 text-slate-300 border-2 border-dashed border-slate-100 rounded-lg">
-                        <CarFront className="w-12 h-12 mx-auto mb-3 opacity-20" />
-                        <p className="text-sm font-medium text-slate-400">
-                          No vehicles added yet
-                        </p>
-                        <p className="text-xs">
-                          Fill the form to add your first car
-                        </p>
+                      <div className="py-12 text-center text-w20 border-2 border-dashed border-w06 rounded-[24px]">
+                        <CarFront className="w-10 h-10 mx-auto mb-3 opacity-20" />
+                        <p className="text-[13px] font-bold">No vehicles added</p>
                       </div>
                     ) : (
                       vehicles.map((v, i) => (
-                        <div
-                          key={i}
-                          className="group relative bg-white rounded-lg border border-slate-200 p-3 flex gap-3 hover:border-[#C0F11C]/50 transition-colors shadow-sm"
-                        >
-                          <div className="w-16 h-16 rounded-md overflow-hidden flex-shrink-0 bg-slate-100 relative border border-slate-100">
-                            {v.images[0] && (
-                              <Image
-                                src={v.images[0]}
-                                alt={v.title}
-                                fill
-                                className="object-cover"
-                              />
-                            )}
+                        <div key={i} className="group relative bg-ink/40 border border-w06 rounded-2xl p-3 flex items-center gap-4 hover:border-w10 transition-all">
+                          <div className="w-16 h-12 relative rounded-lg overflow-hidden shrink-0">
+                            <Image src={v.images[0]} alt="" fill className="object-cover" />
                           </div>
-                          <div className="flex-1 flex flex-col justify-center min-w-0">
-                            <h4 className="font-semibold text-sm text-slate-900 line-clamp-1">
-                              {v.title}
-                            </h4>
-                            <span className="text-xs font-medium text-slate-500 mt-0.5 truncate">
-                              {brands.find((b) => b.id === v.brand)?.name ||
-                                v.brandCustom ||
-                                "Custom"}{" "}
-                              •{" "}
-                              {v.type}
-                            </span>
-                            <span className="text-xs font-bold text-[#1a2332] mt-1 bg-gray-100 w-fit px-1.5 rounded">
-                              Rs. {v.priceWithinCity}/day
-                            </span>
+                          <div className="flex-1 min-w-0">
+                            <h4 className="text-white text-[13px] font-extrabold truncate">{v.title}</h4>
+                            <p className="text-lime text-[11px] font-black uppercase mt-0.5">Rs. {v.priceWithinCity}/day</p>
                           </div>
-                          <button
-                            onClick={() => removeVehicle(i)}
-                            className="absolute top-2 right-2 text-slate-300 hover:text-red-500 opacity-0 group-hover:opacity-100 transition-opacity p-1 bg-white rounded-full shadow-sm hover:bg-red-50"
-                          >
-                            <X className="w-3.5 h-3.5" />
+                          <button onClick={() => removeVehicle(i)} className="text-w20 hover:text-white transition-colors">
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
                       ))
                     )}
                   </div>
+
+                  <div className="pt-8 border-t border-w06 space-y-4">
+                    <div className="bg-ink/50 p-4 rounded-2xl border border-w06">
+                      <div className="flex items-start gap-3">
+                        <CheckCircle2 className="w-4 h-4 text-lime mt-0.5 shrink-0" />
+                        <p className="text-w45 text-[12px] font-medium leading-relaxed">
+                          By publishing, you agree to our <span className="text-white underline font-bold">Vendor Terms</span> and verification process.
+                        </p>
+                      </div>
+                    </div>
+
+                    <button
+                      onClick={handleSubmit}
+                      disabled={loading || vehicles.length === 0}
+                      className="w-full h-[60px] bg-lime text-ink rounded-full text-[16px] font-black hover:bg-[#d4ff1a] hover:shadow-[0_12px_40px_var(--color-lime-glow)] transition-all flex items-center justify-center gap-3 disabled:opacity-50 disabled:grayscale"
+                    >
+                      {loading ? <Loader2 className="w-6 h-6 animate-spin" /> : <>Publish Fleet <ArrowRight className="w-5 h-5" /></>}
+                    </button>
+                    <button onClick={() => setStep(1)} className="w-full text-w45 text-[13px] font-bold hover:text-white transition-colors">Back to Details</button>
+                  </div>
                 </div>
               </div>
+
             </div>
           </div>
         )}
       </main>
+
+      {/* Global Toast / Messages could be added here */}
+      {errorMessage && (
+        <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-[100] bg-red-500 text-white px-8 py-4 rounded-2xl shadow-2xl font-black text-[14px] flex items-center gap-3 animate-in fade-in slide-in-from-bottom-5">
+          <X className="w-5 h-5" />
+          {errorMessage}
+        </div>
+      )}
+      {successMessage && (
+        <div className="fixed bottom-10 left-1/2 -translate-x-1/2 z-[100] bg-lime text-ink px-8 py-4 rounded-2xl shadow-2xl font-black text-[14px] flex items-center gap-3 animate-in fade-in slide-in-from-bottom-5">
+          <Check className="w-5 h-5" />
+          {successMessage}
+        </div>
+      )}
+
+      <style jsx global>{`
+        .custom-scrollbar::-webkit-scrollbar {
+          width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+          background: rgba(255, 255, 255, 0.03);
+          border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+          background: rgba(200, 255, 0, 0.1);
+          border-radius: 10px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb:hover {
+          background: rgba(200, 255, 0, 0.2);
+        }
+      `}</style>
     </div>
   );
 }

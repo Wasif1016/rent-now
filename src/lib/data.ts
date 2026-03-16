@@ -1192,6 +1192,7 @@ export const getVehicleBySlug = cache(async (slug: string) => {
     where: { slug },
     select: {
       id: true,
+      vendorId: true,
       title: true,
       slug: true,
       description: true,
@@ -1414,6 +1415,12 @@ export const getAllVendors = async (filters: {
         verificationStatus: true,
         isActive: true,
         createdAt: true,
+        city: {
+          select: {
+            id: true,
+            name: true,
+          }
+        },
         _count: {
           select: {
             vehicles: true,

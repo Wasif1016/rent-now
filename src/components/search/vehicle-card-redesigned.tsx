@@ -2,233 +2,150 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import {
-  CheckCircle2,
-  Users,
-  MapPin,
-  Phone,
-  MessageCircle,
-} from "lucide-react";
-import { generateWhatsAppLink } from "@/lib/whatsapp";
+import { MapPin, Users, CheckCircle2, Car, ArrowRight } from "lucide-react";
 import { getVehicleDisplayTitle } from "@/lib/vehicle-utils";
-import { SVGIcon } from "../ui/svg-icon";
 
-interface VehicleCardRedesignedProps {
+interface VehicleCardProps {
   vehicle: {
     id: string;
     title: string;
     slug: string;
     seats?: number | null;
+    seatingCapacity?: number | null;
     images: string[] | null;
     city: { name: string; slug: string };
     town?: { name: string; slug: string } | null;
+    vehicleType?: { id: string; name: string; slug: string } | null;
+    vehicleModel?: {
+      name: string;
+      vehicleBrand: { name: string };
+    } | null;
     vendor: {
       name: string;
       verificationStatus?: string | null;
       phone?: string | null;
       whatsappPhone?: string | null;
     };
-    vehicleModel?: {
-      name: string;
-      vehicleBrand: { name: string };
-    } | null;
     priceWithinCity?: number | null;
     priceOutOfCity?: number | null;
     priceSelfDrive?: number | null;
+    driverOption?: string | null;
+    featured?: boolean;
   };
 }
 
-export function VehicleCard({ vehicle }: VehicleCardRedesignedProps) {
+function formatPKR(amount: number): string {
+  return `PKR ${amount.toLocaleString()}`;
+}
+
+function buildWAUrl(vehicle: VehicleCardProps["vehicle"]): string {
+  const phone = "923144174625";
+  const name = getVehicleDisplayTitle(vehicle);
+  const loc = vehicle.town
+    ? `${vehicle.town.name}, ${vehicle.city.name}`
+    : vehicle.city.name;
+  const msg = encodeURIComponent(
+    `Hi, I'm interested in booking ${name} in ${loc}. Please confirm availability.`
+  );
+  return `https://wa.me/${phone}?text=${msg}`;
+}
+
+async function trackClick(vehicleId: string, type: "whatsapp" | "call") {
+  try {
+    await fetch(`/api/vehicles/${vehicleId}/track`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ type }),
+    });
+  } catch {
+    // silent
+  }
+}
+
+export function VehicleCard({ vehicle }: VehicleCardProps) {
+  const displayTitle = getVehicleDisplayTitle(vehicle);
   const imageUrl =
-    vehicle.images && Array.isArray(vehicle.images) && vehicle.images.length > 0
+    vehicle.images && vehicle.images.length > 0
       ? vehicle.images[0]
       : "https://images.unsplash.com/photo-1549317661-bd32c8ce0db2?w=800&h=600&fit=crop";
 
   const isVerified = vehicle.vendor.verificationStatus === "VERIFIED";
-
+  const seating = vehicle.seatingCapacity ?? vehicle.seats;
   const locationText = vehicle.town
     ? `${vehicle.town.name}, ${vehicle.city.name}`
     : vehicle.city.name;
 
-  // Format price
-  const formatPrice = (price: number | null | undefined) => {
-    if (!price) return "N/A";
-    return `Rs. ${price.toLocaleString()}`;
-  };
-
-  // Generate WhatsApp link
-  const whatsappUrl = generateWhatsAppLink({
-    title: vehicle.title,
-    city: { name: vehicle.city.name },
-    town: vehicle.town ? { name: vehicle.town.name } : null,
-    vehicleModel: vehicle.vehicleModel ?? undefined,
-  });
-
-  // Get WhatsApp number (prefer vendor's WhatsApp, fallback to phone, then default)
-  // Note: The generateWhatsAppLink uses a default number, but we can override it
-  const whatsappNumber = "923144174625";
-
-  // Override WhatsApp URL with vendor's number if available
-  const cleanWhatsAppNumber = whatsappNumber.replace(/\D/g, "");
-  const displayTitle = getVehicleDisplayTitle(vehicle);
-  const vehicleName = displayTitle;
-  const location = vehicle.town
-    ? `${vehicle.town.name}, ${vehicle.city.name}`
-    : vehicle.city.name;
-  const message = `Hi, I'm interested in booking ${vehicleName} in ${location}. Please confirm availability.`;
-  const encodedMessage = encodeURIComponent(message);
-  const finalWhatsAppUrl = `https://wa.me/${cleanWhatsAppNumber}?text=${encodedMessage}`;
-
-  // Get phone number for call
-  const phoneNumber = "923144174625";
-  const cleanPhoneNumber = phoneNumber.replace(/\D/g, "");
-  const telHref = `tel:+${cleanPhoneNumber}`;
-
-  // Track click function
-  const trackClick = async (type: "whatsapp" | "call") => {
-    try {
-      await fetch(`/api/vehicles/${vehicle.id}/track`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({ type }),
-      });
-    } catch (error) {
-      // Silent fail - don't block user action
-      console.error("Failed to track click:", error);
-    }
-  };
-
-  const handleWhatsAppClick = () => {
-    trackClick("whatsapp");
-  };
-
-  const handleCallClick = () => {
-    trackClick("call");
-  };
+  const leadPrice = vehicle.priceWithinCity ?? vehicle.priceOutOfCity ?? vehicle.priceSelfDrive;
+  const waUrl = buildWAUrl(vehicle);
 
   return (
-    <Card className="group overflow-hidden border-border/50 rounded-none bg-background hover:bg-foreground/5 transition-all duration-300 h-full flex flex-col ">
-      <Link href={`/listings/${vehicle.slug}`} className="block relative">
-        <div className="relative aspect-video overflow-hidden">
-          <Image
-            src={imageUrl}
-            alt={displayTitle}
-            fill
-            className="object-contain group-hover:scale-105 transition-transform duration-300"
-            sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
-          />
-        </div>
+    <article className="vehicle-card group bg-ink border border-w03 rounded-[28px] overflow-hidden hover:border-w10 hover:bg-ink2 transition-all duration-300">
+      <Link href={`/listings/${vehicle.slug}`} className="block relative aspect-[14/10] overflow-hidden">
+        <Image
+          src={imageUrl}
+          alt={displayTitle}
+          fill
+          className="object-cover transition-transform duration-700 group-hover:scale-105"
+          sizes="(max-width: 768px) 100vw, 33vw"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-ink/60 to-transparent" />
+
+        {vehicle.featured && (
+          <div className="absolute top-4 left-4 bg-lime text-ink text-[10px] font-black px-3 py-1 rounded-full uppercase tracking-wider shadow-lg">
+            Featured
+          </div>
+        )}
+
+        {isVerified && (
+          <div className="absolute top-4 right-4 flex items-center gap-1.5 bg-ink/60 backdrop-blur-md text-white text-[10px] font-bold px-3 py-1.5 rounded-full border border-w10">
+            <CheckCircle2 className="h-3 w-3 text-lime" />
+            Verified
+          </div>
+        )}
       </Link>
 
-      <div className="p-4 flex-1 flex flex-col justify-between">
-        <div className="space-y-3">
-          {/* Vehicle Name */}
+      <div className="p-6">
+        <div className="mb-4">
           <Link href={`/listings/${vehicle.slug}`}>
-            <h3 className="font-semibold text-lg mb-2 line-clamp-2 transition-colors">
+            <h3 className="text-white text-[17px] font-extrabold tracking-[-0.02em] leading-tight mb-2 group-hover:text-lime transition-colors">
               {displayTitle}
             </h3>
           </Link>
-
-          {/* Seats */}
-          {vehicle.seats && (
-            <div className="flex items-center gap-1 text-sm ">
-              <Users className="h-4 w-4" />
-              <span>{vehicle.seats} Seats</span>
-            </div>
-          )}
-
-          {/* Location */}
-          <div className="flex items-center gap-1 text-sm ">
-            <MapPin className="h-4 w-4" />
-            <span className="line-clamp-1">{locationText}</span>
-          </div>
-
-          {/* Pricing */}
-          <div className="mb-4 space-y-3">
-            {vehicle.priceWithinCity && (
-              <div className="flex justify-between text-sm">
-                <div className="flex items-center gap-1">
-                  <SVGIcon
-                    src="/icons/price.svg"
-                    className="h-4 w-4 text-foreground hover:text-foreground"
-                  />
-                  <span className="">Within City:</span>
-                </div>
-                <span className="font-semibold ">
-                  {formatPrice(vehicle.priceWithinCity)}
-                </span>
-              </div>
-            )}
-            {vehicle.priceSelfDrive && (
-              <div className="flex justify-between text-sm">
-                <div className="flex items-center gap-1">
-                  <SVGIcon
-                    src="/icons/price.svg"
-                    className="h-4 w-4 text-foreground hover:text-foreground"
-                  />
-                  <span className="">Self Drive:</span>
-                </div>
-                <span className="font-semibold ">
-                  {formatPrice(vehicle.priceSelfDrive)}
-                </span>
-              </div>
-            )}
-            {vehicle.priceOutOfCity && (
-              <div className="flex justify-between text-sm">
-                <div className="flex items-center gap-1">
-                  <SVGIcon
-                    src="/icons/price.svg"
-                    className="h-4 w-4 text-foreground hover:text-foreground"
-                  />
-                  <span className="">Out of City:</span>
-                </div>
-                <span className="font-semibold ">
-                  {formatPrice(vehicle.priceOutOfCity)}
-                </span>
-              </div>
-            )}
+          <div className="flex items-center gap-2 text-w45 text-[12px] font-medium">
+            <MapPin className="h-3.5 w-3.5 text-lime/50" />
+            {locationText}
           </div>
         </div>
 
-        <div className="flex gap-1">
-          <Button
-            asChild
-            className="w-full text-foreground bg-[#004fd6]/5 border border-[#004fd6]/50 hover:border-[#004fd6] hover:bg-[#004fd6]/15 rounded-none h-11"
+        <div className="grid grid-cols-2 gap-3 mb-6">
+          <div className="flex items-center gap-2.5 bg-w03 rounded-xl px-3 py-2 border border-w03">
+            <Users className="h-4 w-4 text-lime" />
+            <span className="text-w70 text-[13px] font-semibold">{seating || 5} Seats</span>
+          </div>
+          <div className="flex items-center gap-2.5 bg-w03 rounded-xl px-3 py-2 border border-w03">
+            <Car className="h-4 w-4 text-lime" />
+            <span className="text-w70 text-[13px] font-semibold">Automatic</span>
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between pt-6 border-t border-w06">
+          <div className="price-stack">
+            <div className="text-w20 text-[11px] font-bold tracking-[0.05em] uppercase mb-0.5">Starting From</div>
+            <div className="text-white text-[19px] font-black tracking-[-0.03em]">
+              {leadPrice ? formatPKR(leadPrice) : "Ask"}
+              <span className="text-w20 text-[12px] font-bold ml-1">/day</span>
+            </div>
+          </div>
+          <Link
+            href={waUrl}
+            target="_blank"
+            className="w-11 h-11 bg-lime text-ink rounded-full flex items-center justify-center hover:bg-[#d4ff1a] hover:shadow-[0_0_20px_var(--color-lime-glow)] transition-all"
+            onClick={() => trackClick(vehicle.id, "whatsapp")}
           >
-            <Link
-              href={telHref}
-              className="flex items-center justify-center gap-2"
-              onClick={handleCallClick}
-            >
-              <SVGIcon
-                src="/icons/phone.svg"
-                className="h-5 w-5 text-[#004fd6]"
-              />
-            </Link>
-          </Button>
-          <Button
-            asChild
-            className="w-full text-foreground bg-[#67C15E]/5 border border-[#67C15E]/50 hover:border-[#67C15E] hover:bg-[#67C15E]/20 rounded-none h-11"
-          >
-            <Link
-              href={finalWhatsAppUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex items-center justify-center gap-2"
-              onClick={handleWhatsAppClick}
-            >
-              <SVGIcon
-                src="/icons/whatsapp.svg"
-                className="h-5 w-5 text-[#67C15E]"
-              />
-            </Link>
-          </Button>
+            <ArrowRight className="h-5 w-5" />
+          </Link>
         </div>
       </div>
-    </Card>
+    </article>
   );
 }

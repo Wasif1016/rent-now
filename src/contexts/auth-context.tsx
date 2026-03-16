@@ -8,8 +8,9 @@ import {
   useMemo,
   useCallback,
 } from "react";
-import { createClient } from "@/lib/supabase-client";
+import { createClient } from "@/lib/supabase/client";
 import type { User, Session } from "@supabase/supabase-js";
+import { normalizePhone, phoneToDummyEmail } from "@/lib/auth-utils";
 
 interface AuthContextType {
   user: User | null;
@@ -63,24 +64,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     if (isEmail) {
       credentials.email = identifier;
     } else {
-      // Normalize phone number
-      let phone = identifier.replace(/\D/g, "");
-      // Handle 0308... -> +92308...
-      if (phone.startsWith("0") && phone.length === 11) {
-        phone = "92" + phone.substring(1);
-      }
-      // Handle 92308... -> 92308...
-      else if (phone.startsWith("92") && phone.length === 12) {
-        phone = phone;
-      }
-      // Handle 308... -> 92308...
-      else if (phone.length === 10) {
-        phone = "92" + phone;
-      }
-
-      // Convert phone to dummy email format (same as vendor-account.service.ts)
-      // This allows us to use email-based auth instead of phone auth
-      credentials.email = `phone-${phone}@rentnow.local`;
+      credentials.email = phoneToDummyEmail(identifier);
     }
 
     const { error } = await supabase.auth.signInWithPassword(credentials);
@@ -93,15 +77,25 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     metadata?: Record<string, any>
   ) => {
     try {
+      // Use email if provided, otherwise use phone-based dummy email
+      const authEmail = email || (metadata?.phone ? phoneToDummyEmail(metadata.phone) : null);
+
+      if (!authEmail) {
+        return { error: { message: "Email or phone is required" } };
+      }
+
       const response = await fetch("/api/auth/signup", {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email,
+          email: authEmail,
           password,
-          metadata,
+          metadata: {
+            ...metadata,
+            email: email || undefined, // Keep original email if provided
+          },
         }),
       });
 
@@ -137,11 +131,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const redirectTo =
       typeof window !== "undefined"
         ? `${window.location.origin}/auth/reset-password`
-        : `${
-            process.env.NEXT_PUBLIC_APP_URL ||
-            process.env.NEXT_PUBLIC_SITE_URL ||
-            "http://localhost:3000"
-          }/auth/reset-password`;
+        : `${process.env.NEXT_PUBLIC_APP_URL ||
+        process.env.NEXT_PUBLIC_SITE_URL ||
+        "http://localhost:3000"
+        }/auth/reset-password`;
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
       redirectTo,
     });

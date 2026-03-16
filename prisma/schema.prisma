@@ -148,11 +148,17 @@ model Vendor {
   temporaryPasswordEncrypted String?
   town                       String?
   cityId                     String?
+  // NEW
+  totalRevenue               Int?                      @default(0)
+  responseTimeHrs            Int?                      @default(2)
+  rating                     Float?
+
   bookings                   Booking[]
   inquiries                  Inquiry[]
   vehicles                   Vehicle[]
   city                       City?                     @relation(fields: [cityId], references: [id])
   vendorRouteOffers          VendorRouteOffer[]
+  notifications              Notification[]
 }
 
 model Vehicle {
@@ -193,8 +199,14 @@ model Vehicle {
   priceDaily        Int?
   priceHourly       Int?
   priceMonthly      Int?
+  // NEW
+  refNumber         String?
+  commissionRate    Float?             @default(0.08)
+  rejectionReason   String?
+
   bookings          Booking[]
   inquiries         Inquiry[]
+  savedBy           SavedVehicle[]
   category          VehicleCategory?   @relation(fields: [categoryId], references: [id])
   city              City               @relation(fields: [cityId], references: [id])
   town              Town?              @relation(fields: [townId], references: [id])
@@ -203,6 +215,8 @@ model Vehicle {
   vendor            Vendor             @relation(fields: [vendorId], references: [id])
   vehicleRoutes     VehicleRoute[]
   vendorRouteOffers VendorRouteOffer[]
+  availabilities    VehicleAvailability[]
+  notifications     Notification[]
 
   @@index([cityId])
   @@index([townId])
@@ -254,19 +268,43 @@ model Booking {
   startDateTime       DateTime?
   endDateTime         DateTime?
   advanceAmount       Int?
+  // NEW
+  refNumber           String?           @unique
+  baseAmount          Int?
+  platformFee         Int?
+  driverOption        String?           // "WITH_DRIVER" | "WITHOUT_DRIVER" | "BOTH"
+  rentalType          String?           // "within_city" | "out_of_city" | "self_drive"
+  expiresAt           DateTime?
+  cancelledBy         String?           // "customer" | "vendor" | "admin"
+  customerCnic        String?
+
   dropoffCity         City?             @relation("BookingDropoffCity", fields: [dropoffCityId], references: [id])
   pickupCity          City?             @relation("BookingPickupCity", fields: [pickupCityId], references: [id])
   vehicle             Vehicle           @relation(fields: [vehicleId], references: [id])
   vendor              Vendor            @relation(fields: [vendorId], references: [id])
   vendorRouteOffer    VendorRouteOffer? @relation(fields: [vendorRouteOfferId], references: [id])
+  notifications       Notification[]
 
   @@index([vehicleId])
   @@index([vendorId])
   @@index([status])
   @@index([createdAt])
+  @@index([refNumber])
+  @@index([expiresAt])
+  @@index([driverOption])
 }
 
+model SavedVehicle {
+  id        String   @id @default(uuid())
+  vehicleId String
+  userPhone String
+  createdAt DateTime @default(now())
+  vehicle   Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
 
+  @@unique([vehicleId, userPhone])
+  @@index([vehicleId])
+  @@index([userPhone])
+}
 
 model VendorRouteOffer {
   id                  String    @id @default(uuid())
@@ -412,6 +450,47 @@ enum BookingStatus {
 enum VehicleStatus {
   DRAFT
   PUBLISHED
+  REJECTED
+}
+
+// ── NEW MODELS FOR AGENCY DASHBOARD
+
+model VehicleAvailability {
+  id        String   @id @default(uuid())
+  vehicleId String
+  date      DateTime
+  isBlocked Boolean  @default(true)
+  reason    String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  vehicle   Vehicle  @relation(fields: [vehicleId], references: [id], onDelete: Cascade)
+
+  @@unique([vehicleId, date])
+  @@index([vehicleId])
+  @@index([date])
+}
+
+model Notification {
+  id         String           @id @default(uuid())
+  vendorId   String?
+  adminId    String? // For notifications sent to admins
+  type       NotificationType
+  title      String
+  message    String
+  isRead     Boolean          @default(false)
+  bookingId  String?
+  vehicleId  String?
+  metadata   Json?
+  createdAt  DateTime         @default(now())
+  updatedAt  DateTime         @updatedAt
+  vendor     Vendor?          @relation(fields: [vendorId], references: [id], onDelete: Cascade)
+  booking    Booking?         @relation(fields: [bookingId], references: [id])
+  vehicle    Vehicle?         @relation(fields: [vehicleId], references: [id])
+
+  @@index([vendorId])
+  @@index([adminId])
+  @@index([isRead])
+  @@index([createdAt])
 }
 
 enum RegistrationStatus {
@@ -427,4 +506,16 @@ enum DriverOption {
   WITH_DRIVER
   WITHOUT_DRIVER
   BOTH
+}
+
+enum NotificationType {
+  BOOKING_REQUEST
+  BOOKING_CONFIRMED
+  BOOKING_CANCELLED
+  VEHICLE_SUBMITTED
+  VEHICLE_APPROVED
+  VEHICLE_REJECTED
+  PAYOUT_PROCESSED
+  REVIEW_RECEIVED
+  SYSTEM_ALERT
 }

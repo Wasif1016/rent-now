@@ -1,0 +1,1299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RentNowPK — Pakistan's Premium Car Rental Platform</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Geist:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   TOKENS — #C8FF00 primary, ink dark, white
+   ============================================================ */
+:root {
+  --lime:       #C8FF00;
+  --lime-dim:   rgba(200,255,0,0.10);
+  --lime-mid:   rgba(200,255,0,0.18);
+  --lime-glow:  rgba(200,255,0,0.28);
+  --ink:        #0B0C08;
+  --ink2:       #111209;
+  --ink3:       #17190E;
+  --ink4:       #1E2012;
+  --ink5:       #252818;
+  --ink6:       #2E3120;
+  --white:      #FFFFFF;
+  --white90:    rgba(255,255,255,0.90);
+  --white70:    rgba(255,255,255,0.70);
+  --white45:    rgba(255,255,255,0.45);
+  --white20:    rgba(255,255,255,0.20);
+  --white10:    rgba(255,255,255,0.10);
+  --white06:    rgba(255,255,255,0.06);
+  --white03:    rgba(255,255,255,0.03);
+  --r:          12px;
+  --r-lg:       20px;
+  --r-xl:       28px;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'Geist', sans-serif;
+  background: var(--ink);
+  color: var(--white);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  line-height: 1.5;
+}
+::-webkit-scrollbar { width: 3px; }
+::-webkit-scrollbar-track { background: var(--ink); }
+::-webkit-scrollbar-thumb { background: var(--lime); border-radius: 2px; }
+a { text-decoration: none; color: inherit; }
+button { font-family: inherit; cursor: pointer; border: none; outline: none; }
+input, select, textarea { font-family: inherit; outline: none; }
+
+/* ============================================================
+   PAGE ROUTING
+   ============================================================ */
+.page { display: none; animation: fadeIn .3s ease; }
+.page.active { display: block; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(6px)} to{opacity:1;transform:translateY(0)} }
+
+/* ============================================================
+   TYPOGRAPHY
+   ============================================================ */
+.serif { font-family: 'Instrument Serif', serif; }
+.display {
+  font-family: 'Geist', sans-serif;
+  font-weight: 900;
+  letter-spacing: -0.04em;
+  line-height: 0.92;
+}
+.eyebrow {
+  font-size: 11px; font-weight: 600; letter-spacing: 0.14em;
+  text-transform: uppercase; color: var(--lime);
+}
+.body-lg { font-size: 17px; line-height: 1.72; color: var(--white45); }
+.body-md { font-size: 15px; line-height: 1.7; color: var(--white45); }
+.body-sm { font-size: 13px; color: var(--white45); }
+
+/* ============================================================
+   LAYOUT
+   ============================================================ */
+.container { max-width: 1200px; margin: 0 auto; padding: 0 48px; }
+.section { padding: 96px 0; }
+
+/* ============================================================
+   NAV
+   ============================================================ */
+.nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 999;
+  height: 64px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 48px;
+  background: rgba(11,12,8,0.88);
+  backdrop-filter: blur(20px) saturate(2);
+  border-bottom: 1px solid var(--white06);
+}
+.logo {
+  font-family: 'Geist', sans-serif;
+  font-size: 20px; font-weight: 900; letter-spacing: -0.03em;
+  cursor: pointer;
+}
+.logo em { font-style: normal; color: var(--lime); }
+.nav-links { display: flex; gap: 32px; }
+.nav-links a {
+  font-size: 14px; font-weight: 500; color: var(--white45);
+  cursor: pointer; transition: color .18s;
+}
+.nav-links a:hover { color: var(--white); }
+.nav-right { display: flex; gap: 10px; align-items: center; }
+.btn-ghost-sm {
+  background: transparent; border: 1px solid var(--white20);
+  color: var(--white70); padding: 8px 18px; border-radius: 50px;
+  font-size: 13px; font-weight: 500; transition: all .18s;
+}
+.btn-ghost-sm:hover { border-color: var(--white45); color: var(--white); }
+.btn-lime-sm {
+  background: var(--lime); color: var(--ink); padding: 8px 20px;
+  border-radius: 50px; font-size: 13px; font-weight: 700; transition: all .2s;
+}
+.btn-lime-sm:hover { background: #d4ff1a; box-shadow: 0 6px 20px var(--lime-glow); transform: translateY(-1px); }
+
+/* ============================================================
+   BUTTONS
+   ============================================================ */
+.btn { display: inline-flex; align-items: center; gap: 8px; padding: 13px 26px; border-radius: 50px; font-size: 14px; font-weight: 600; transition: all .22s; cursor: pointer; }
+.btn-lime { background: var(--lime); color: var(--ink); }
+.btn-lime:hover { background: #d4ff1a; box-shadow: 0 10px 30px var(--lime-glow); transform: translateY(-2px); }
+.btn-outline-white { background: transparent; color: var(--white70); border: 1px solid var(--white20); }
+.btn-outline-white:hover { border-color: var(--white45); color: var(--white); }
+.btn-outline-lime { background: transparent; color: var(--lime); border: 1px solid rgba(200,255,0,0.35); }
+.btn-outline-lime:hover { background: var(--lime-dim); }
+.btn-sm { padding: 9px 18px; font-size: 13px; }
+.btn-wa { background: #22c55e; color: #fff; padding: 9px 16px; border-radius: 10px; font-size: 13px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; transition: all .2s; }
+.btn-wa:hover { background: #16a34a; }
+
+/* ============================================================
+   HERO
+   ============================================================ */
+.hero {
+  min-height: 100vh; padding-top: 64px;
+  display: flex; flex-direction: column; justify-content: center;
+  position: relative; overflow: hidden;
+}
+.hero-noise {
+  position: absolute; inset: 0; pointer-events: none; opacity: 0.025;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 512 512' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-size: 200px;
+}
+.hero-glow {
+  position: absolute; pointer-events: none;
+  width: 800px; height: 800px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(200,255,0,0.07) 0%, transparent 70%);
+  top: -200px; left: 50%; transform: translateX(-50%);
+}
+.hero-inner { position: relative; z-index: 2; padding: 80px 48px 72px; max-width: 1200px; margin: 0 auto; width: 100%; }
+.hero-tag {
+  display: inline-flex; align-items: center; gap: 8px;
+  background: var(--lime-dim); border: 1px solid rgba(200,255,0,0.25);
+  color: var(--lime); font-size: 11px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase;
+  padding: 5px 14px; border-radius: 50px; margin-bottom: 32px;
+  animation: slideUp .5s ease both;
+}
+.hero-tag span { width: 6px; height: 6px; border-radius: 50%; background: var(--lime); display: inline-block; animation: blink 2s infinite; }
+@keyframes blink { 0%,100%{opacity:1}50%{opacity:.2} }
+@keyframes slideUp { from{opacity:0;transform:translateY(16px)} to{opacity:1;transform:translateY(0)} }
+.hero h1 {
+  font-family: 'Geist', sans-serif;
+  font-size: clamp(60px, 7.5vw, 110px);
+  font-weight: 900; letter-spacing: -0.05em; line-height: 0.90;
+  max-width: 860px;
+  animation: slideUp .5s .08s ease both;
+}
+.hero h1 .accent { color: var(--lime); }
+.hero h1 .serif-word { font-family: 'Instrument Serif', serif; font-weight: 400; font-style: italic; font-size: 0.95em; }
+.hero-sub {
+  font-size: 17px; color: var(--white45); max-width: 440px;
+  margin-top: 24px; line-height: 1.72;
+  animation: slideUp .5s .15s ease both;
+}
+.hero-ctas { display: flex; gap: 12px; margin-top: 36px; animation: slideUp .5s .22s ease both; }
+.hero-stats {
+  display: flex; gap: 56px; margin-top: 64px;
+  border-top: 1px solid var(--white06); padding-top: 36px;
+  animation: slideUp .5s .28s ease both;
+}
+.hstat-n {
+  font-family: 'Geist', sans-serif; font-size: 38px; font-weight: 900;
+  letter-spacing: -0.04em; color: var(--white); line-height: 1;
+}
+.hstat-n em { font-style: normal; color: var(--lime); }
+.hstat-l { font-size: 12px; color: var(--white45); margin-top: 4px; }
+
+/* ============================================================
+   SEARCH BAR
+   ============================================================ */
+.searchbar {
+  background: var(--ink3); border: 1px solid var(--white10);
+  border-radius: var(--r-lg); padding: 6px;
+  display: flex; gap: 4px; flex-wrap: wrap;
+  max-width: 960px; margin-top: 40px;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  animation: slideUp .5s .19s ease both;
+}
+.sf {
+  flex: 1; min-width: 140px;
+  background: var(--ink4); border: 1px solid transparent;
+  border-radius: var(--r); padding: 12px 16px; cursor: pointer;
+  transition: border-color .18s;
+}
+.sf:hover { border-color: var(--white10); }
+.sf:focus-within { border-color: var(--lime); }
+.sf-l { font-size: 10px; font-weight: 700; color: var(--white45); text-transform: uppercase; letter-spacing: 1px; margin-bottom: 3px; }
+.sf select, .sf input {
+  background: transparent; border: none; color: var(--white);
+  font-family: 'Geist', sans-serif; font-size: 14px; font-weight: 500; width: 100%;
+  -webkit-appearance: none;
+}
+.sf select option { background: var(--ink4); }
+.sf-input { font-size: 14px; font-weight: 500; color: var(--white45); }
+.sf-input::placeholder { color: var(--white20); }
+.search-btn {
+  background: var(--lime); color: var(--ink);
+  padding: 12px 28px; border-radius: var(--r);
+  font-size: 14px; font-weight: 700; cursor: pointer;
+  display: flex; align-items: center; gap: 8px;
+  transition: all .2s; white-space: nowrap; min-width: 130px; justify-content: center;
+}
+.search-btn:hover { background: #d4ff1a; box-shadow: 0 6px 20px var(--lime-glow); }
+.type-pills { display: flex; gap: 7px; flex-wrap: wrap; padding-top: 18px; }
+.tpill {
+  background: var(--ink4); border: 1px solid var(--white06);
+  color: var(--white45); font-size: 12px; font-weight: 500;
+  padding: 7px 15px; border-radius: 50px; cursor: pointer; transition: all .18s;
+  display: flex; align-items: center; gap: 6px;
+}
+.tpill:hover { border-color: var(--white20); color: var(--white); }
+.tpill.active { background: var(--lime-dim); border-color: rgba(200,255,0,0.4); color: var(--lime); }
+
+/* ============================================================
+   VEHICLE CARDS
+   ============================================================ */
+.vgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 18px; }
+.vcard {
+  background: var(--ink3); border: 1px solid var(--white06);
+  border-radius: var(--r-xl); overflow: hidden; cursor: pointer;
+  transition: border-color .25s, transform .25s, box-shadow .25s;
+  position: relative;
+}
+.vcard:hover {
+  border-color: rgba(200,255,0,0.3); transform: translateY(-4px);
+  box-shadow: 0 16px 48px rgba(0,0,0,0.45), 0 0 0 1px rgba(200,255,0,0.07);
+}
+.vcard-img {
+  height: 190px; position: relative;
+  background: var(--ink4);
+  display: flex; align-items: center; justify-content: center; font-size: 68px;
+  overflow: hidden;
+}
+.vcard-img::after {
+  content: ''; position: absolute; bottom: 0; left: 0; right: 0; height: 80px;
+  background: linear-gradient(transparent, var(--ink3)); pointer-events: none;
+}
+.badge-row { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; justify-content: space-between; z-index: 2; }
+.badge {
+  display: inline-flex; align-items: center; gap: 4px;
+  background: rgba(11,12,8,0.75); backdrop-filter: blur(8px);
+  border: 1px solid var(--white10); border-radius: 50px;
+  font-size: 11px; font-weight: 600; padding: 4px 10px; color: var(--white70);
+}
+.badge.lime { border-color: rgba(200,255,0,0.35); color: var(--lime); }
+.badge.verified::before { content: '✓ '; color: #4ade80; }
+.vcard-body { padding: 18px 18px 20px; }
+.vcard-brand { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--lime); margin-bottom: 4px; }
+.vcard-title { font-family: 'Geist', sans-serif; font-size: 17px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 5px; }
+.vcard-loc { font-size: 13px; color: var(--white45); margin-bottom: 14px; }
+.vcard-tags { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+.vtag { background: var(--white06); border: 1px solid var(--white06); color: var(--white45); font-size: 12px; padding: 4px 9px; border-radius: 6px; }
+.vcard-foot { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; border-top: 1px solid var(--white06); }
+.vprice-from { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--white20); margin-bottom: 2px; }
+.vprice { font-family: 'Geist', sans-serif; font-size: 22px; font-weight: 900; letter-spacing: -0.04em; }
+.vprice sup { font-size: 11px; font-weight: 600; color: var(--lime); vertical-align: super; }
+.vprice-per { font-size: 11px; color: var(--white20); }
+
+/* ============================================================
+   HOW IT WORKS
+   ============================================================ */
+.hiw-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 1px; background: var(--white06); border-radius: var(--r-xl); overflow: hidden; margin-top: 52px; }
+.hiw-cell { background: var(--ink2); padding: 44px 36px; position: relative; transition: background .2s; }
+.hiw-cell:hover { background: var(--ink3); }
+.hiw-n { font-family: 'Geist', sans-serif; font-size: 80px; font-weight: 900; letter-spacing: -0.05em; color: var(--white03); position: absolute; top: 12px; right: 16px; line-height: 1; user-select: none; }
+.hiw-icon { font-size: 36px; margin-bottom: 18px; }
+.hiw-title { font-family: 'Geist', sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 10px; }
+.hiw-desc { font-size: 14px; color: var(--white45); line-height: 1.7; }
+
+/* ============================================================
+   TRUST STRIP
+   ============================================================ */
+.trust-strip { display: grid; grid-template-columns: repeat(4,1fr); gap: 1px; background: var(--white06); }
+.trust-cell { background: var(--ink2); padding: 36px 28px; transition: background .2s; }
+.trust-cell:hover { background: var(--ink3); }
+.trust-icon { font-size: 28px; margin-bottom: 14px; }
+.trust-title { font-size: 16px; font-weight: 700; letter-spacing: -0.02em; margin-bottom: 6px; }
+.trust-desc { font-size: 13px; color: var(--white45); line-height: 1.65; }
+
+/* ============================================================
+   CITIES — PROVINCE GROUPED
+   ============================================================ */
+.province-block { margin-bottom: 44px; }
+.province-name {
+  font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em;
+  color: var(--lime); margin-bottom: 16px;
+  padding-bottom: 10px; border-bottom: 1px solid var(--white06);
+}
+.city-wrap { display: flex; gap: 8px; flex-wrap: wrap; }
+.city-pill {
+  background: var(--ink3); border: 1px solid var(--white06);
+  color: var(--white70); font-size: 13px; font-weight: 500;
+  padding: 8px 16px; border-radius: 50px; cursor: pointer; transition: all .18s;
+}
+.city-pill:hover { border-color: rgba(200,255,0,0.35); color: var(--lime); background: var(--lime-dim); }
+
+/* ============================================================
+   VENDOR CTA
+   ============================================================ */
+.vendor-block {
+  background: var(--ink2); border: 1px solid var(--white06);
+  border-radius: var(--r-xl); display: grid; grid-template-columns: 1fr auto; gap: 48px; align-items: center;
+  padding: 52px 56px;
+}
+.vb-list { display: flex; flex-direction: column; gap: 10px; margin-top: 22px; }
+.vb-row { display: flex; align-items: center; gap: 12px; font-size: 14px; color: var(--white45); }
+.vb-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--lime); flex-shrink: 0; }
+.dash-preview { background: var(--ink3); border: 1px solid var(--white06); border-radius: var(--r-lg); overflow: hidden; min-width: 280px; }
+.dp-bar { background: var(--ink4); padding: 12px 16px; display: flex; gap: 8px; align-items: center; border-bottom: 1px solid var(--white06); }
+.dp-dot { width: 10px; height: 10px; border-radius: 50%; }
+.dp-title { font-size: 12px; color: var(--white45); margin-left: 4px; }
+.dp-metrics { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--white06); }
+.dp-m { background: var(--ink3); padding: 18px; text-align: center; }
+.dp-mv { font-family: 'Geist', sans-serif; font-size: 24px; font-weight: 900; letter-spacing: -0.04em; color: var(--lime); }
+.dp-ml { font-size: 11px; color: var(--white45); margin-top: 2px; }
+.dp-rows { padding: 14px; display: flex; flex-direction: column; gap: 8px; }
+.dp-row { background: var(--ink4); border-radius: var(--r); padding: 12px; display: flex; align-items: center; gap: 10px; }
+.dp-car { font-size: 18px; }
+.dp-info { flex: 1; }
+.dp-cn { font-size: 13px; font-weight: 600; }
+.dp-cd { font-size: 11px; color: var(--white45); }
+.dp-amt { font-size: 13px; font-weight: 700; color: var(--lime); }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+footer { background: var(--ink2); border-top: 1px solid var(--white06); padding: 56px 48px 36px; }
+.footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+.footer-desc { font-size: 14px; color: var(--white20); line-height: 1.7; margin-top: 12px; max-width: 260px; }
+.footer-col h5 { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .12em; color: var(--white45); margin-bottom: 16px; }
+.footer-col a { display: block; font-size: 14px; color: var(--white20); margin-bottom: 10px; transition: color .18s; cursor: pointer; }
+.footer-col a:hover { color: var(--white); }
+.footer-bottom { border-top: 1px solid var(--white06); padding-top: 22px; display: flex; justify-content: space-between; font-size: 13px; color: var(--white20); align-items: center; }
+.footer-bottom strong { color: var(--lime); }
+
+/* ============================================================
+   BROWSE PAGE
+   ============================================================ */
+.browse-top { background: var(--ink2); border-bottom: 1px solid var(--white06); padding: 36px 48px 24px; }
+.browse-layout { display: grid; grid-template-columns: 240px 1fr; min-height: calc(100vh - 64px); }
+.filters { background: var(--ink2); border-right: 1px solid var(--white06); padding: 24px 20px; position: sticky; top: 64px; height: calc(100vh - 64px); overflow-y: auto; }
+.filter-hd { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+.filter-hd-title { font-size: 15px; font-weight: 700; }
+.filter-clear { font-size: 12px; color: var(--lime); cursor: pointer; }
+.fg { margin-bottom: 24px; }
+.fg-title { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--white45); margin-bottom: 12px; }
+.fo { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px; border-radius: var(--r); font-size: 13px; color: var(--white45); cursor: pointer; transition: all .15s; border: 1px solid transparent; }
+.fo:hover { background: var(--ink3); color: var(--white); }
+.fo.active { background: var(--lime-dim); border-color: rgba(200,255,0,0.25); color: var(--lime); }
+.fo-cnt { font-size: 11px; color: var(--white20); }
+.f-divider { height: 1px; background: var(--white06); margin: 4px 0 24px; }
+.results-area { padding: 24px 32px; }
+.results-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; }
+.results-count { font-size: 14px; color: var(--white45); }
+.sort-sel { background: var(--ink3); border: 1px solid var(--white10); color: var(--white); padding: 7px 12px; border-radius: var(--r); font-family: inherit; font-size: 13px; }
+.brand-pills { display: flex; gap: 6px; flex-wrap: wrap; margin: 14px 0; }
+
+/* ============================================================
+   LISTING PAGE
+   ============================================================ */
+.listing-wrap { padding-top: 64px; }
+.listing-breadcrumb { padding: 18px 48px 0; font-size: 13px; color: var(--white45); display: flex; align-items: center; gap: 8px; cursor: pointer; }
+.listing-breadcrumb:hover { color: var(--white); }
+.listing-layout { display: grid; grid-template-columns: 1fr 360px; gap: 36px; padding: 24px 48px 80px; max-width: 1200px; margin: 0 auto; }
+.listing-gallery { border-radius: var(--r-xl); overflow: hidden; height: 460px; background: var(--ink3); border: 1px solid var(--white06); display: flex; align-items: center; justify-content: center; font-size: 100px; position: relative; }
+.gallery-badge { position: absolute; top: 18px; left: 18px; }
+.thumbs { display: flex; gap: 10px; margin-top: 12px; }
+.thumb { flex: 1; height: 76px; background: var(--ink3); border: 1px solid var(--white06); border-radius: var(--r); display: flex; align-items: center; justify-content: center; font-size: 26px; cursor: pointer; transition: border-color .18s; }
+.thumb.active, .thumb:hover { border-color: var(--lime); }
+.listing-meta { margin-top: 32px; }
+.l-eyebrow { font-size: 11px; font-weight: 700; color: var(--lime); text-transform: uppercase; letter-spacing: .12em; margin-bottom: 8px; }
+.l-title { font-family: 'Geist', sans-serif; font-size: 34px; font-weight: 900; letter-spacing: -0.04em; line-height: 1.05; margin-bottom: 8px; }
+.l-loc { font-size: 14px; color: var(--white45); margin-bottom: 22px; }
+.chips { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 28px; }
+.chip { background: var(--ink4); border: 1px solid var(--white06); color: var(--white70); font-size: 12px; padding: 6px 12px; border-radius: 8px; display: flex; align-items: center; gap: 5px; }
+.spec-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 10px; margin-bottom: 32px; }
+.spec-card { background: var(--ink3); border: 1px solid var(--white06); border-radius: var(--r); padding: 14px; }
+.spec-icon { font-size: 20px; margin-bottom: 6px; }
+.spec-lbl { font-size: 10px; text-transform: uppercase; letter-spacing: .08em; color: var(--white20); }
+.spec-val { font-size: 14px; font-weight: 700; margin-top: 2px; }
+.l-section-title { font-family: 'Geist', sans-serif; font-size: 18px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 14px; }
+.fuel-note { background: var(--lime-dim); border: 1px solid rgba(200,255,0,0.2); border-radius: var(--r); padding: 16px 18px; margin-bottom: 24px; }
+.fuel-note-title { font-size: 13px; font-weight: 700; color: var(--lime); margin-bottom: 4px; }
+.fuel-note-text { font-size: 13px; color: var(--white70); line-height: 1.6; }
+/* Pricing card */
+.pricing-card { background: var(--ink3); border: 1px solid var(--white10); border-radius: var(--r-xl); padding: 24px; position: sticky; top: 84px; }
+.ptabs { display: flex; gap: 4px; margin-bottom: 22px; background: var(--ink4); border-radius: var(--r); padding: 4px; }
+.ptab { flex: 1; padding: 8px; border-radius: 8px; font-size: 13px; font-weight: 600; text-align: center; cursor: pointer; color: var(--white45); transition: all .2s; }
+.ptab.active { background: var(--ink2); color: var(--white); }
+.price-big { font-family: 'Geist', sans-serif; font-size: 42px; font-weight: 900; letter-spacing: -0.04em; line-height: 1; margin-bottom: 3px; }
+.price-big sup { font-size: 16px; font-weight: 700; color: var(--lime); vertical-align: super; }
+.price-period { font-size: 13px; color: var(--white45); margin-bottom: 20px; }
+.driver-sel { margin-bottom: 18px; }
+.driver-sel-label { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--white45); margin-bottom: 8px; }
+.driver-opts { display: flex; gap: 6px; }
+.dopt { flex: 1; padding: 10px 6px; border-radius: var(--r); background: var(--ink4); border: 1px solid var(--white06); color: var(--white45); font-size: 12px; font-weight: 600; text-align: center; cursor: pointer; transition: all .2s; }
+.dopt.active { background: var(--lime-dim); border-color: rgba(200,255,0,0.35); color: var(--lime); }
+.price-breakdown { margin-bottom: 16px; }
+.pb-row { display: flex; justify-content: space-between; font-size: 13px; padding: 9px 0; border-bottom: 1px solid var(--white06); }
+.pb-row:last-child { border-bottom: none; }
+.pb-label { color: var(--white45); }
+.pb-val { font-weight: 600; }
+.pb-val.lime { color: var(--lime); }
+.fuel-disclaimer { background: var(--ink4); border-radius: 8px; padding: 12px 14px; font-size: 12px; color: var(--white45); line-height: 1.6; margin-bottom: 16px; }
+.fuel-disclaimer strong { color: var(--white70); }
+.total-row { display: flex; justify-content: space-between; align-items: center; padding: 14px 0 18px; border-top: 2px solid var(--white10); margin-top: 4px; }
+.total-label { font-size: 15px; font-weight: 700; }
+.total-price { font-family: 'Geist', sans-serif; font-size: 26px; font-weight: 900; color: var(--lime); letter-spacing: -0.04em; }
+.wa-cta { width: 100%; padding: 14px; background: #22c55e; color: #fff; border-radius: var(--r); font-size: 15px; font-weight: 700; display: flex; align-items: center; justify-content: center; gap: 8px; transition: all .22s; }
+.wa-cta:hover { background: #16a34a; box-shadow: 0 8px 24px rgba(34,197,94,0.3); }
+.call-cta { width: 100%; padding: 11px; margin-top: 8px; background: transparent; color: var(--white45); border: 1px solid var(--white10); border-radius: var(--r); font-size: 13px; font-weight: 600; display: flex; align-items: center; justify-content: center; gap: 6px; transition: all .18s; }
+.call-cta:hover { border-color: var(--white20); color: var(--white); }
+.privacy-note { text-align: center; font-size: 12px; color: var(--white20); margin-top: 12px; }
+
+/* ============================================================
+   LIST A CAR PAGE
+   ============================================================ */
+.lac-page { padding-top: 64px; min-height: 100vh; }
+.lac-hero { background: var(--ink2); border-bottom: 1px solid var(--white06); padding: 52px 48px; }
+.lac-hero-inner { max-width: 640px; }
+.lac-perks { display: flex; gap: 24px; flex-wrap: wrap; margin-top: 22px; }
+.lac-perk { font-size: 13px; color: var(--white45); display: flex; align-items: center; gap: 7px; }
+.lac-perk-dot { width: 5px; height: 5px; border-radius: 50%; background: var(--lime); }
+
+.form-wrap { max-width: 840px; margin: 0 auto; padding: 52px 48px 80px; }
+
+/* Progress bar */
+.progress-bar { display: flex; align-items: center; gap: 0; margin-bottom: 48px; }
+.pb-step { display: flex; align-items: center; gap: 10px; }
+.pb-circle { width: 30px; height: 30px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; flex-shrink: 0; transition: all .3s; border: 1.5px solid var(--white10); color: var(--white45); }
+.pb-step.done .pb-circle { background: var(--lime-dim); border-color: var(--lime); color: var(--lime); }
+.pb-step.active .pb-circle { background: var(--lime); border-color: var(--lime); color: var(--ink); }
+.pb-label { font-size: 12px; font-weight: 600; color: var(--white20); white-space: nowrap; }
+.pb-step.active .pb-label { color: var(--white); }
+.pb-step.done .pb-label { color: var(--lime); }
+.pb-line { flex: 1; height: 1px; background: var(--white06); min-width: 20px; }
+.pb-step.done + .pb-line { background: rgba(200,255,0,0.3); }
+
+/* Form sections */
+.fsec { margin-bottom: 40px; }
+.fsec-title { font-family: 'Geist', sans-serif; font-size: 20px; font-weight: 800; letter-spacing: -0.03em; margin-bottom: 6px; padding-bottom: 14px; border-bottom: 1px solid var(--white06); }
+.fsec-sub { font-size: 13px; color: var(--white45); margin-bottom: 20px; padding-bottom: 14px; }
+.fgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.fgrid-3 { grid-template-columns: 1fr 1fr 1fr; }
+.fg-row { display: flex; flex-direction: column; gap: 7px; }
+.fg-row.full { grid-column: 1 / -1; }
+.flabel { font-size: 12px; font-weight: 600; color: var(--white45); }
+.flabel .req { color: var(--lime); margin-left: 2px; }
+.finput, .fselect, .ftextarea {
+  background: var(--ink3); border: 1.5px solid var(--white06);
+  color: var(--white); padding: 11px 14px; border-radius: var(--r);
+  font-family: 'Geist', sans-serif; font-size: 14px; width: 100%;
+  transition: border-color .18s;
+}
+.finput::placeholder { color: var(--white20); }
+.finput:focus, .fselect:focus, .ftextarea:focus { border-color: var(--lime); background: var(--ink3); outline: none; }
+.fselect { -webkit-appearance: none; appearance: none; }
+.fselect option { background: var(--ink3); }
+.ftextarea { resize: vertical; min-height: 90px; line-height: 1.6; }
+
+/* Toggle group */
+.toggle-grp { display: flex; gap: 6px; }
+.tgl-btn { flex: 1; padding: 10px 8px; border-radius: var(--r); background: var(--ink3); border: 1.5px solid var(--white06); color: var(--white45); font-size: 13px; font-weight: 600; text-align: center; cursor: pointer; transition: all .18s; }
+.tgl-btn:hover { border-color: var(--white20); color: var(--white); }
+.tgl-btn.active { background: var(--lime-dim); border-color: rgba(200,255,0,0.4); color: var(--lime); }
+
+/* Checkbox features */
+.cb-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.cb-item { display: flex; align-items: center; gap: 9px; background: var(--ink3); border: 1.5px solid var(--white06); padding: 10px 13px; border-radius: var(--r); cursor: pointer; transition: all .18s; }
+.cb-item:hover { border-color: var(--white20); }
+.cb-item.on { background: var(--lime-dim); border-color: rgba(200,255,0,0.35); color: var(--lime); }
+.cb-box { width: 16px; height: 16px; border-radius: 4px; border: 1.5px solid var(--white20); display: flex; align-items: center; justify-content: center; font-size: 10px; flex-shrink: 0; transition: all .18s; }
+.cb-item.on .cb-box { background: var(--lime); border-color: var(--lime); color: var(--ink); }
+.cb-label { font-size: 13px; font-weight: 500; }
+
+/* Upload */
+.upload-zone { border: 2px dashed var(--white10); border-radius: var(--r-lg); padding: 44px 32px; text-align: center; cursor: pointer; transition: all .22s; background: var(--ink3); }
+.upload-zone:hover { border-color: rgba(200,255,0,0.4); background: var(--lime-dim); }
+.upload-icon { font-size: 44px; margin-bottom: 12px; }
+.upload-title { font-size: 15px; font-weight: 700; margin-bottom: 4px; }
+.upload-sub { font-size: 13px; color: var(--white45); }
+
+/* Vehicle block (add multiple) */
+.vehicle-block { background: var(--ink3); border: 1px solid var(--white06); border-radius: var(--r-lg); padding: 24px; margin-bottom: 16px; position: relative; }
+.vblock-num { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .1em; color: var(--lime); margin-bottom: 18px; }
+.vblock-remove { position: absolute; top: 18px; right: 18px; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.2); color: #f87171; padding: 4px 10px; border-radius: 50px; font-size: 11px; font-weight: 600; cursor: pointer; transition: all .18s; }
+.vblock-remove:hover { background: rgba(239,68,68,0.2); }
+.add-vehicle-btn { width: 100%; padding: 14px; background: transparent; border: 2px dashed rgba(200,255,0,0.25); border-radius: var(--r-lg); color: var(--lime); font-size: 14px; font-weight: 600; cursor: pointer; transition: all .22s; display: flex; align-items: center; justify-content: center; gap: 8px; }
+.add-vehicle-btn:hover { background: var(--lime-dim); border-color: rgba(200,255,0,0.5); }
+
+/* Conditional fields */
+.conditional { display: none; }
+.conditional.show { display: block; }
+
+/* Driver note */
+.driver-note { background: var(--lime-dim); border: 1px solid rgba(200,255,0,0.2); border-radius: var(--r); padding: 14px 16px; margin-top: 12px; font-size: 13px; color: var(--white70); line-height: 1.6; }
+.driver-note strong { color: var(--lime); }
+
+/* Form submit */
+.form-footer { display: flex; gap: 12px; justify-content: flex-end; padding-top: 12px; border-top: 1px solid var(--white06); }
+
+/* ============================================================
+   REVEALS
+   ============================================================ */
+.reveal { opacity: 0; transform: translateY(18px); transition: opacity .5s ease, transform .5s ease; }
+.reveal.in { opacity: 1; transform: translateY(0); }
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media(max-width: 1024px) {
+  .nav { padding: 0 24px; }
+  .container, .hero-inner, .lac-hero, .form-wrap, .listing-layout { padding-left: 24px; padding-right: 24px; }
+  .browse-top { padding: 24px; }
+  .listing-layout { grid-template-columns: 1fr; }
+  .vendor-block { grid-template-columns: 1fr; padding: 36px 28px; }
+  .hiw-grid, .trust-strip { grid-template-columns: 1fr; }
+  .spec-grid { grid-template-columns: 1fr 1fr; }
+  .footer-grid { grid-template-columns: 1fr 1fr; gap: 32px; }
+  .browse-layout { grid-template-columns: 1fr; }
+  .filters { display: none; }
+  .fgrid { grid-template-columns: 1fr; }
+  .fgrid-3 { grid-template-columns: 1fr 1fr; }
+  .hero-stats { gap: 28px; flex-wrap: wrap; }
+}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav class="nav">
+  <div class="logo" onclick="showPage('home')">Rent<em>Now</em>PK</div>
+  <div class="nav-links">
+    <a onclick="showPage('browse')">Browse Cars</a>
+    <a onclick="scrollCities()">Cities</a>
+    <a>How It Works</a>
+    <a onclick="showPage('list-car')">List Your Vehicle</a>
+  </div>
+  <div class="nav-right">
+    <button class="btn-ghost-sm">Sign In</button>
+    <button class="btn-lime-sm" onclick="showPage('list-car')">List a Vehicle</button>
+  </div>
+</nav>
+
+<!-- ═══════════════════════════════════════ PAGE: HOME ═══ -->
+<div id="page-home" class="page active">
+
+  <!-- HERO -->
+  <div class="hero">
+    <div class="hero-noise"></div>
+    <div class="hero-glow"></div>
+    <div class="hero-inner">
+      <div class="hero-tag"><span></span>Pakistan's #1 Car Rental Platform</div>
+      <h1>
+        Rent <span class="serif-word">any</span> car<br>
+        across <span class="accent">Pakistan.</span>
+      </h1>
+      <p class="hero-sub">Verified vehicles, clear pricing, instant WhatsApp booking — in 300+ cities nationwide.</p>
+      <div class="hero-ctas">
+        <button class="btn btn-lime" onclick="showPage('browse')">Browse All Vehicles →</button>
+        <button class="btn btn-outline-white" onclick="showPage('list-car')">List Your Fleet</button>
+      </div>
+
+      <!-- SEARCH BAR -->
+      <div class="searchbar">
+        <div class="sf">
+          <div class="sf-l">City</div>
+          <select>
+            <option>Karachi</option><option>Lahore</option><option>Islamabad</option>
+            <option>Rawalpindi</option><option>Faisalabad</option><option>Multan</option>
+            <option>Peshawar</option><option>Quetta</option><option>Sialkot</option>
+            <option>Gujranwala</option><option>Hyderabad</option><option>Bahawalpur</option>
+            <option>Sukkur</option><option>Abbottabad</option><option>Mardan</option>
+          </select>
+        </div>
+        <div class="sf">
+          <div class="sf-l">Vehicle Type</div>
+          <select>
+            <option value="">All Types</option>
+            <option>Sedan</option><option>SUV</option><option>Crossover</option>
+            <option>Hatchback</option><option>Van</option><option>Minibus</option>
+            <option>Coaster / Bus</option><option>Pickup / Truck</option>
+            <option>Luxury</option><option>MPV</option><option>Other</option>
+          </select>
+        </div>
+        <div class="sf" style="flex:1.5">
+          <div class="sf-l">Brand or Model</div>
+          <input class="sf-input" type="text" placeholder="e.g. Corolla, Fortuner, Civic…">
+        </div>
+        <div class="sf">
+          <div class="sf-l">Driver</div>
+          <select>
+            <option>Any</option><option>With Driver</option><option>Self Drive</option>
+          </select>
+        </div>
+        <button class="search-btn" onclick="showPage('browse')">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          Search
+        </button>
+      </div>
+      <div class="type-pills">
+        <div class="tpill active" onclick="pill(this)">🚗 All</div>
+        <div class="tpill" onclick="pill(this)">🚙 Sedan</div>
+        <div class="tpill" onclick="pill(this)">🛻 SUV</div>
+        <div class="tpill" onclick="pill(this)">🚐 Van</div>
+        <div class="tpill" onclick="pill(this)">🚌 Coaster</div>
+        <div class="tpill" onclick="pill(this)">💎 Luxury</div>
+        <div class="tpill" onclick="pill(this)">🛻 Pickup</div>
+        <div class="tpill" onclick="pill(this)">🚗 Hatchback</div>
+      </div>
+      <div class="hero-stats">
+        <div><div class="hstat-n">3,200<em>+</em></div><div class="hstat-l">Verified Vehicles</div></div>
+        <div><div class="hstat-n">300<em>+</em></div><div class="hstat-l">Cities Nationwide</div></div>
+        <div><div class="hstat-n">180<em>+</em></div><div class="hstat-l">Registered Agencies</div></div>
+        <div><div class="hstat-n">PKR 3,500</div><div class="hstat-l">Starting / Day</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FEATURED VEHICLES -->
+  <section class="section">
+    <div class="container">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+        <div class="eyebrow">Top Picks</div>
+        <span style="font-size:13px;color:var(--lime);cursor:pointer;" onclick="showPage('browse')">View all →</span>
+      </div>
+      <h2 style="font-family:'Geist',sans-serif;font-size:clamp(28px,3.5vw,44px);font-weight:900;letter-spacing:-0.04em;margin-bottom:40px;">Featured in <span style="color:var(--lime)">Karachi</span></h2>
+      <div class="vgrid">
+        <div class="vcard reveal" onclick="showPage('listing')">
+          <div class="vcard-img"><div style="font-size:68px;z-index:1;">🚗</div><div class="badge-row"><span class="badge verified">Verified</span><span class="badge lime">With Driver</span></div></div>
+          <div class="vcard-body"><div class="vcard-brand">Toyota</div><div class="vcard-title">Corolla GLi 2022</div><div class="vcard-loc">📍 DHA Phase 5, Karachi</div><div class="vcard-tags"><span class="vtag">❄️ AC</span><span class="vtag">5 Seats</span><span class="vtag">Auto</span><span class="vtag">🎵 Music</span></div><div class="vcard-foot"><div><div class="vprice-from">From</div><div class="vprice"><sup>PKR </sup>5,000</div><div class="vprice-per">per day</div></div><button class="btn-wa">💬 WhatsApp</button></div></div>
+        </div>
+        <div class="vcard reveal" onclick="showPage('listing')">
+          <div class="vcard-img" style="background:linear-gradient(135deg,var(--ink4),#1a1f0a)"><div style="font-size:68px;z-index:1;">🚙</div><div class="badge-row"><span class="badge verified">Verified</span><span class="badge">Self Drive</span></div></div>
+          <div class="vcard-body"><div class="vcard-brand">Honda</div><div class="vcard-title">HR-V 2021</div><div class="vcard-loc">📍 Clifton, Karachi</div><div class="vcard-tags"><span class="vtag">❄️ AC</span><span class="vtag">5 Seats</span><span class="vtag">Auto</span><span class="vtag">📍 GPS</span></div><div class="vcard-foot"><div><div class="vprice-from">From</div><div class="vprice"><sup>PKR </sup>7,500</div><div class="vprice-per">per day</div></div><button class="btn-wa">💬 WhatsApp</button></div></div>
+        </div>
+        <div class="vcard reveal" onclick="showPage('listing')">
+          <div class="vcard-img" style="background:linear-gradient(135deg,#111408,#1d200c)"><div style="font-size:68px;z-index:1;">🚐</div><div class="badge-row"><span class="badge verified">Verified</span><span class="badge lime">With Driver</span></div></div>
+          <div class="vcard-body"><div class="vcard-brand">Toyota</div><div class="vcard-title">Hiace Grand Cabin</div><div class="vcard-loc">📍 Gulshan, Karachi</div><div class="vcard-tags"><span class="vtag">❄️ AC</span><span class="vtag">14 Seats</span><span class="vtag">Manual</span></div><div class="vcard-foot"><div><div class="vprice-from">From</div><div class="vprice"><sup>PKR </sup>12,000</div><div class="vprice-per">per day</div></div><button class="btn-wa">💬 WhatsApp</button></div></div>
+        </div>
+        <div class="vcard reveal" onclick="showPage('listing')">
+          <div class="vcard-img" style="background:linear-gradient(135deg,#0e1008,#1a1d0a)"><div style="font-size:68px;z-index:1;">💎</div><div class="badge-row"><span class="badge verified">Verified</span><span class="badge lime">With Driver</span></div></div>
+          <div class="vcard-body"><div class="vcard-brand">Toyota</div><div class="vcard-title">Land Cruiser V8 2023</div><div class="vcard-loc">📍 Bahria Town, Karachi</div><div class="vcard-tags"><span class="vtag">❄️ AC</span><span class="vtag">7 Seats</span><span class="vtag">Auto</span><span class="vtag">4×4</span></div><div class="vcard-foot"><div><div class="vprice-from">From</div><div class="vprice"><sup>PKR </sup>35,000</div><div class="vprice-per">per day</div></div><button class="btn-wa">💬 WhatsApp</button></div></div>
+        </div>
+        <div class="vcard reveal" onclick="showPage('listing')">
+          <div class="vcard-img" style="background:linear-gradient(135deg,#131608,#1f230d)"><div style="font-size:68px;z-index:1;">🚌</div><div class="badge-row"><span class="badge verified">Verified</span><span class="badge lime">With Driver</span></div></div>
+          <div class="vcard-body"><div class="vcard-brand">Toyota</div><div class="vcard-title">Coaster 30-Seater</div><div class="vcard-loc">📍 North Nazimabad, Karachi</div><div class="vcard-tags"><span class="vtag">❄️ AC</span><span class="vtag">30 Seats</span><span class="vtag">Manual</span></div><div class="vcard-foot"><div><div class="vprice-from">From</div><div class="vprice"><sup>PKR </sup>18,000</div><div class="vprice-per">per day</div></div><button class="btn-wa">💬 WhatsApp</button></div></div>
+        </div>
+        <div class="vcard reveal" onclick="showPage('listing')">
+          <div class="vcard-img" style="background:linear-gradient(135deg,#141708,#1c200b)"><div style="font-size:68px;z-index:1;">🛻</div><div class="badge-row"><span class="badge verified">Verified</span><span class="badge">Self Drive</span></div></div>
+          <div class="vcard-body"><div class="vcard-brand">Toyota</div><div class="vcard-title">Hilux Revo 2022</div><div class="vcard-loc">📍 SITE Area, Karachi</div><div class="vcard-tags"><span class="vtag">❄️ AC</span><span class="vtag">5 Seats</span><span class="vtag">4×4</span><span class="vtag">Manual</span></div><div class="vcard-foot"><div><div class="vprice-from">From</div><div class="vprice"><sup>PKR </sup>15,000</div><div class="vprice-per">per day</div></div><button class="btn-wa">💬 WhatsApp</button></div></div>
+        </div>
+      </div>
+      <div style="text-align:center;margin-top:40px;"><button class="btn btn-outline-lime" onclick="showPage('browse')">Browse All Vehicles in Karachi →</button></div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" style="background:var(--ink2);border-top:1px solid var(--white06);border-bottom:1px solid var(--white06);">
+    <div class="container">
+      <div class="eyebrow" style="text-align:center;margin-bottom:12px;">Simple Process</div>
+      <h2 style="font-family:'Geist',sans-serif;font-size:clamp(28px,3.5vw,44px);font-weight:900;letter-spacing:-0.04em;text-align:center;">Book in <span style="color:var(--lime)">3 Steps</span></h2>
+      <div class="hiw-grid">
+        <div class="hiw-cell"><div class="hiw-n">01</div><div class="hiw-icon">🔍</div><h3 class="hiw-title">Search & Compare</h3><p class="hiw-desc">Filter by city, type, brand, or model. See real photos, specs, and clear pricing — daily and monthly — before contacting anyone.</p></div>
+        <div class="hiw-cell"><div class="hiw-n">02</div><div class="hiw-icon">💬</div><h3 class="hiw-title">Book via WhatsApp</h3><p class="hiw-desc">Tap Book via WhatsApp — a pre-filled message opens with vehicle name, city, dates, and price. Agency confirms within 2 hours.</p></div>
+        <div class="hiw-cell"><div class="hiw-n">03</div><div class="hiw-icon">🚗</div><h3 class="hiw-title">Pick Up & Go</h3><p class="hiw-desc">Vehicle arrives ready. Fuel is your responsibility — no hidden add-ons in the listed price. Just clean, professional service.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CITIES BY PROVINCE -->
+  <section class="section" id="cities-section">
+    <div class="container">
+      <div class="eyebrow" style="margin-bottom:12px;">Coverage</div>
+      <h2 style="font-family:'Geist',sans-serif;font-size:clamp(28px,3.5vw,44px);font-weight:900;letter-spacing:-0.04em;margin-bottom:48px;">Available across <span style="color:var(--lime)">Every Province</span></h2>
+
+      <div class="province-block reveal">
+        <div class="province-name">🏙️ Sindh</div>
+        <div class="city-wrap">
+          <span class="city-pill">Karachi</span><span class="city-pill">Hyderabad</span><span class="city-pill">Sukkur</span><span class="city-pill">Larkana</span><span class="city-pill">Nawabshah</span><span class="city-pill">Mirpurkhas</span><span class="city-pill">Jacobabad</span><span class="city-pill">Shikarpur</span><span class="city-pill">Khairpur</span><span class="city-pill">Dadu</span><span class="city-pill">Thatta</span><span class="city-pill">Badin</span><span class="city-pill">Tando Adam</span><span class="city-pill">Tando Allahyar</span><span class="city-pill">Kotri</span><span class="city-pill">Sanghar</span><span class="city-pill">Naushahro Feroze</span><span class="city-pill">Ghotki</span><span class="city-pill">Umarkot</span><span class="city-pill">Matiari</span><span class="city-pill">Kashmore</span><span class="city-pill">Kandhkot</span><span class="city-pill">Shahdadkot</span><span class="city-pill">Qambar</span><span class="city-pill">Sehwan</span>
+        </div>
+      </div>
+
+      <div class="province-block reveal">
+        <div class="province-name">🌾 Punjab</div>
+        <div class="city-wrap">
+          <span class="city-pill">Lahore</span><span class="city-pill">Faisalabad</span><span class="city-pill">Rawalpindi</span><span class="city-pill">Gujranwala</span><span class="city-pill">Multan</span><span class="city-pill">Sialkot</span><span class="city-pill">Bahawalpur</span><span class="city-pill">Sargodha</span><span class="city-pill">Sheikhupura</span><span class="city-pill">Jhang</span><span class="city-pill">Rahim Yar Khan</span><span class="city-pill">Gujrat</span><span class="city-pill">Sahiwal</span><span class="city-pill">Wah Cantonment</span><span class="city-pill">Okara</span><span class="city-pill">Kasur</span><span class="city-pill">Chiniot</span><span class="city-pill">Khanewal</span><span class="city-pill">Hafizabad</span><span class="city-pill">Narowal</span><span class="city-pill">Vehari</span><span class="city-pill">Pakpattan</span><span class="city-pill">Mandi Bahauddin</span><span class="city-pill">Bahawalnagar</span><span class="city-pill">Lodhran</span><span class="city-pill">Khushab</span><span class="city-pill">Bhakkar</span><span class="city-pill">Layyah</span><span class="city-pill">Muzaffargarh</span><span class="city-pill">Mianwali</span><span class="city-pill">Attock</span><span class="city-pill">Chakwal</span><span class="city-pill">Jhelum</span><span class="city-pill">Toba Tek Singh</span><span class="city-pill">Nankana Sahib</span><span class="city-pill">Hafizabad</span><span class="city-pill">Rajanpur</span><span class="city-pill">Dera Ghazi Khan</span><span class="city-pill">Leiah</span><span class="city-pill">Kot Addu</span><span class="city-pill">Kamalia</span><span class="city-pill">Daska</span><span class="city-pill">Gojra</span><span class="city-pill">Jaranwala</span>
+        </div>
+      </div>
+
+      <div class="province-block reveal">
+        <div class="province-name">🏔️ Khyber Pakhtunkhwa</div>
+        <div class="city-wrap">
+          <span class="city-pill">Peshawar</span><span class="city-pill">Mardan</span><span class="city-pill">Abbottabad</span><span class="city-pill">Swat (Mingora)</span><span class="city-pill">Nowshera</span><span class="city-pill">Mansehra</span><span class="city-pill">Kohat</span><span class="city-pill">Dera Ismail Khan</span><span class="city-pill">Bannu</span><span class="city-pill">Charsadda</span><span class="city-pill">Swabi</span><span class="city-pill">Haripur</span><span class="city-pill">Malakand</span><span class="city-pill">Battagram</span><span class="city-pill">Chitral</span><span class="city-pill">Dir Lower</span><span class="city-pill">Dir Upper</span><span class="city-pill">Shangla</span><span class="city-pill">Buner</span><span class="city-pill">Lakki Marwat</span><span class="city-pill">Tank</span><span class="city-pill">Hangu</span><span class="city-pill">Karak</span><span class="city-pill">Orakzai</span><span class="city-pill">Khyber</span><span class="city-pill">Kurram</span><span class="city-pill">Mohmand</span><span class="city-pill">Bajaur</span><span class="city-pill">South Waziristan</span><span class="city-pill">North Waziristan</span>
+        </div>
+      </div>
+
+      <div class="province-block reveal">
+        <div class="province-name">🏜️ Balochistan</div>
+        <div class="city-wrap">
+          <span class="city-pill">Quetta</span><span class="city-pill">Gwadar</span><span class="city-pill">Turbat</span><span class="city-pill">Khuzdar</span><span class="city-pill">Chaman</span><span class="city-pill">Zhob</span><span class="city-pill">Sibi</span><span class="city-pill">Hub</span><span class="city-pill">Dera Murad Jamali</span><span class="city-pill">Loralai</span><span class="city-pill">Kalat</span><span class="city-pill">Nushki</span><span class="city-pill">Kharan</span><span class="city-pill">Mastung</span><span class="city-pill">Washuk</span><span class="city-pill">Panjgur</span><span class="city-pill">Awaran</span><span class="city-pill">Barkhan</span><span class="city-pill">Musakhel</span><span class="city-pill">Sherani</span>
+        </div>
+      </div>
+
+      <div class="province-block reveal">
+        <div class="province-name">🏛️ Islamabad Capital Territory</div>
+        <div class="city-wrap">
+          <span class="city-pill">Islamabad</span><span class="city-pill">Rawalpindi</span>
+        </div>
+      </div>
+
+      <div class="province-block reveal">
+        <div class="province-name">🏔️ Azad Jammu & Kashmir</div>
+        <div class="city-wrap">
+          <span class="city-pill">Muzaffarabad</span><span class="city-pill">Mirpur AJK</span><span class="city-pill">Rawalakot</span><span class="city-pill">Kotli</span><span class="city-pill">Bagh</span><span class="city-pill">Neelum</span><span class="city-pill">Haveli</span><span class="city-pill">Sudhanoti</span>
+        </div>
+      </div>
+
+      <div class="province-block reveal">
+        <div class="province-name">🏔️ Gilgit-Baltistan</div>
+        <div class="city-wrap">
+          <span class="city-pill">Gilgit</span><span class="city-pill">Skardu</span><span class="city-pill">Hunza</span><span class="city-pill">Nagar</span><span class="city-pill">Ghanche</span><span class="city-pill">Shigar</span><span class="city-pill">Astore</span><span class="city-pill">Diamer</span><span class="city-pill">Ghizer</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TRUST -->
+  <div class="trust-strip">
+    <div class="trust-cell reveal"><div class="trust-icon">✅</div><h4 class="trust-title">Verified Agencies</h4><p class="trust-desc">Every agency is verified before listing. CNIC-registered. Real cars, real photos — zero fake listings.</p></div>
+    <div class="trust-cell reveal"><div class="trust-icon">💰</div><h4 class="trust-title">Clear Base Pricing</h4><p class="trust-desc">Listed price is pure car rental — no fuel bundled in. You see exactly what the car costs, nothing hidden.</p></div>
+    <div class="trust-cell reveal"><div class="trust-icon">💬</div><h4 class="trust-title">WhatsApp Booking</h4><p class="trust-desc">Pre-filled WhatsApp messages with car name, city, price, and link. Book in seconds, confirm in minutes.</p></div>
+    <div class="trust-cell reveal"><div class="trust-icon">📅</div><h4 class="trust-title">Live Availability</h4><p class="trust-desc">Agencies update calendars in real time. Know if your car is free before you reach out.</p></div>
+  </div>
+
+  <!-- VENDOR -->
+  <section class="section">
+    <div class="container">
+      <div class="vendor-block reveal">
+        <div>
+          <div class="eyebrow">For Agencies & Fleet Owners</div>
+          <h2 style="font-family:'Geist',sans-serif;font-size:clamp(26px,3vw,40px);font-weight:900;letter-spacing:-0.04em;margin-top:12px;">List Your Fleet.<br>Earn <span style="color:var(--lime)">More.</span></h2>
+          <p class="body-md" style="margin-top:14px;">RentNowPK brings qualified customers. You manage vehicles, set prices, confirm bookings — all from your own dashboard.</p>
+          <div class="vb-list">
+            <div class="vb-row"><span class="vb-dot"></span>Add your agency profile once, list unlimited vehicles under it</div>
+            <div class="vb-row"><span class="vb-dot"></span>Your phone number never exposed until booking is confirmed</div>
+            <div class="vb-row"><span class="vb-dot"></span>Only 8% commission per booking — zero monthly or listing fees</div>
+            <div class="vb-row"><span class="vb-dot"></span>Full dashboard + mobile app to manage availability</div>
+          </div>
+          <button class="btn btn-lime" style="margin-top:28px;" onclick="showPage('list-car')">Start Listing Free →</button>
+        </div>
+        <div class="dash-preview">
+          <div class="dp-bar"><div class="dp-dot" style="background:#ff5f57"></div><div class="dp-dot" style="background:#febc2e"></div><div class="dp-dot" style="background:#28c840"></div><span class="dp-title">Agency Dashboard</span></div>
+          <div class="dp-metrics">
+            <div class="dp-m"><div class="dp-mv">PKR 84K</div><div class="dp-ml">This Month</div></div>
+            <div class="dp-m"><div class="dp-mv" style="color:var(--white)">12</div><div class="dp-ml">Bookings</div></div>
+          </div>
+          <div class="dp-rows">
+            <div class="dp-row"><div class="dp-car">🚗</div><div class="dp-info"><div class="dp-cn">Corolla GLi 2022</div><div class="dp-cd">Mar 8–10 · Confirmed</div></div><div class="dp-amt">PKR 15K</div></div>
+            <div class="dp-row"><div class="dp-car">🚙</div><div class="dp-info"><div class="dp-cn">Fortuner 2021</div><div class="dp-cd">Mar 12 · Pending</div></div><div class="dp-amt" style="color:#eab308">PKR 9.5K</div></div>
+            <div class="dp-row"><div class="dp-car">🚐</div><div class="dp-info"><div class="dp-cn">Hiace Grand Cabin</div><div class="dp-cd">Mar 15–16 · Active</div></div><div class="dp-amt">PKR 22K</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="footer-grid">
+      <div><div class="logo">Rent<em style="font-style:normal;color:var(--lime)">Now</em>PK</div><p class="footer-desc">Pakistan's most trusted car rental marketplace. Verified vehicles, transparent base pricing, WhatsApp booking — 300+ cities.</p></div>
+      <div class="footer-col"><h5>Customers</h5><a onclick="showPage('browse')">Browse Cars</a><a>How It Works</a><a>All Cities</a><a>FAQ</a></div>
+      <div class="footer-col"><h5>Agencies</h5><a onclick="showPage('list-car')">List Your Fleet</a><a>Agency Dashboard</a><a>Pricing & Fees</a><a>Help Center</a></div>
+      <div class="footer-col"><h5>Company</h5><a>About Us</a><a>Contact</a><a>Privacy Policy</a><a>Terms of Service</a></div>
+    </div>
+    <div class="footer-bottom"><span>© 2026 RentNowPK. Built for Pakistan 🇵🇰</span><span>Commission: <strong>8% per booking</strong> · Verified only</span></div>
+  </footer>
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE: BROWSE ═══ -->
+<div id="page-browse" class="page">
+  <div class="browse-top">
+    <div style="display:flex;align-items:center;gap:14px;margin-bottom:22px;">
+      <button class="btn btn-outline-white btn-sm" onclick="showPage('home')" style="border-radius:50px;">← Back</button>
+      <h1 style="font-family:'Geist',sans-serif;font-size:24px;font-weight:900;letter-spacing:-0.04em;">Browse <span style="color:var(--lime)">All Vehicles</span></h1>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap;">
+      <select class="finput" style="min-width:140px;flex:0 0 auto;padding:10px 14px;">
+        <option>Karachi</option><option>Lahore</option><option>Islamabad</option><option>Multan</option><option>Peshawar</option>
+      </select>
+      <input type="text" class="finput" placeholder="Search brand, model, name…" style="flex:1;min-width:200px;padding:10px 14px;">
+      <select class="finput" style="min-width:140px;flex:0 0 auto;padding:10px 14px;">
+        <option>All Types</option><option>Sedan</option><option>SUV</option><option>Van</option><option>Coaster</option><option>Luxury</option><option>Pickup</option><option>Hatchback</option><option>Other</option>
+      </select>
+      <select class="finput" style="min-width:140px;flex:0 0 auto;padding:10px 14px;">
+        <option>Any Driver</option><option>With Driver</option><option>Self Drive</option>
+      </select>
+      <button class="search-btn" style="border-radius:var(--r);">Search</button>
+    </div>
+    <div class="brand-pills">
+      <div class="tpill active" onclick="pill(this)">All Brands</div>
+      <div class="tpill" onclick="pill(this)">Toyota</div><div class="tpill" onclick="pill(this)">Honda</div>
+      <div class="tpill" onclick="pill(this)">Suzuki</div><div class="tpill" onclick="pill(this)">Kia</div>
+      <div class="tpill" onclick="pill(this)">Hyundai</div><div class="tpill" onclick="pill(this)">Changan</div>
+      <div class="tpill" onclick="pill(this)">MG</div><div class="tpill" onclick="pill(this)">Proton</div>
+      <div class="tpill" onclick="pill(this)">DFSK</div><div class="tpill" onclick="pill(this)">Mitsubishi</div>
+      <div class="tpill" onclick="pill(this)">Nissan</div><div class="tpill" onclick="pill(this)">Mercedes</div>
+      <div class="tpill" onclick="pill(this)">BMW</div><div class="tpill" onclick="pill(this)">Audi</div>
+      <div class="tpill" onclick="pill(this)">Lexus</div><div class="tpill" onclick="pill(this)">Land Rover</div>
+      <div class="tpill" onclick="pill(this)">Daihatsu</div><div class="tpill" onclick="pill(this)">Isuzu</div>
+      <div class="tpill" onclick="pill(this)">Other</div>
+    </div>
+  </div>
+  <div class="browse-layout">
+    <div class="filters">
+      <div class="filter-hd"><span class="filter-hd-title">Filters</span><span class="filter-clear">Clear All</span></div>
+      <div class="fg"><div class="fg-title">Vehicle Type</div>
+        <div class="fo active" onclick="fo(this)">All Types <span class="fo-cnt">240</span></div>
+        <div class="fo" onclick="fo(this)">Sedan <span class="fo-cnt">88</span></div>
+        <div class="fo" onclick="fo(this)">SUV <span class="fo-cnt">62</span></div>
+        <div class="fo" onclick="fo(this)">Van / Minibus <span class="fo-cnt">31</span></div>
+        <div class="fo" onclick="fo(this)">Coaster / Bus <span class="fo-cnt">18</span></div>
+        <div class="fo" onclick="fo(this)">Luxury <span class="fo-cnt">14</span></div>
+        <div class="fo" onclick="fo(this)">Pickup / Truck <span class="fo-cnt">22</span></div>
+        <div class="fo" onclick="fo(this)">Hatchback <span class="fo-cnt">5</span></div>
+      </div>
+      <div class="f-divider"></div>
+      <div class="fg"><div class="fg-title">Driver Option</div>
+        <div class="fo active" onclick="fo(this)">Any</div>
+        <div class="fo" onclick="fo(this)">With Driver</div>
+        <div class="fo" onclick="fo(this)">Self Drive</div>
+      </div>
+      <div class="f-divider"></div>
+      <div class="fg"><div class="fg-title">Daily Rate (PKR)</div>
+        <input type="range" style="width:100%;accent-color:var(--lime);margin-bottom:8px;" min="2000" max="100000" value="50000">
+        <div style="display:flex;justify-content:space-between;font-size:12px;color:var(--white45);"><span>2,000</span><span>100,000+</span></div>
+      </div>
+      <div class="f-divider"></div>
+      <div class="fg"><div class="fg-title">Features</div>
+        <div class="fo" onclick="fo(this)">Air Conditioning</div>
+        <div class="fo" onclick="fo(this)">GPS Navigation</div>
+        <div class="fo" onclick="fo(this)">Automatic</div>
+        <div class="fo" onclick="fo(this)">4×4 / AWD</div>
+      </div>
+    </div>
+    <div class="results-area">
+      <div class="results-header">
+        <div class="results-count">Showing <strong>60</strong> vehicles in Karachi</div>
+        <select class="sort-sel"><option>Most Relevant</option><option>Price: Low → High</option><option>Price: High → Low</option><option>Newest</option></select>
+      </div>
+      <div class="vgrid">
+        <div class="vcard" onclick="showPage('listing')"><div class="vcard-img"><div style="font-size:68px">🚗</div><div class="badge-row"><span class="badge verified">Verified</span><span class="badge lime">With Driver</span></div></div><div class="vcard-body"><div class="vcard-brand">Toyota</div><div class="vcard-title">Corolla GLi 2022</div><div class="vcard-loc">📍 DHA Phase 5</div><div class="vcard-tags"><span class="vtag">❄️ AC</span><span class="vtag">5 Seats</span><span class="vtag">Auto</span></div><div class="vcard-foot"><div><div class="vprice-from">From</div><div class="vprice"><sup>PKR </sup>5,000</div><div class="vprice-per">per day</div></div><button class="btn-wa">💬</button></div></div></div>
+        <div class="vcard" onclick="showPage('listing')"><div class="vcard-img" style="background:linear-gradient(135deg,var(--ink4),#1a1f0a)"><div style="font-size:68px">🚙</div><div class="badge-row"><span class="badge verified">Verified</span><span class="badge">Self Drive</span></div></div><div class="vcard-body"><div class="vcard-brand">Kia</div><div class="vcard-title">Sportage 2022</div><div class="vcard-loc">📍 Gulshan, Karachi</div><div class="vcard-tags"><span class="vtag">❄️ AC</span><span class="vtag">5 Seats</span><span class="vtag">Auto</span></div><div class="vcard-foot"><div><div class="vprice-from">From</div><div class="vprice"><sup>PKR </sup>8,000</div><div class="vprice-per">per day</div></div><button class="btn-wa">💬</button></div></div></div>
+        <div class="vcard" onclick="showPage('listing')"><div class="vcard-img" style="background:linear-gradient(135deg,#111408,#1d200c)"><div style="font-size:68px">🚙</div><div class="badge-row"><span class="badge verified">Verified</span><span class="badge lime">With Driver</span></div></div><div class="vcard-body"><div class="vcard-brand">Hyundai</div><div class="vcard-title">Tucson 2021</div><div class="vcard-loc">📍 Clifton, Karachi</div><div class="vcard-tags"><span class="vtag">❄️ AC</span><span class="vtag">5 Seats</span><span class="vtag">Auto</span></div><div class="vcard-foot"><div><div class="vprice-from">From</div><div class="vprice"><sup>PKR </sup>9,500</div><div class="vprice-per">per day</div></div><button class="btn-wa">💬</button></div></div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ PAGE: LISTING ═══ -->
+<div id="page-listing" class="page">
+  <div class="listing-wrap">
+    <div class="listing-breadcrumb" onclick="showPage('browse')">← Back to results</div>
+    <div class="listing-layout">
+      <div>
+        <div class="listing-gallery">
+          <div style="font-size:100px;z-index:1">🚗</div>
+          <div class="gallery-badge"><span class="badge verified" style="font-size:12px;padding:5px 12px;">Verified Agency</span></div>
+        </div>
+        <div class="thumbs">
+          <div class="thumb active">🚗</div><div class="thumb">🛞</div><div class="thumb">🪟</div><div class="thumb">💺</div><div class="thumb">📍</div>
+        </div>
+        <div class="listing-meta">
+          <div class="l-eyebrow">Toyota · Karachi</div>
+          <h1 class="l-title">Corolla GLi 2022</h1>
+          <div class="l-loc">📍 DHA Phase 5, Karachi · <strong>DHA Premium Cars</strong></div>
+          <div class="chips">
+            <div class="chip">🚗 Sedan</div><div class="chip">❄️ AC</div><div class="chip">⚙️ Automatic</div>
+            <div class="chip">👥 5 Seats</div><div class="chip">🎵 Music</div><div class="chip">📍 GPS</div>
+          </div>
+          <div class="l-section-title">Specifications</div>
+          <div class="spec-grid">
+            <div class="spec-card"><div class="spec-icon">🚗</div><div class="spec-lbl">Make</div><div class="spec-val">Toyota</div></div>
+            <div class="spec-card"><div class="spec-icon">📋</div><div class="spec-lbl">Model</div><div class="spec-val">Corolla GLi</div></div>
+            <div class="spec-card"><div class="spec-icon">📅</div><div class="spec-lbl">Year</div><div class="spec-val">2022</div></div>
+            <div class="spec-card"><div class="spec-icon">⚙️</div><div class="spec-lbl">Transmission</div><div class="spec-val">Automatic</div></div>
+            <div class="spec-card"><div class="spec-icon">👥</div><div class="spec-lbl">Seats</div><div class="spec-val">5 Passengers</div></div>
+            <div class="spec-card"><div class="spec-icon">🎒</div><div class="spec-lbl">Luggage</div><div class="spec-val">2 Large Bags</div></div>
+          </div>
+          <div class="l-section-title">Fuel Policy</div>
+          <div class="fuel-note">
+            <div class="fuel-note-title">⛽ Fuel Not Included — You Pay for Fuel</div>
+            <div class="fuel-note-text">The listed price is the base car rental only. Fuel is purchased and paid for separately by the customer throughout the trip. This keeps pricing transparent — you pay exactly what the car costs, nothing bundled.</div>
+          </div>
+          <div class="l-section-title" style="margin-top:24px;">About the Agency</div>
+          <div style="background:var(--ink3);border:1px solid var(--white06);border-radius:var(--r-lg);padding:20px;display:flex;gap:16px;align-items:center;">
+            <div style="width:54px;height:54px;border-radius:50%;background:var(--ink4);display:flex;align-items:center;justify-content:center;font-size:24px;flex-shrink:0;">🏢</div>
+            <div style="flex:1;"><div style="font-size:17px;font-weight:800;letter-spacing:-0.02em;">DHA Premium Cars</div><div class="body-sm" style="margin-top:3px;">📍 DHA Phase 5, Karachi · Member since 2024</div><div style="display:flex;gap:14px;margin-top:10px;"><span class="body-sm">⭐ 4.8 rating</span><span class="body-sm">✅ Verified</span><span class="body-sm">🚗 12 vehicles</span></div></div>
+          </div>
+        </div>
+      </div>
+      <!-- PRICING CARD -->
+      <div>
+        <div class="pricing-card">
+          <div class="ptabs">
+            <div class="ptab active" onclick="ptab(this,'daily')">Daily</div>
+            <div class="ptab" onclick="ptab(this,'monthly')">Monthly</div>
+          </div>
+          <div class="price-big" id="price-main"><sup>PKR </sup>5,000</div>
+          <div class="price-period" id="price-period">per day · base rental</div>
+          <div class="driver-sel">
+            <div class="driver-sel-label">Driver Option</div>
+            <div class="driver-opts">
+              <div class="dopt active" onclick="dopt(this,'with')">👨‍✈️ With Driver</div>
+              <div class="dopt" onclick="dopt(this,'self')">🚗 Self Drive</div>
+            </div>
+          </div>
+          <div class="price-breakdown">
+            <div class="pb-row"><span class="pb-label">Base Car Rental</span><span class="pb-val">PKR 5,000</span></div>
+            <div class="pb-row" id="driver-row"><span class="pb-label">Driver fee (agency's rate)</span><span class="pb-val" style="color:var(--white45);font-size:12px">Quoted by agency</span></div>
+            <div class="pb-row"><span class="pb-label">Platform Fee (8%)</span><span class="pb-val">PKR 400</span></div>
+          </div>
+          <div class="fuel-disclaimer">⛽ <strong>Fuel not included</strong> — you pay for fuel directly at petrol stations during your trip. Price shown is car rental only.</div>
+          <div class="total-row">
+            <div class="total-label">Rental Total</div>
+            <div class="total-price">PKR 5,400</div>
+          </div>
+          <button class="wa-cta">💬 Book via WhatsApp</button>
+          <button class="call-cta">📞 Call Agency</button>
+          <div class="privacy-note">🔒 Your number shared only after confirmation</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═════════════════════════════════ PAGE: LIST A CAR ═══ -->
+<div id="page-list-car" class="page">
+  <div class="lac-page">
+    <div class="lac-hero">
+      <div class="lac-hero-inner">
+        <div class="eyebrow" style="margin-bottom:12px;">For Agencies & Owners</div>
+        <h1 style="font-family:'Geist',sans-serif;font-size:clamp(36px,5vw,60px);font-weight:900;letter-spacing:-0.04em;line-height:1.0;">List your fleet.<br><span style="color:var(--lime)">Start earning.</span></h1>
+        <p class="body-lg" style="margin-top:14px;max-width:480px;">Register your agency once, then add as many vehicles as you have. Customers find you — you confirm and earn.</p>
+        <div class="lac-perks">
+          <div class="lac-perk"><span class="lac-perk-dot"></span>No monthly fees</div>
+          <div class="lac-perk"><span class="lac-perk-dot"></span>8% per booking only</div>
+          <div class="lac-perk"><span class="lac-perk-dot"></span>Phone number kept private</div>
+          <div class="lac-perk"><span class="lac-perk-dot"></span>Dashboard + app included</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-wrap">
+      <!-- PROGRESS -->
+      <div class="progress-bar">
+        <div class="pb-step done"><div class="pb-circle">✓</div></div>
+        <div class="pb-line"></div>
+        <div class="pb-step active"><div class="pb-circle">1</div><div class="pb-label">Agency Info</div></div>
+        <div class="pb-line"></div>
+        <div class="pb-step"><div class="pb-circle">2</div><div class="pb-label">Vehicles</div></div>
+        <div class="pb-line"></div>
+        <div class="pb-step"><div class="pb-circle">3</div><div class="pb-label">Photos</div></div>
+        <div class="pb-line"></div>
+        <div class="pb-step"><div class="pb-circle">4</div><div class="pb-label">Review</div></div>
+      </div>
+
+      <!-- ── STEP 1: AGENCY INFORMATION ── -->
+      <div class="fsec">
+        <div class="fsec-title">Agency Information</div>
+        <div style="font-size:13px;color:var(--white45);margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--white06);">Tell us about your business. This info appears on your public agency profile.</div>
+        <div class="fgrid">
+          <div class="fg-row"><label class="flabel">Agency / Business Name <span class="req">*</span></label><input class="finput" type="text" placeholder="e.g. DHA Premium Cars"></div>
+          <div class="fg-row"><label class="flabel">City of Operation <span class="req">*</span></label>
+            <select class="fselect">
+              <option value="">Select City</option>
+              <!-- SINDH --><optgroup label="── Sindh"><option>Karachi</option><option>Hyderabad</option><option>Sukkur</option><option>Larkana</option><option>Nawabshah</option><option>Mirpurkhas</option><option>Jacobabad</option><option>Shikarpur</option><option>Khairpur</option><option>Dadu</option><option>Thatta</option><option>Badin</option><option>Tando Adam</option><option>Tando Allahyar</option><option>Sanghar</option><option>Ghotki</option><option>Umarkot</option></optgroup>
+              <!-- PUNJAB --><optgroup label="── Punjab"><option>Lahore</option><option>Faisalabad</option><option>Rawalpindi</option><option>Gujranwala</option><option>Multan</option><option>Sialkot</option><option>Bahawalpur</option><option>Sargodha</option><option>Sheikhupura</option><option>Jhang</option><option>Rahim Yar Khan</option><option>Gujrat</option><option>Sahiwal</option><option>Wah Cantonment</option><option>Okara</option><option>Kasur</option><option>Chiniot</option><option>Khanewal</option><option>Narowal</option><option>Vehari</option><option>Bahawalnagar</option><option>Lodhran</option><option>Dera Ghazi Khan</option><option>Mianwali</option><option>Attock</option><option>Chakwal</option><option>Jhelum</option><option>Toba Tek Singh</option><option>Nankana Sahib</option><option>Rajanpur</option><option>Bhakkar</option></optgroup>
+              <!-- KPK --><optgroup label="── Khyber Pakhtunkhwa"><option>Peshawar</option><option>Mardan</option><option>Abbottabad</option><option>Swat (Mingora)</option><option>Nowshera</option><option>Mansehra</option><option>Kohat</option><option>Dera Ismail Khan</option><option>Bannu</option><option>Charsadda</option><option>Swabi</option><option>Haripur</option><option>Chitral</option><option>Dir Lower</option><option>Dir Upper</option><option>Shangla</option><option>Buner</option><option>Lakki Marwat</option><option>Tank</option></optgroup>
+              <!-- BALOCHISTAN --><optgroup label="── Balochistan"><option>Quetta</option><option>Gwadar</option><option>Turbat</option><option>Khuzdar</option><option>Chaman</option><option>Zhob</option><option>Sibi</option><option>Hub</option><option>Loralai</option><option>Kalat</option><option>Nushki</option></optgroup>
+              <!-- ICT --><optgroup label="── ICT"><option>Islamabad</option></optgroup>
+              <!-- AJK --><optgroup label="── AJK"><option>Muzaffarabad</option><option>Mirpur AJK</option><option>Rawalakot</option><option>Kotli</option><option>Bagh</option></optgroup>
+              <!-- GB --><optgroup label="── Gilgit-Baltistan"><option>Gilgit</option><option>Skardu</option><option>Hunza</option><option>Nagar</option><option>Ghanche</option></optgroup>
+            </select>
+          </div>
+          <div class="fg-row"><label class="flabel">Operating Area / Locality</label><input class="finput" type="text" placeholder="e.g. DHA Phase 5, Gulshan Block 7"></div>
+          <div class="fg-row"><label class="flabel">Phone Number <span class="req">*</span></label><input class="finput" type="tel" placeholder="+92 300 0000000"></div>
+          <div class="fg-row"><label class="flabel">WhatsApp Number <span class="req">*</span></label><input class="finput" type="tel" placeholder="+92 300 0000000 (same or different)"></div>
+          <div class="fg-row"><label class="flabel">CNIC / Business NTN <span class="req">*</span></label><input class="finput" type="text" placeholder="For verification only — not shown publicly"></div>
+          <div class="fg-row full"><label class="flabel">Agency Description</label><textarea class="ftextarea" placeholder="Tell customers about your agency — experience, service areas, specialties, fleet size…"></textarea></div>
+        </div>
+      </div>
+
+      <!-- ── STEP 2: VEHICLES ── -->
+      <div class="fsec">
+        <div class="fsec-title">Your Vehicles</div>
+        <div style="font-size:13px;color:var(--white45);margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--white06);">Add all your vehicles below. You can add as many as you have — no limit.</div>
+
+        <!-- Vehicle block 1 -->
+        <div class="vehicle-block" id="vblock-1">
+          <div class="vblock-num">Vehicle #1</div>
+          <div class="fgrid">
+            <div class="fg-row"><label class="flabel">Brand / Make <span class="req">*</span></label>
+              <select class="fselect">
+                <option value="">Select Brand</option>
+                <option>Toyota</option><option>Honda</option><option>Suzuki</option>
+                <option>Kia</option><option>Hyundai</option><option>Changan</option>
+                <option>Proton</option><option>MG</option><option>DFSK</option>
+                <option>Daihatsu</option><option>Mitsubishi</option><option>Nissan</option>
+                <option>Ford</option><option>Mercedes-Benz</option><option>BMW</option>
+                <option>Audi</option><option>Lexus</option><option>Land Rover</option>
+                <option>Jeep</option><option>Isuzu</option><option>FAW</option>
+                <option>Prince</option><option>United</option><option>Regal</option>
+                <option>Other</option>
+              </select>
+            </div>
+            <div class="fg-row"><label class="flabel">Model <span class="req">*</span></label><input class="finput" type="text" placeholder="e.g. Corolla, Civic, Sportage"></div>
+            <div class="fg-row"><label class="flabel">Year <span class="req">*</span></label>
+              <select class="fselect">
+                <option>2025</option><option>2024</option><option>2023</option><option>2022</option>
+                <option>2021</option><option>2020</option><option>2019</option><option>2018</option>
+                <option>2017</option><option>2016</option><option>2015 or older</option>
+              </select>
+            </div>
+            <div class="fg-row"><label class="flabel">Vehicle Type <span class="req">*</span></label>
+              <select class="fselect">
+                <option value="">Select Type</option>
+                <option>Sedan</option><option>SUV</option><option>Crossover</option>
+                <option>Hatchback</option><option>Van</option><option>Minibus</option>
+                <option>Coaster / Bus</option><option>Pickup / Truck</option>
+                <option>Luxury</option><option>MPV</option><option>Other</option>
+              </select>
+            </div>
+            <div class="fg-row"><label class="flabel">Number of Seats <span class="req">*</span></label>
+              <select class="fselect"><option>4</option><option>5</option><option>7</option><option>8</option><option>10</option><option>14</option><option>18</option><option>22</option><option>30+</option></select>
+            </div>
+            <div class="fg-row"><label class="flabel">Transmission <span class="req">*</span></label>
+              <div class="toggle-grp">
+                <div class="tgl-btn active" onclick="tgl(this)">Automatic</div>
+                <div class="tgl-btn" onclick="tgl(this)">Manual</div>
+              </div>
+            </div>
+
+            <!-- DRIVER OPTION -->
+            <div class="fg-row full">
+              <label class="flabel">Driver Option <span class="req">*</span></label>
+              <div class="toggle-grp" style="max-width:520px;">
+                <div class="tgl-btn active" onclick="driverOpt(this,'with','v1')">👨‍✈️ With Driver</div>
+                <div class="tgl-btn" onclick="driverOpt(this,'self','v1')">🚗 Self Drive</div>
+                <div class="tgl-btn" onclick="driverOpt(this,'both','v1')">⚡ Both Options</div>
+              </div>
+              <!-- note shown for with-driver or both -->
+              <div class="driver-note" id="driver-note-v1">
+                <strong>✓ Driver included in your listed price.</strong> The daily and monthly rates you enter below should already include your driver's fee. Customers see one clean price — no separate driver fee field needed.
+              </div>
+            </div>
+
+            <!-- PRICING -->
+            <div class="fg-row"><label class="flabel">Daily Rate (PKR) <span class="req">*</span></label><input class="finput" type="number" placeholder="e.g. 5000" min="0"></div>
+            <div class="fg-row"><label class="flabel">Monthly Rate (PKR)</label><input class="finput" type="number" placeholder="e.g. 100,000 (optional)"></div>
+
+            <div class="fg-row full">
+              <label class="flabel">Description / Notes</label>
+              <textarea class="ftextarea" style="min-height:70px;" placeholder="Any extra info about this vehicle — condition, coverage area, special features…"></textarea>
+            </div>
+          </div>
+
+          <!-- FEATURES for vehicle 1 -->
+          <div style="margin-top:20px;">
+            <div class="flabel" style="margin-bottom:12px;">Vehicle Features</div>
+            <div class="cb-grid">
+              <div class="cb-item on" onclick="cb(this)"><div class="cb-box">✓</div><span class="cb-label">❄️ AC</span></div>
+              <div class="cb-item" onclick="cb(this)"><div class="cb-box"></div><span class="cb-label">📍 GPS</span></div>
+              <div class="cb-item on" onclick="cb(this)"><div class="cb-box">✓</div><span class="cb-label">🎵 Music</span></div>
+              <div class="cb-item" onclick="cb(this)"><div class="cb-box"></div><span class="cb-label">📷 Camera</span></div>
+              <div class="cb-item" onclick="cb(this)"><div class="cb-box"></div><span class="cb-label">🔌 USB</span></div>
+              <div class="cb-item" onclick="cb(this)"><div class="cb-box"></div><span class="cb-label">🌐 4×4</span></div>
+              <div class="cb-item" onclick="cb(this)"><div class="cb-box"></div><span class="cb-label">📡 Sunroof</span></div>
+              <div class="cb-item" onclick="cb(this)"><div class="cb-box"></div><span class="cb-label">🛡️ Insurance</span></div>
+            </div>
+          </div>
+        </div><!-- /vehicle-block-1 -->
+
+        <!-- Add vehicle button -->
+        <button class="add-vehicle-btn" onclick="addVehicle()">+ Add Another Vehicle</button>
+
+        <!-- Vehicle blocks added dynamically appear here -->
+        <div id="extra-vehicles"></div>
+      </div>
+
+      <!-- ── STEP 3: PHOTOS ── -->
+      <div class="fsec">
+        <div class="fsec-title">Vehicle Photos</div>
+        <div style="font-size:13px;color:var(--white45);margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--white06);">Upload clear photos for each vehicle. Minimum 5 photos per vehicle — front, rear, both sides, and interior.</div>
+        <div class="upload-zone">
+          <div class="upload-icon">📸</div>
+          <div class="upload-title">Drag & drop photos here</div>
+          <div class="upload-sub">Or tap to browse from your phone<br>JPG, PNG — up to 10MB each · Min 5 per vehicle</div>
+        </div>
+        <p style="text-align:center;font-size:13px;color:var(--white45);margin-top:14px;">📱 Prefer to send photos via WhatsApp? <span style="color:var(--lime);cursor:pointer;">Message us here →</span> We will upload them for you.</p>
+      </div>
+
+      <!-- FUEL POLICY NOTE -->
+      <div style="background:var(--lime-dim);border:1px solid rgba(200,255,0,0.2);border-radius:var(--r-lg);padding:20px 22px;margin-bottom:36px;">
+        <div style="font-size:13px;font-weight:700;color:var(--lime);margin-bottom:6px;">⛽ Our Fuel Policy — No Action Needed</div>
+        <div style="font-size:14px;color:var(--white70);line-height:1.7;">On RentNowPK, all vehicle prices are listed as <strong style="color:var(--white)">base car rental only</strong>. Fuel is always paid separately by the customer. This keeps your pricing simple and transparent — just enter your car rental rate and we handle the rest.</div>
+      </div>
+
+      <div class="form-footer">
+        <button class="btn btn-outline-white">Save Draft</button>
+        <button class="btn btn-lime">Submit for Review →</button>
+      </div>
+    </div>
+
+    <footer style="margin-top:0;">
+      <div class="footer-bottom"><span>© 2026 RentNowPK 🇵🇰</span><span>8% commission · Verified agencies</span></div>
+    </footer>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════ JS ═══ -->
+<script>
+let vehicleCount = 1;
+
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const el = document.getElementById('page-' + name);
+  if (el) { el.classList.add('active'); window.scrollTo(0,0); }
+  setTimeout(initReveal, 80);
+}
+
+function pill(el) {
+  const wrap = el.closest('.type-pills, .brand-pills');
+  if (wrap) wrap.querySelectorAll('.tpill').forEach(p => p.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function fo(el) {
+  const wrap = el.closest('.fg');
+  if (wrap) wrap.querySelectorAll('.fo').forEach(f => f.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function tgl(el) {
+  const grp = el.closest('.toggle-grp');
+  grp.querySelectorAll('.tgl-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+}
+
+function cb(el) {
+  el.classList.toggle('on');
+  const box = el.querySelector('.cb-box');
+  box.textContent = el.classList.contains('on') ? '✓' : '';
+}
+
+function driverOpt(el, type, vid) {
+  const grp = el.closest('.toggle-grp');
+  grp.querySelectorAll('.tgl-btn').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  const note = document.getElementById('driver-note-' + vid);
+  if (type === 'self') {
+    note.innerHTML = '🚗 <strong style="color:var(--white)">Self drive only.</strong> Customers drive themselves. Your daily/monthly rate is the car rental fee only.';
+    note.style.background = 'rgba(255,255,255,0.04)';
+    note.style.borderColor = 'rgba(255,255,255,0.1)';
+    note.style.color = 'var(--white45)';
+  } else if (type === 'with') {
+    note.innerHTML = '<strong style="color:var(--lime)">✓ Driver included in your listed price.</strong> The rates you enter below should already include your driver\'s fee. Customers see one clean total — no separate driver fee needed.';
+    note.style.background = 'rgba(200,255,0,0.08)';
+    note.style.borderColor = 'rgba(200,255,0,0.2)';
+    note.style.color = 'var(--white70)';
+  } else {
+    note.innerHTML = '⚡ <strong style="color:var(--lime)">Both options available.</strong> Your listed price covers the "with driver" option. For self drive, customers can request a separate self-drive rate when they contact you.';
+    note.style.background = 'rgba(200,255,0,0.06)';
+    note.style.borderColor = 'rgba(200,255,0,0.18)';
+    note.style.color = 'var(--white70)';
+  }
+}
+
+function addVehicle() {
+  vehicleCount++;
+  const id = vehicleCount;
+  const vid = 'v' + id;
+  const container = document.getElementById('extra-vehicles');
+  const html = `
+  <div class="vehicle-block" id="vblock-${id}" style="margin-top:16px;">
+    <div class="vblock-num">Vehicle #${id} <button class="vblock-remove" onclick="removeVehicle('vblock-${id}')">Remove</button></div>
+    <div class="fgrid">
+      <div class="fg-row"><label class="flabel">Brand / Make <span class="req">*</span></label>
+        <select class="fselect">
+          <option value="">Select Brand</option>
+          <option>Toyota</option><option>Honda</option><option>Suzuki</option>
+          <option>Kia</option><option>Hyundai</option><option>Changan</option>
+          <option>Proton</option><option>MG</option><option>DFSK</option>
+          <option>Daihatsu</option><option>Mitsubishi</option><option>Nissan</option>
+          <option>Ford</option><option>Mercedes-Benz</option><option>BMW</option>
+          <option>Audi</option><option>Lexus</option><option>Land Rover</option>
+          <option>Jeep</option><option>Isuzu</option><option>FAW</option>
+          <option>Prince</option><option>United</option><option>Regal</option><option>Other</option>
+        </select>
+      </div>
+      <div class="fg-row"><label class="flabel">Model <span class="req">*</span></label><input class="finput" type="text" placeholder="e.g. Corolla, Civic, Sportage"></div>
+      <div class="fg-row"><label class="flabel">Year <span class="req">*</span></label>
+        <select class="fselect"><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option><option>2019</option><option>2018</option><option>2015 or older</option></select>
+      </div>
+      <div class="fg-row"><label class="flabel">Vehicle Type <span class="req">*</span></label>
+        <select class="fselect"><option value="">Select Type</option><option>Sedan</option><option>SUV</option><option>Crossover</option><option>Hatchback</option><option>Van</option><option>Minibus</option><option>Coaster / Bus</option><option>Pickup / Truck</option><option>Luxury</option><option>MPV</option><option>Other</option></select>
+      </div>
+      <div class="fg-row"><label class="flabel">Seats <span class="req">*</span></label>
+        <select class="fselect"><option>4</option><option>5</option><option>7</option><option>8</option><option>10</option><option>14</option><option>18</option><option>30+</option></select>
+      </div>
+      <div class="fg-row"><label class="flabel">Transmission <span class="req">*</span></label>
+        <div class="toggle-grp"><div class="tgl-btn active" onclick="tgl(this)">Automatic</div><div class="tgl-btn" onclick="tgl(this)">Manual</div></div>
+      </div>
+      <div class="fg-row full">
+        <label class="flabel">Driver Option <span class="req">*</span></label>
+        <div class="toggle-grp" style="max-width:520px;">
+          <div class="tgl-btn active" onclick="driverOpt(this,'with','${vid}')">👨‍✈️ With Driver</div>
+          <div class="tgl-btn" onclick="driverOpt(this,'self','${vid}')">🚗 Self Drive</div>
+          <div class="tgl-btn" onclick="driverOpt(this,'both','${vid}')">⚡ Both Options</div>
+        </div>
+        <div class="driver-note" id="driver-note-${vid}"><strong style="color:var(--lime)">✓ Driver included in your listed price.</strong> Enter rates that already include your driver's fee.</div>
+      </div>
+      <div class="fg-row"><label class="flabel">Daily Rate (PKR) <span class="req">*</span></label><input class="finput" type="number" placeholder="e.g. 5000"></div>
+      <div class="fg-row"><label class="flabel">Monthly Rate (PKR)</label><input class="finput" type="number" placeholder="e.g. 100,000"></div>
+      <div class="fg-row full"><label class="flabel">Notes</label><textarea class="ftextarea" style="min-height:60px;" placeholder="Extra info for this vehicle…"></textarea></div>
+    </div>
+    <div style="margin-top:20px;"><div class="flabel" style="margin-bottom:12px;">Features</div>
+      <div class="cb-grid">
+        <div class="cb-item" onclick="cb(this)"><div class="cb-box"></div><span class="cb-label">❄️ AC</span></div>
+        <div class="cb-item" onclick="cb(this)"><div class="cb-box"></div><span class="cb-label">📍 GPS</span></div>
+        <div class="cb-item" onclick="cb(this)"><div class="cb-box"></div><span class="cb-label">🎵 Music</span></div>
+        <div class="cb-item" onclick="cb(this)"><div class="cb-box"></div><span class="cb-label">📷 Camera</span></div>
+        <div class="cb-item" onclick="cb(this)"><div class="cb-box"></div><span class="cb-label">🔌 USB</span></div>
+        <div class="cb-item" onclick="cb(this)"><div class="cb-box"></div><span class="cb-label">🌐 4×4</span></div>
+        <div class="cb-item" onclick="cb(this)"><div class="cb-box"></div><span class="cb-label">📡 Sunroof</span></div>
+        <div class="cb-item" onclick="cb(this)"><div class="cb-box"></div><span class="cb-label">🛡️ Insurance</span></div>
+      </div>
+    </div>
+  </div>`;
+  container.insertAdjacentHTML('beforeend', html);
+  document.getElementById('vblock-' + id).scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function removeVehicle(id) {
+  const el = document.getElementById(id);
+  if (el) { el.style.opacity = '0'; el.style.transform = 'translateY(-8px)'; el.style.transition = 'all .2s'; setTimeout(() => el.remove(), 200); }
+}
+
+function ptab(el, type) {
+  document.querySelectorAll('.ptab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  const pm = document.getElementById('price-main');
+  const pp = document.getElementById('price-period');
+  if (type === 'monthly') { pm.innerHTML = '<sup>PKR </sup>90,000'; pp.textContent = 'per month · base rental'; }
+  else { pm.innerHTML = '<sup>PKR </sup>5,000'; pp.textContent = 'per day · base rental'; }
+}
+
+function dopt(el, type) {
+  document.querySelectorAll('.dopt').forEach(d => d.classList.remove('active'));
+  el.classList.add('active');
+  const row = document.getElementById('driver-row');
+  if (row) row.style.opacity = type === 'self' ? '.35' : '1';
+}
+
+function scrollCities() { showPage('home'); setTimeout(() => document.getElementById('cities-section')?.scrollIntoView({ behavior: 'smooth' }), 300); }
+
+function initReveal() {
+  const obs = new IntersectionObserver((entries) => {
+    entries.forEach((e, i) => { if (e.isIntersecting) { setTimeout(() => e.target.classList.add('in'), i * 55); obs.unobserve(e.target); } });
+  }, { threshold: 0.07 });
+  document.querySelectorAll('.reveal:not(.in)').forEach(r => obs.observe(r));
+}
+document.addEventListener('DOMContentLoaded', initReveal);
+</script>
+</body>
+</html>

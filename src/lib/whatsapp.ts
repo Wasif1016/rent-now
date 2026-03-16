@@ -86,49 +86,79 @@ export function buildWhatsAppChatLink(
 }
 
 /**
- * Opens WhatsApp in a new window/tab
+ * Sends a WhatsApp template message via 360Dialog API.
+ * 
+ * Required ENV:
+ * - WHATSAPP_API_KEY
+ * - WHATSAPP_PHONE_ID
  */
-export function openWhatsApp(vehicle: Vehicle, options?: GenerateWhatsAppLinkOptions) {
-  const url = generateWhatsAppLink(vehicle, options)
-  window.open(url, '_blank', 'noopener,noreferrer')
+export async function sendWhatsAppTemplate(
+  to: string,
+  templateName: string,
+  components: Record<string, unknown>[]
+) {
+  const apiKey = process.env.WHATSAPP_API_KEY;
+  const phoneId = process.env.WHATSAPP_PHONE_ID;
+
+  if (!apiKey || !phoneId) {
+    console.warn('WhatsApp API not configured. Skipping message.');
+    return null;
+  }
+
+  // Normalize phone number (ensure country code, remove symbols)
+  let cleanPhone = to.replace(/\D/g, '');
+  if (cleanPhone.startsWith('0')) cleanPhone = '92' + cleanPhone.substring(1);
+  if (!cleanPhone.startsWith('92')) cleanPhone = '92' + cleanPhone;
+
+  try {
+    const response = await fetch(
+      `https://waba.360dialog.io/v1/messages`,
+      {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'D360-Api-Key': apiKey,
+        },
+        body: JSON.stringify({
+          to: cleanPhone,
+          type: 'template',
+          template: {
+            namespace: process.env.WHATSAPP_TEMPLATE_NAMESPACE,
+            name: templateName,
+            language: { code: 'en' },
+            components,
+          },
+        }),
+      }
+    );
+
+    const data = await response.json();
+    if (!response.ok) throw new Error(data.error || 'WhatsApp API Error');
+    return data;
+  } catch (error) {
+    console.error('WhatsApp 360Dialog Error:', error);
+    return null;
+  }
 }
 
 /**
- * Sends a booking notification to WhatsApp via Assistro.
- *
- * Configure these environment variables:
- * - ASSISTRO_API_URL   : The Assistro webhook/API URL
- * - ASSISTRO_API_TOKEN : The JWT token you shared (keep it secret)
+ * High-level helper for booking notifications
  */
-export async function sendBookingToWhatsAppViaAssistro(payload: {
-  vehicleId: string
-  vendorId: string
-  userName: string
-  userPhone: string
-  userEmail?: string
-  bookingDate?: string
-  message?: string
-  totalAmount?: number
+export async function sendBookingNotification(payload: {
+  phone: string;
+  customerName: string;
+  vehicleName: string;
+  refNumber: string;
 }) {
-  const apiUrl = process.env.ASSISTRO_API_URL
-  const apiToken = process.env.ASSISTRO_API_TOKEN
-
-  if (!apiUrl || !apiToken) {
-    // Not configured – safely skip sending
-    return
-  }
-
-  try {
-    await fetch(apiUrl, {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${apiToken}`,
-      },
-      body: JSON.stringify(payload),
-    })
-  } catch (error) {
-    console.error('Failed to send booking to WhatsApp via Assistro:', error)
-  }
+  return sendWhatsAppTemplate(payload.phone, 'booking_confirmed_v1', [
+    {
+      type: 'body',
+      parameters: [
+        { type: 'text', text: payload.customerName },
+        { type: 'text', text: payload.vehicleName },
+        { type: 'text', text: payload.refNumber },
+      ],
+    },
+  ]);
 }
 
